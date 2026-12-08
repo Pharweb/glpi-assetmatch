@@ -198,6 +198,15 @@ final class Rules
                 'objects'  => __('Computers, phones', 'assetmatch'),
                 'fix'      => __('Give the asset the location of its network', 'assetmatch'),
             ],
+            // 0.5.1
+            'duplicate_location' => [
+                'label'    => __('Location created twice', 'assetmatch'),
+                'reason'   => __('Several locations of GLPI have the same full name, often in two entities: assets and people are spread between them, and GLPI sees two different places.', 'assetmatch'),
+                'solution' => __('Keep one of them: move its assets and people to it (Setup > Dropdowns > Locations), then delete the other. Until then, AssetMatch treats them as one place.', 'assetmatch'),
+                'severity' => self::LOW,
+                'objects'  => __('Locations', 'assetmatch'),
+                'fix'      => '',
+            ],
             'no_status' => [
                 'label'    => __('Asset without a status', 'assetmatch'),
                 'reason'   => __('The asset has no status in GLPI: nothing says whether it is in use, in stock or out of use.', 'assetmatch'),

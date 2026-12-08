@@ -6,6 +6,21 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.5.1
+  date: 2026-12-08
+  new:
+    fr:
+      - "Lien avec le plugin Adressages IP : ses plages d’adresses servent de réseaux des lieux, sans rien recopier."
+      - "Nouveau contrôle « Lieu créé en double » pour repérer les lieux de GLPI au même nom."
+    en:
+      - "Link with the Addressing plugin: its address ranges are used as networks of the locations, with nothing to copy."
+      - "New check “Location created twice” to find the locations of GLPI with the same name."
+  improved:
+    fr:
+      - "Deux lieux au même nom comptent comme un seul endroit, et les anciennes adresses IP ne donnent plus de lieu."
+    en:
+      - "Two locations with the same name count as one place, and old IP addresses no longer give a location."
+
 - version: 0.5.0
   date: 2026-12-08
   new:

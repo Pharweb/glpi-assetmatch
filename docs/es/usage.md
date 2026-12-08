@@ -51,6 +51,7 @@ Cada análisis guarda además, día a día, la cuenta de Windows vista en cada e
 | Sesión con una cuenta genérica | Ordenadores, teléfonos en servicio | Baja | — |
 | Equipo sin estado | Ordenadores, teléfonos | Baja | Asignar el estado elegido para los equipos sin estado |
 | Ubicación distinta de la de su red | Ordenadores, teléfonos en servicio (redes definidas) | Baja | Dar al equipo la ubicación de su red |
+| Ubicación creada dos veces | Ubicaciones | Baja | — (fusionar las ubicaciones en GLPI) |
 
 «Usuario real distinto» queda **en observación** durante el umbral ajustado (30 días por defecto) antes de abrirse: un préstamo de pocos días no genera nada.
 
@@ -78,7 +79,7 @@ Los ajustes se hacen **por entidad** (un cliente por entidad). Una entidad sin a
 - **Estados de GLPI**: estados de los equipos en uso (ninguno: todos), estados de los equipos compartidos (no se controla su usuario), estado puesto en el material por recuperar, estado puesto en los equipos mudos, estado puesto en los equipos sin estado. Las dos listas ofrecen «(Sin estado)»: elíjalo con sus estados en servicio si el inventario crea fichas sin estado; si no, esos equipos quedan fuera de los controles.
 - **Agentes de inventario y sesiones**: FusionInventory contado como obsoleto (sí por defecto), versión mínima de GLPI Agent (vacío: todas), cuentas genéricas de Windows (una por línea).
 - **Alertas**: dirección que recibe, tras cada análisis, las nuevas anomalías de gravedad alta. Vacío: sin correo.
-- **Redes de las ubicaciones**: rangos de direcciones (`192.168.10.0/24`, o una sola dirección) y la ubicación de cada uno. Prevalece la red más precisa. Sirven para las propuestas de ubicación y la regla «Ubicación distinta de la de su red». La dirección viene de las tarjetas de red del inventario, o de la última dirección del agente.
+- **Redes de las ubicaciones**: rangos de direcciones (`192.168.10.0/24`, o una sola dirección) y la ubicación de cada uno. Prevalece la red más precisa. Sirven para las propuestas de ubicación y la regla «Ubicación distinta de la de su red». La dirección viene de las tarjetas de red del inventario, o de la última dirección del agente. Con el plugin Addressing, sus rangos también se leen (Configuración › Integraciones): la ubicación es la del rango, o si no la ubicación de GLPI con el nombre del rango; la lista muestra los rangos leídos y los que no tienen ubicación encontrada. Solo cuentan las direcciones de los equipos inventariados recientemente (plazo de los equipos silenciosos). Dos ubicaciones de GLPI con el mismo nombre completo se tratan como una sola.
 - **Informe mensual**: direcciones (separadas por comas) que reciben el día 1 de cada mes el informe PDF de la entidad y sus subentidades. Vacío: sin envío.
 - **Aceptación automática de las propuestas**: asignar los usuarios propuestos con confianza alta (solo sin indicio antiguo ni otra persona cercana) y poner las ubicaciones propuestas (solo cuando la red y el usuario no se contradicen). Una ubicación ya registrada nunca se cambia automáticamente. Desactivada por defecto. Cada cambio queda en Seguimiento › Acciones («Propuesta aceptada automáticamente») y en el historial del equipo; se envía un resumen a la dirección de las alertas.
 
@@ -149,6 +150,7 @@ AssetMatch funciona solo. Cuando estos plugins están activos, lee sus datos sin
 | AccessLife | Cuentas de la persona (Microsoft 365, Google Workspace, servidores, Keycloak, GLPI) en su ficha; regla «Cuentas cerradas, material aún asignado». |
 | Annuaire | Servicios de la persona en su ficha. |
 | PlaceMap | Distintivo «En el plano» que abre el plano del lugar centrado en el equipo. |
+| Addressing | Rangos de direcciones de cada ubicación, leídos como redes de las ubicaciones. |
 | DeskPolicy | Conformidad de cada ordenador con las directivas de puestos. |
 | Reservas (GLPI, ResaPlanner) | Los equipos abiertos a reservas se tratan como compartidos: sin anomalía «sin usuario». |
 

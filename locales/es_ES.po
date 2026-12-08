@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.5.0\n"
+"Project-Id-Version: AssetMatch 0.5.1\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -49,6 +49,16 @@ msgstr "%1$s n.º %2$d"
 #, php-format
 msgid "%1$s (%2$d times)"
 msgstr "%1$s (%2$d veces)"
+
+#: src/Names.php
+#, php-format
+msgid "%1$s (entity %2$s)"
+msgstr "%1$s (entidad %2$s)"
+
+#: src/Names.php
+#, php-format
+msgid "%1$s (entity %2$s, no. %3$d)"
+msgstr "%1$s (entidad %2$s, n.º %3$d)"
 
 #: src/Proposals.php
 #, php-format
@@ -386,6 +396,14 @@ msgstr "Dirección y contacto"
 msgid "Address of the server"
 msgstr "Dirección del servidor"
 
+#: src/Integrations.php
+msgid "Address ranges of each location: the networks of the locations are read from it, in addition to those of the configuration."
+msgstr "Rangos de direcciones de cada ubicación: las redes de las ubicaciones se leen de ahí, además de las de la configuración."
+
+#: templates/settings.html.twig
+msgid "Addresses"
+msgstr "Direcciones"
+
 #: templates/dashboard.html.twig
 msgid "Age of the assets"
 msgstr "Antigüedad de los equipos"
@@ -619,6 +637,10 @@ msgstr "Por"
 #: templates/dashboard.html.twig
 msgid "By entity"
 msgstr "Por entidad"
+
+#: templates/settings.html.twig
+msgid "by its name"
+msgstr "por su nombre"
 
 #: templates/followup.html.twig
 msgid "Change"
@@ -1411,6 +1433,10 @@ msgstr "Elemento"
 msgid "Keep each PDF in the documents of the user (ticked by default)"
 msgstr "Guardar cada PDF en los documentos del usuario (marcado por defecto)"
 
+#: src/Rules.php
+msgid "Keep one of them: move its assets and people to it (Setup > Dropdowns > Locations), then delete the other. Until then, AssetMatch treats them as one place."
+msgstr "Conserve solo uno: mueva a él los equipos y las personas (Configuración > Desplegables > Ubicaciones) y elimine el otro. Mientras tanto, AssetMatch los trata como un solo lugar."
+
 #: templates/form.html.twig
 msgid "Keep the PDF in the documents of the user in GLPI"
 msgstr "Guardar el PDF en los documentos del usuario en GLPI"
@@ -1570,9 +1596,13 @@ msgstr "Vincule la tarjeta SIM a su línea en los componentes del dispositivo."
 msgid "Link to the place of each asset on the plan of its location."
 msgstr "Enlace al sitio de cada equipo en el plano de su lugar."
 
-#: front/export.php src/Forms.php templates/assets.html.twig templates/people.html.twig templates/settings.html.twig
+#: front/export.php src/Data.php src/Forms.php templates/assets.html.twig templates/people.html.twig templates/settings.html.twig
 msgid "Location"
 msgstr "Lugar"
+
+#: src/Rules.php
+msgid "Location created twice"
+msgstr "Ubicación creada dos veces"
 
 #: src/Rules.php
 msgid "Location different from its network"
@@ -1581,6 +1611,11 @@ msgstr "Ubicación distinta de la de su red"
 #: src/Rules.php
 msgid "Location different from the user’s"
 msgstr "Lugar distinto del del usuario"
+
+#: src/Names.php
+#, php-format
+msgid "location no. %d"
+msgstr "ubicación n.º %d"
 
 #: src/Names.php
 #, php-format
@@ -1599,6 +1634,10 @@ msgstr "Ubicación del usuario"
 #, php-format
 msgid "Location: %1$s → %2$s"
 msgstr "Lugar: %1$s → %2$s"
+
+#: src/Rules.php
+msgid "Locations"
+msgstr "Ubicaciones"
 
 #: src/Report.php templates/proposals.html.twig
 msgid "Locations to set"
@@ -1887,6 +1926,10 @@ msgid "No line."
 msgstr "Ninguna línea."
 
 #: templates/settings.html.twig
+msgid "No location found: give the range a location in Addressing, or add the network above."
+msgstr "No se encontró ninguna ubicación: asigne una ubicación al rango en Addressing, o añada la red arriba."
+
+#: templates/settings.html.twig
 msgid "No location in GLPI for this entity yet."
 msgstr "Todavía no hay ubicaciones en GLPI para esta entidad."
 
@@ -1921,6 +1964,10 @@ msgstr "Ningún perfil abre el plugin."
 #: templates/proposals.html.twig
 msgid "No proposal for these filters."
 msgstr "Ninguna propuesta para estos filtros."
+
+#: templates/settings.html.twig
+msgid "No range in Addressing for this entity."
+msgstr "Ningún rango en Addressing para esta entidad."
 
 #: src/Names.php
 msgid "No serial number in GLPI: the MDM cannot be matched."
@@ -2237,6 +2284,10 @@ msgstr "Estado propuesto"
 msgid "Quality of the data"
 msgstr "Calidad de los datos"
 
+#: templates/settings.html.twig
+msgid "Range"
+msgstr "Rango"
+
 #: templates/access.html.twig
 msgid "Read"
 msgstr "Lectura"
@@ -2244,6 +2295,10 @@ msgstr "Lectura"
 #: templates/mdm.html.twig
 msgid "Read again every night before the analysis. The test shows the fields sent by your server, to check that IMEI, serial number and user are found."
 msgstr "Se vuelve a leer cada noche antes del análisis. La prueba muestra los campos enviados por su servidor, para comprobar que se encuentran el IMEI, el n.º de serie y el usuario."
+
+#: templates/settings.html.twig
+msgid "Read from the Addressing plugin"
+msgstr "Leídos del plugin Addressing"
 
 #: templates/mdm.html.twig
 msgid "Read the devices now"
@@ -2384,6 +2439,11 @@ msgstr "Igual que el usuario %s"
 #: src/Proposals.php
 msgid "Same location as the asset"
 msgstr "Misma ubicación que el equipo"
+
+#: src/Names.php
+#, php-format
+msgid "Same name as: %s."
+msgstr "Mismo nombre que: %s."
 
 #: src/Rules.php
 msgid "Same serial number on several forms"
@@ -2565,6 +2625,10 @@ msgstr "Varios equipos del mismo tipo"
 #: src/Rules.php
 msgid "Several forms of the same type have the same serial number: the asset is probably counted twice."
 msgstr "Varias fichas del mismo tipo tienen el mismo n.º de serie: el equipo probablemente se cuenta dos veces."
+
+#: src/Rules.php
+msgid "Several locations of GLPI have the same full name, often in two entities: assets and people are spread between them, and GLPI sees two different places."
+msgstr "Varias ubicaciones de GLPI tienen el mismo nombre completo, a menudo en dos entidades: los equipos y las personas se reparten entre ellas, y GLPI ve dos lugares distintos."
 
 #: front/export.php src/Report.php templates/anomalies.html.twig templates/settings.html.twig
 msgid "Severity"
@@ -3092,6 +3156,10 @@ msgstr "Usado por otra persona distinta del usuario asignado"
 #: templates/mdm.html.twig
 msgid "Used by the analysis"
 msgstr "Usada por el análisis"
+
+#: templates/settings.html.twig
+msgid "Used in addition to the networks above, which win when they are as precise. The location is the one of the range in Addressing, or else the location of GLPI with the name of the range."
+msgstr "Se usan además de las redes de arriba, que prevalecen a igual precisión. La ubicación es la del rango en Addressing, o si no la ubicación de GLPI con el nombre del rango."
 
 #: templates/person_body.html.twig
 msgid "Used, not assigned"

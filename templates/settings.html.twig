@@ -189,6 +189,30 @@
          </div>
          <button type="button" class="btn btn-outline-secondary btn-sm" id="am-net-add"><i class="ti ti-plus me-1" aria-hidden="true"></i>{{ __('Add a network', 'assetmatch') }}</button>
          {% if locations is empty %}<div class="form-hint text-warning mt-2">{{ __('No location in GLPI for this entity yet.', 'assetmatch') }}</div>{% endif %}
+         {% if addressing_on %}
+            <div class="mt-4">
+               <div class="fw-bold mb-1"><i class="ti ti-network me-1" aria-hidden="true"></i>{{ __('Read from the Addressing plugin', 'assetmatch') }} <span class="badge bg-secondary-lt ms-1">{{ addressing|length }}</span></div>
+               <div class="form-hint mb-2">{{ __('Used in addition to the networks above, which win when they are as precise. The location is the one of the range in Addressing, or else the location of GLPI with the name of the range.', 'assetmatch') }}</div>
+               {% if addressing is empty %}
+                  <div class="text-secondary small">{{ __('No range in Addressing for this entity.', 'assetmatch') }}</div>
+               {% else %}
+                  <div class="table-responsive">
+                     <table class="table table-sm table-vcenter mb-0">
+                        <thead><tr><th>{{ __('Range', 'assetmatch') }}</th><th>{{ __('Addresses', 'assetmatch') }}</th><th>{{ __('Location', 'assetmatch') }}</th></tr></thead>
+                        <tbody>
+                           {% for r in addressing %}
+                              <tr>
+                                 <td>{{ r.name }}</td>
+                                 <td><code>{{ r.cidr }}</code></td>
+                                 <td>{% if r.location > 0 %}<i class="ti ti-map-pin me-1 text-secondary" aria-hidden="true"></i>{{ r.location_name }}{% if r.by == 'name' %} <span class="text-secondary small">({{ __('by its name', 'assetmatch') }})</span>{% endif %}{% else %}<span class="text-warning"><i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>{{ __('No location found: give the range a location in Addressing, or add the network above.', 'assetmatch') }}</span>{% endif %}</td>
+                              </tr>
+                           {% endfor %}
+                        </tbody>
+                     </table>
+                  </div>
+               {% endif %}
+            </div>
+         {% endif %}
       </div>
    </div>
 

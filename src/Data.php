@@ -64,6 +64,9 @@ final class Data
     /** @var array<int, string>|null */
     private ?array $locNames = null;
 
+    /** @var array<int, array{0: int, 1: bool}>|null entity and recursive of each location (0.5.1) */
+    private ?array $locEntities = null;
+
     /** @param int[]|null $entities entities to read (null: all) */
     public function __construct(private readonly ?array $entities = null)
     {
@@ -384,12 +387,65 @@ final class Data
         if ($this->locParents !== null) {
             return;
         }
-        $this->locParents = [];
-        $this->locNames   = [];
-        foreach ($DB->request(['SELECT' => ['id', 'locations_id', 'completename'], 'FROM' => 'glpi_locations']) as $l) {
-            $this->locParents[(int) $l['id']] = (int) $l['locations_id'];
-            $this->locNames[(int) $l['id']]   = (string) $l['completename'];
+        $this->locParents  = [];
+        $this->locNames    = [];
+        $this->locEntities = [];
+        foreach ($DB->request(['SELECT' => ['id', 'locations_id', 'completename', 'entities_id', 'is_recursive'], 'FROM' => 'glpi_locations']) as $l) {
+            $this->locParents[(int) $l['id']]  = (int) $l['locations_id'];
+            $this->locNames[(int) $l['id']]    = (string) $l['completename'];
+            $this->locEntities[(int) $l['id']] = [(int) $l['entities_id'], (int) $l['is_recursive'] === 1];
         }
+    }
+
+    /** 0.5.1 - Name of a location to compare: no case, no accents, single spaces. */
+    public static function locationKey(string $name): string
+    {
+        return self::norm(preg_replace('/\s+/u', ' ', trim($name)) ?? '');
+    }
+
+    /**
+     * 0.5.1 - Two locations are the same place: the same location, one
+     * inside the other, or two locations of GLPI with the same full name
+     * (a location created twice, often in two entities).
+     */
+    public function sameLocation(int $a, int $b): bool
+    {
+        if ($a <= 0 || $b <= 0) {
+            return false;
+        }
+        if ($a === $b || $this->locationsRelated($a, $b)) {
+            return true;
+        }
+        $na = self::locationKey($this->locationName($a));
+
+        return $na !== '' && $na === self::locationKey($this->locationName($b));
+    }
+
+    /** 0.5.1 - Two different locations of GLPI with the same full name. */
+    public function sameLocationName(int $a, int $b): bool
+    {
+        if ($a <= 0 || $b <= 0 || $a === $b) {
+            return false;
+        }
+        $na = self::locationKey($this->locationName($a));
+
+        return $na !== '' && $na === self::locationKey($this->locationName($b));
+    }
+
+    /**
+     * 0.5.1 - Locations of GLPI by id: full name, entity, recursive.
+     *
+     * @return array<int, array{name: string, entities_id: int, is_recursive: bool}>
+     */
+    public function allLocations(): array
+    {
+        $this->loadLocations();
+        $out = [];
+        foreach ($this->locNames as $id => $name) {
+            $out[$id] = ['name' => $name, 'entities_id' => $this->locEntities[$id][0] ?? 0, 'is_recursive' => $this->locEntities[$id][1] ?? false];
+        }
+
+        return $out;
     }
 
     public function locationName(int $id): string
@@ -506,6 +562,7 @@ final class Data
             'Item_DeviceSimcard' => __('SIM card', 'assetmatch'),
             'User'               => __('Person', 'assetmatch'),
             'MdmDevice'          => __('MDM device', 'assetmatch'),
+            'Location'           => __('Location', 'assetmatch'),
             default              => $itemtype,
         };
     }
@@ -519,6 +576,7 @@ final class Data
             'Item_DeviceSimcard' => 'ti ti-device-sim',
             'User'               => 'ti ti-user',
             'MdmDevice'          => 'ti ti-device-mobile-cog',
+            'Location'           => 'ti ti-map-pin',
             default              => 'ti ti-box',
         };
     }

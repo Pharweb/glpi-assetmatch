@@ -8,6 +8,30 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.5.1]
+
+### Added
+
+- Link with the Addressing plugin (Configuration > Integrations): its
+  address ranges are read as networks of the locations, in addition to
+  those of the configuration. The location is the one of the range, or else
+  the location of GLPI with the name of the range (seen from the entity of
+  the range). The configuration lists the ranges read, and those without a
+  location found.
+- New rule "Location created twice" (low): locations of GLPI with the same
+  full name, often in two entities, shown with their entity.
+
+### Changed
+
+- Two locations of GLPI with the same full name count as one place in the
+  rules "Location different from the user's" and "Location different from
+  its network", in the proposals of a location and on the page of a person.
+- The networks of the locations only use the addresses of the assets
+  inventoried recently (delay of the silent assets): an old address no
+  longer gives a location.
+- Networks of the locations: a range of addresses (from Addressing) is
+  supported next to the CIDR notation; the smallest range wins.
+
 ## [0.5.0]
 
 ### Added

@@ -60,7 +60,7 @@ switch ($what) {
             'state'    => array_key_exists((string) ($_GET['state'] ?? ''), Anomaly::states()) ? (string) $_GET['state'] : 'open',
             'rule'     => Rules::get((string) ($_GET['rule'] ?? '')) !== null ? (string) $_GET['rule'] : '',
             'severity' => in_array((int) ($_GET['severity'] ?? 0), [1, 2, 3], true) ? (int) $_GET['severity'] : 0,
-            'itemtype' => in_array($_GET['itemtype'] ?? '', ['Computer', 'Phone', 'Line', 'Item_DeviceSimcard', 'User'], true) ? (string) $_GET['itemtype'] : '',
+            'itemtype' => in_array($_GET['itemtype'] ?? '', ['Computer', 'Phone', 'Line', 'Item_DeviceSimcard', 'User', 'Location'], true) ? (string) $_GET['itemtype'] : '',
         ];
         $head = [__('Anomaly', 'assetmatch'), __('Severity', 'assetmatch'), __('State', 'assetmatch'), __('Type', 'assetmatch'), __('Item', 'assetmatch'),
             __('Person', 'assetmatch'), __('Detail', 'assetmatch'), __('Solution', 'assetmatch'), __('Since', 'assetmatch'), __('Closed', 'assetmatch')];

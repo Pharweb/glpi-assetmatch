@@ -99,7 +99,7 @@ $f = [
     'state'    => array_key_exists((string) ($_GET['state'] ?? ''), Anomaly::states()) ? (string) $_GET['state'] : 'open',
     'rule'     => Rules::get((string) ($_GET['rule'] ?? '')) !== null ? (string) $_GET['rule'] : '',
     'severity' => in_array((int) ($_GET['severity'] ?? 0), [1, 2, 3], true) ? (int) $_GET['severity'] : 0,
-    'itemtype' => in_array($_GET['itemtype'] ?? '', ['Computer', 'Phone', 'Line', 'Item_DeviceSimcard', 'User'], true) ? (string) $_GET['itemtype'] : '',
+    'itemtype' => in_array($_GET['itemtype'] ?? '', ['Computer', 'Phone', 'Line', 'Item_DeviceSimcard', 'User', 'Location'], true) ? (string) $_GET['itemtype'] : '',
 ];
 $per  = 50;
 $page = max(1, (int) ($_GET['page'] ?? 1));
@@ -119,7 +119,7 @@ TemplateRenderer::getInstance()->display('@assetmatch/anomalies.html.twig', [
     'states'   => Anomaly::states(),
     'rules'    => Rules::all(),
     'sevnames' => Rules::severities(),
-    'types'    => ['Computer' => Data::typeName('Computer'), 'Phone' => Data::typeName('Phone'), 'Item_DeviceSimcard' => Data::typeName('Item_DeviceSimcard'), 'Line' => Data::typeName('Line'), 'User' => Data::typeName('User')],
+    'types'    => ['Computer' => Data::typeName('Computer'), 'Phone' => Data::typeName('Phone'), 'Item_DeviceSimcard' => Data::typeName('Item_DeviceSimcard'), 'Line' => Data::typeName('Line'), 'User' => Data::typeName('User'), 'Location' => Data::typeName('Location')],
     'can_edit' => Menu::canEdit(),
 ]);
 Menu::footer();

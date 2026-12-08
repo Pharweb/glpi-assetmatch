@@ -850,5 +850,21 @@
 "The status of the asset changed since the proposal: run the analysis again.": "El estado del equipo ha cambiado desde la propuesta: vuelva a ejecutar el análisis.",
 "The user %1$s is in %2$s": "El usuario %1$s está en %2$s",
 "User in the MDM (Knox, Intune...)": "Usuario en el MDM (Knox, Intune…)",
-"Only when the network and the user do not disagree. A location already written is never changed.": "Solo cuando la red y el usuario no se contradicen. Una ubicación ya registrada nunca se cambia."
+"Only when the network and the user do not disagree. A location already written is never changed.": "Solo cuando la red y el usuario no se contradicen. Una ubicación ya registrada nunca se cambia.",
+"%1$s (entity %2$s)": "%1$s (entidad %2$s)",
+"%1$s (entity %2$s, no. %3$d)": "%1$s (entidad %2$s, n.º %3$d)",
+"Address ranges of each location: the networks of the locations are read from it, in addition to those of the configuration.": "Rangos de direcciones de cada ubicación: las redes de las ubicaciones se leen de ahí, además de las de la configuración.",
+"Addresses": "Direcciones",
+"by its name": "por su nombre",
+"Keep one of them: move its assets and people to it (Setup > Dropdowns > Locations), then delete the other. Until then, AssetMatch treats them as one place.": "Conserve solo uno: mueva a él los equipos y las personas (Configuración > Desplegables > Ubicaciones) y elimine el otro. Mientras tanto, AssetMatch los trata como un solo lugar.",
+"Location created twice": "Ubicación creada dos veces",
+"location no. %d": "ubicación n.º %d",
+"Locations": "Ubicaciones",
+"No location found: give the range a location in Addressing, or add the network above.": "No se encontró ninguna ubicación: asigne una ubicación al rango en Addressing, o añada la red arriba.",
+"No range in Addressing for this entity.": "Ningún rango en Addressing para esta entidad.",
+"Range": "Rango",
+"Read from the Addressing plugin": "Leídos del plugin Addressing",
+"Same name as: %s.": "Mismo nombre que: %s.",
+"Several locations of GLPI have the same full name, often in two entities: assets and people are spread between them, and GLPI sees two different places.": "Varias ubicaciones de GLPI tienen el mismo nombre completo, a menudo en dos entidades: los equipos y las personas se reparten entre ellas, y GLPI ve dos lugares distintos.",
+"Used in addition to the networks above, which win when they are as precise. The location is the one of the range in Addressing, or else the location of GLPI with the name of the range.": "Se usan además de las redes de arriba, que prevalecen a igual precisión. La ubicación es la del rango en Addressing, o si no la ubicación de GLPI con el nombre del rango."
 }

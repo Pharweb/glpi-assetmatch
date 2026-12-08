@@ -51,6 +51,7 @@ Chaque analyse garde aussi, jour par jour, le compte Windows vu sur chaque maté
 | Session sur un compte générique | Ordinateurs, téléphones en service | Basse | — |
 | Matériel sans statut | Ordinateurs, téléphones | Basse | Poser le statut choisi pour le matériel sans statut |
 | Lieu différent de celui de son réseau | Ordinateurs, téléphones en service (réseaux définis) | Basse | Donner au matériel le lieu de son réseau |
+| Lieu créé en double | Lieux | Basse | — (fusionner les lieux dans GLPI) |
 
 « Utilisateur réel différent » reste **sous surveillance** pendant le seuil réglé (30 jours par défaut) avant de s’ouvrir : un prêt de quelques jours ne déclenche rien.
 
@@ -78,7 +79,7 @@ Les réglages se font **par entité** (un client par entité). Une entité sans 
 - **Statuts de GLPI** : statuts du matériel en service (aucun : tous), statuts du matériel partagé (son utilisateur n’est pas contrôlé), statut posé sur le matériel à récupérer, statut posé sur le matériel muet, statut posé sur le matériel sans statut. Les deux listes proposent « (Sans statut) » : choisissez-le avec vos statuts en service si l’inventaire crée des fiches sans statut, sinon ce matériel sort des contrôles.
 - **Agents d’inventaire et sessions** : FusionInventory compté comme obsolète (oui par défaut), version minimale de GLPI Agent (vide : toutes), comptes Windows génériques (un par ligne).
 - **Alertes** : adresse qui reçoit, après chaque analyse, les nouvelles anomalies de gravité haute. Vide : aucun e-mail.
-- **Réseaux des lieux** : plages d’adresses (`192.168.10.0/24`, ou une adresse seule) et le lieu de chacune. Le réseau le plus précis l’emporte. Ils servent aux propositions de lieu et à la règle « Lieu différent de celui de son réseau ». L’adresse vient des cartes réseau de l’inventaire, ou de la dernière adresse de l’agent.
+- **Réseaux des lieux** : plages d’adresses (`192.168.10.0/24`, ou une adresse seule) et le lieu de chacune. Le réseau le plus précis l’emporte. Ils servent aux propositions de lieu et à la règle « Lieu différent de celui de son réseau ». L’adresse vient des cartes réseau de l’inventaire, ou de la dernière adresse de l’agent. Avec le plugin Adressages IP, ses plages sont lues en plus (Configuration › Intégrations) : le lieu est celui de la plage, ou sinon le lieu de GLPI qui porte le nom de la plage ; la liste montre les plages lues et celles sans lieu trouvé. Seules les adresses du matériel inventorié récemment (délai du matériel muet) comptent. Deux lieux de GLPI au même nom complet sont traités comme un seul lieu.
 - **Rapport mensuel** : adresses (séparées par des virgules) qui reçoivent le 1er de chaque mois le rapport PDF de l’entité et de ses sous-entités. Vide : pas d’envoi.
 - **Validation automatique des propositions** : attribuer les utilisateurs proposés en confiance haute (seulement sans indice ancien ni autre personne proche) et poser les lieux proposés (seulement quand le réseau et l’utilisateur ne se contredisent pas). Un lieu déjà renseigné n’est jamais changé automatiquement. Désactivé par défaut. Chaque modification s’inscrit dans Suivi › Actions (« Proposition validée automatiquement ») et dans l’historique du matériel ; un récapitulatif part à l’adresse des alertes.
 
@@ -149,6 +150,7 @@ AssetMatch fonctionne seul. Quand ces plugins sont actifs, il lit leurs données
 | AccessLife | Comptes de la personne (Microsoft 365, Google Workspace, serveurs, Keycloak, GLPI) sur sa fiche ; règle « Comptes fermés, matériel encore attribué ». |
 | Annuaire | Services de la personne sur sa fiche. |
 | PlaceMap | Badge « Sur le plan » qui ouvre le plan du lieu centré sur le matériel. |
+| Adressages IP | Plages d’adresses de chaque lieu, lues comme réseaux des lieux. |
 | DeskPolicy | Conformité de chaque ordinateur aux stratégies des postes. |
 | Réservations (GLPI, ResaPlanner) | Le matériel ouvert aux réservations est traité comme partagé : pas d’anomalie « sans utilisateur ». |
 

@@ -51,6 +51,7 @@ Jede Analyse speichert außerdem Tag für Tag das auf jedem Gerät gesehene Wind
 | Sitzung mit einem generischen Konto | Computer, Telefone in Betrieb | Niedrig | — |
 | Gerät ohne Status | Computer, Telefone | Niedrig | Den für Geräte ohne Status gewählten Status setzen |
 | Standort weicht von dem seines Netzwerks ab | Computer, Telefone im Einsatz (Netzwerke festgelegt) | Niedrig | Dem Gerät den Standort seines Netzwerks geben |
+| Doppelt angelegter Standort | Standorte | Niedrig | — (Standorte in GLPI zusammenführen) |
 
 „Tatsächlicher Benutzer weicht ab“ bleibt während des eingestellten Schwellenwerts (standardmäßig 30 Tage) **unter Beobachtung**, bevor die Anomalie geöffnet wird: Eine Leihe von einigen Tagen löst nichts aus.
 
@@ -78,7 +79,7 @@ Die Einstellungen erfolgen **pro Einheit** (ein Kunde pro Einheit). Eine Einheit
 - **Status von GLPI**: Status der Geräte in Betrieb (keiner: alle), Status der gemeinsam genutzten Geräte (ihr Benutzer wird nicht geprüft), Status für zurückzuholende Ausrüstung, Status für stumme Geräte, Status für Geräte ohne Status. Beide Listen bieten „(Ohne Status)“: wählen Sie es mit Ihren Status in Betrieb, wenn das Inventar Formulare ohne Status anlegt, sonst fallen diese Geräte aus den Prüfungen.
 - **Inventar-Agenten und Sitzungen**: FusionInventory als veraltet gezählt (standardmäßig ja), Mindestversion von GLPI Agent (leer: alle), generische Windows-Konten (eines pro Zeile).
 - **Warnungen**: Adresse, die nach jeder Analyse die neuen Anomalien mit hohem Schweregrad erhält. Leer: keine E-Mail.
-- **Netzwerke der Standorte**: Adressbereiche (`192.168.10.0/24` oder eine einzelne Adresse) und der jeweilige Standort. Das genaueste Netzwerk gilt. Sie dienen den Standortvorschlägen und der Regel „Standort weicht von dem seines Netzwerks ab“. Die Adresse stammt von den Netzwerkkarten des Inventars oder von der letzten Adresse des Agenten.
+- **Netzwerke der Standorte**: Adressbereiche (`192.168.10.0/24` oder eine einzelne Adresse) und der jeweilige Standort. Das genaueste Netzwerk gilt. Sie dienen den Standortvorschlägen und der Regel „Standort weicht von dem seines Netzwerks ab“. Die Adresse stammt von den Netzwerkkarten des Inventars oder von der letzten Adresse des Agenten. Mit dem Plugin Addressing werden dessen Bereiche zusätzlich gelesen (Konfiguration › Integrationen): der Standort ist der des Bereichs, sonst der GLPI-Standort mit dem Namen des Bereichs; die Liste zeigt die gelesenen Bereiche und die ohne gefundenen Standort. Nur die Adressen kürzlich inventarisierter Geräte (Frist für stumme Geräte) zählen. Zwei GLPI-Standorte mit demselben vollständigen Namen gelten als ein Standort.
 - **Monatsbericht**: Adressen (durch Kommas getrennt), die am 1. jedes Monats den PDF-Bericht der Einheit und ihrer Untereinheiten erhalten. Leer: kein Versand.
 - **Automatische Übernahme der Vorschläge**: mit hoher Sicherheit vorgeschlagene Benutzer zuweisen (nur ohne alten Hinweis und ohne andere nahe Person) und vorgeschlagene Standorte setzen (nur wenn Netzwerk und Benutzer sich nicht widersprechen). Ein bereits eingetragener Standort wird nie automatisch geändert. Standardmäßig aus. Jede Änderung wird unter Verfolgung › Aktionen („Vorschlag automatisch übernommen“) und im Verlauf des Geräts vermerkt; eine Zusammenfassung geht an die Adresse der Warnungen.
 
@@ -149,6 +150,7 @@ AssetMatch funktioniert allein. Sind diese Plugins aktiv, liest es ihre Daten, o
 | AccessLife | Konten der Person (Microsoft 365, Google Workspace, Server, Keycloak, GLPI) auf ihrer Seite; Regel „Konten geschlossen, Ausrüstung noch zugewiesen“. |
 | Annuaire | Dienste der Person auf ihrer Seite. |
 | PlaceMap | Abzeichen „Auf dem Plan“, das den Plan des Standorts auf das Gerät zentriert öffnet. |
+| Addressing | Adressbereiche jedes Standorts, gelesen als Netzwerke der Standorte. |
 | DeskPolicy | Konformität jedes Computers mit den Arbeitsplatzrichtlinien. |
 | Reservierungen (GLPI, ResaPlanner) | Reservierbare Geräte gelten als gemeinsam genutzt: keine Anomalie „ohne Benutzer“. |
 

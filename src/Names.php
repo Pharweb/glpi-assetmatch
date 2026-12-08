@@ -78,6 +78,12 @@ final class Names
                         $self->urls[$type][(int) $r['id']]  = Compat\Glpi::webDir() . '/front/mdm.php?id=' . (int) $r['plugin_assetmatch_mdmconnections_id'] . '&device=' . (int) $r['id'];
                     }
                     break;
+                case 'Location':
+                    // 0.5.1: full name and entity of the location.
+                    foreach ($DB->request(['SELECT' => ['id', 'completename', 'entities_id'], 'FROM' => 'glpi_locations', 'WHERE' => ['id' => $list]]) as $r) {
+                        $self->names[$type][(int) $r['id']] = sprintf(__('%1$s (entity %2$s)', 'assetmatch'), (string) $r['completename'], \Dropdown::getDropdownName('glpi_entities', (int) $r['entities_id']));
+                    }
+                    break;
                 case 'User':
                     $data = new Data();
                     foreach ($list as $id) {
@@ -133,9 +139,20 @@ final class Names
                 . ((string) ($d['seen'] ?? '') !== '' ? ' ' . sprintf(__('Last inventory: %s.', 'assetmatch'), \Html::convDateTime((string) $d['seen'])) : ''),
             'generic_session'   => sprintf(__('Session seen: %s.', 'assetmatch'), (string) ($d['contact'] ?? '')),
             'network_location'  => sprintf(__('GLPI: %1$s — network %2$s (%3$s): %4$s.', 'assetmatch'), $data->locationName((int) ($d['asset_location'] ?? 0)), (string) ($d['cidr'] ?? ''), (string) ($d['ip'] ?? ''), $data->locationName((int) ($d['network_location'] ?? 0))),
+            'duplicate_location' => sprintf(__('Same name as: %s.', 'assetmatch'), implode(', ', array_map(static fn ($id) => self::locationLabel((int) $id), (array) ($d['others'] ?? [])))),
             'no_status'         => !empty($d['dynamic']) ? __('Created or updated by the inventory, without a status.', 'assetmatch') : __('Form without a status.', 'assetmatch'),
             default             => '',
         };
+    }
+
+    /** 0.5.1 - "Full name (entity, no. id)" of a location. */
+    private static function locationLabel(int $id): string
+    {
+        global $DB;
+
+        $r = $DB->request(['SELECT' => ['completename', 'entities_id'], 'FROM' => 'glpi_locations', 'WHERE' => ['id' => $id], 'LIMIT' => 1])->current();
+
+        return $r ? sprintf(__('%1$s (entity %2$s, no. %3$d)', 'assetmatch'), (string) $r['completename'], \Dropdown::getDropdownName('glpi_entities', (int) $r['entities_id']), $id) : sprintf(__('location no. %d', 'assetmatch'), $id);
     }
 
     /** @param array<string, int> $items counts by type */

@@ -8,11 +8,11 @@ Le plugin ne modifie rien dans GLPI sans un clic d’un administrateur et une co
 
 | Page | Ce qu’elle montre |
 | --- | --- |
-| Tableau de bord | Matériel contrôlé, taux de matériel complet, anomalies ouvertes par gravité, matériel à récupérer, matériel muet, garanties qui expirent sous 90 jours ; évolution sur 30 jours, 6 mois ou 12 mois ; répartition par règle, par lieu et par ancienneté ; par entité, les anomalies sur le matériel et celles sur les personnes. Un bandeau rappelle de choisir les statuts du matériel en service tant que ce n’est pas fait, un autre signale les propositions de recoupement à valider. |
-| Personnes | Pour chaque personne : ordinateurs, téléphones, cartes SIM, lignes et anomalies. La fiche d’une personne distingue le matériel **attribué** de celui où l’agent la voit **connectée**. |
-| Matériel | Tous les ordinateurs et téléphones avec l’utilisateur attribué, l’utilisateur vu par l’agent, le lieu, le statut, le dernier inventaire et l’agent d’inventaire (GLPI Agent ou FusionInventory, avec sa version). Filtres : sans utilisateur, utilisé par un autre, avec anomalies, muet, inventorié par FusionInventory, session sur un compte générique, sans statut. |
+| Tableau de bord | Matériel contrôlé, taux de matériel complet, anomalies ouvertes par gravité, matériel à récupérer, matériel muet, garanties qui expirent sous 90 jours ; évolution sur 30 jours, 6 mois ou 12 mois ; répartition par règle, par lieu et par ancienneté ; qualité des données (part du matériel avec un utilisateur, un lieu, un n° de série exploitable, un statut, un inventaire récent, un agent à jour, chaque ligne ouvrant la liste du matériel concerné) ; par entité, les anomalies sur le matériel et celles sur les personnes. Les tuiles, les lieux et les entités s’ouvrent d’un clic sur la liste filtrée. Un bandeau rappelle de choisir les statuts du matériel en service tant que ce n’est pas fait, un autre signale les propositions de recoupement à valider. |
+| Personnes | Pour chaque personne : ordinateurs, téléphones, cartes SIM, lignes et anomalies. La fiche d’une personne distingue le matériel **attribué** de celui où l’agent la voit **connectée**, et montre le matériel que les propositions lui donnent. Tri par colonne, filtre des comptes partagés. |
+| Matériel | Tous les ordinateurs et téléphones avec l’utilisateur attribué, l’utilisateur vu par l’agent, le lieu, le statut, le dernier inventaire et l’agent d’inventaire (GLPI Agent ou FusionInventory, avec sa version). Filtres : anomalies (sans utilisateur, utilisé par un autre, muet, session générique), qualité des données (complet, sans lieu, sans n° de série exploitable, sans statut, agent obsolète, FusionInventory), entité, lieu, statut. Tri par colonne. |
 | Anomalies | Liste filtrable (état, règle, gravité, type) avec les actions. |
-| Propositions | Pour le matériel en service sans utilisateur, ou encore au nom d’une personne partie, la personne qui l’a le plus probablement, avec les indices trouvés. À valider ou refuser. |
+| Propositions | Deux onglets : les utilisateurs à attribuer (matériel sans utilisateur ou au nom d’une personne partie, avec la personne qui l’a le plus probablement et les indices trouvés) et les lieux à poser (matériel sans lieu dont l’utilisateur en a un). À valider ou refuser. |
 | Suivi | Journal des actions (qui, quand, avant et après), anomalies corrigées ou résolues, exceptions. |
 | Configuration | Règles et seuils par entité, accès nominatifs, ce guide, licence. |
 
@@ -85,18 +85,30 @@ La page Propositions cherche, pour chaque matériel en service sans utilisateur 
 | Session vue par l’agent, par identifiant ou e-mail | 60 |
 | Utilisateur du téléphone dans le MDM | 55 |
 | Session au nom de la personne | 45 |
-| Nom de famille dans le nom du matériel (une seule personne active porte ce nom) | 30 |
+| Matériel nommé exactement d’après le nom de famille (une seule personne porte ce nom) | 40 |
+| Nom de famille dans le nom du matériel (une seule personne porte ce nom) | 30 |
 | Ancien utilisateur dans l’historique du matériel | 20 |
 | Même lieu que le matériel (en plus d’un autre indice) | 10 |
 | Aucun autre matériel de ce type (en plus d’un autre indice) | 10 |
 
-Une proposition apparaît à partir de 30 points. La confiance est haute à partir de 70, moyenne à partir de 45, basse en dessous, ou quand une deuxième personne arrive à moins de 10 points (elle est alors indiquée).
+Une proposition apparaît à partir de 30 points. La confiance est haute à partir de 70, moyenne à partir de 45, basse en dessous. Elle est aussi basse quand une deuxième personne arrive à moins de 10 points, ou quand un indice désigne une autre personne (« Indice contradictoire », avec l’indice en cause). Quand le dernier inventaire est plus ancien que le seuil du matériel muet, la confiance ne dépasse pas « moyenne » et un badge « Indice ancien » le signale.
 
-- **Valider** attribue le matériel à la personne dans GLPI (droits vérifiés, historique de l’élément gardé) et ferme les anomalies « sans utilisateur », « personne partie » et « utilisateur réel différent » de ce matériel.
+Ne sont jamais proposés : les personnes parties, les comptes marqués comme partagés, et les comptes dont le nom de famille est aussi le nom d’une entité (par exemple « Accueil » + nom du client).
+
+- **Valider** attribue le matériel à la personne dans GLPI (droits vérifiés, historique de l’élément gardé) et ferme les anomalies « sans utilisateur », « personne partie » et « utilisateur réel différent » de ce matériel. Avec l’interrupteur « Donner aussi au matériel le lieu de la personne », le matériel prend en même temps le lieu de la personne. Après une validation, un lien mène à la fiche de remise de la personne.
+- L’onglet **Lieux à poser** propose, pour le matériel sans lieu, le lieu de son utilisateur.
 - **Refuser** : cette personne n’est plus proposée pour ce matériel. Un lien en bas de page refait les propositions refusées.
 - Les cases à cocher valident ou refusent plusieurs propositions à la fois. Chaque décision s’inscrit dans Suivi › Actions.
 
-Rien ne change dans GLPI tant qu’une proposition n’est pas validée.
+Rien ne change dans GLPI tant qu’une proposition n’est pas validée. La fiche d’une personne montre aussi les propositions qui la concernent, avec les mêmes boutons.
+
+## Comptes partagés
+
+Certains comptes GLPI ne sont pas des personnes (ANIMATION, ATELIER, Accueil…, syndicats, administrateur). Sur la page Personnes, le filtre « Comptes probablement partagés » liste les comptes sans prénom, au nom générique ou au nom d’une entité ; « Marquer comme partagé » (aussi sur la fiche de la personne) les retire des propositions et de la règle « Plusieurs matériels du même type ». « Pas partagé » annule.
+
+## Export
+
+Les pages Matériel, Anomalies et Propositions s’exportent en CSV (séparateur point-virgule, UTF-8), avec les filtres en cours.
 
 ## Matériel à récupérer
 

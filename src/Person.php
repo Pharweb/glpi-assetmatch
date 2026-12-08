@@ -93,6 +93,7 @@ final class Person
 
         $q    = mb_strtolower(trim((string) ($f['q'] ?? '')));
         $only = (string) ($f['only'] ?? '');
+        $ents = Shared::entityNames();
         $loc  = (int) ($f['location'] ?? 0);
         $rows = [];
         foreach ($ids as $id) {
@@ -125,12 +126,24 @@ final class Person
             if ($loc > 0 && (int) $u['locations_id'] !== $loc) {
                 continue;
             }
+            // 0.4.1: shared accounts, marked or likely.
+            $shared = Shared::is((int) $id);
+            $likely = !$shared && $present && Shared::likely($u, $ents);
+            if ($only === 'shared' && !$shared) {
+                continue;
+            }
+            if ($only === 'likely' && !$likely) {
+                continue;
+            }
             $rows[] = [
                 'id'        => (int) $id,
                 'name'      => $name,
                 'login'     => (string) $u['name'],
                 'present'   => $present,
                 'location'  => $data->locationName((int) $u['locations_id']),
+                'entity'    => Assets::entityName((int) $u['entities_id']),
+                'shared'    => $shared,
+                'likely'    => $likely,
                 'computers' => $c['Computer'] ?? 0,
                 'phones'    => $c['Phone'] ?? 0,
                 'sims'      => $c['sims'] ?? 0,
@@ -140,7 +153,18 @@ final class Person
                 'url'       => Compat\Glpi::webDir() . '/front/person.php?id=' . (int) $id,
             ];
         }
-        usort($rows, static fn ($a, $b) => [$b['anomalies'] > 0, mb_strtolower($a['name'])] <=> [$a['anomalies'] > 0, mb_strtolower($b['name'])]);
+        $sort = (string) ($f['sort'] ?? '');
+        $key  = static fn (array $r): array => match ($sort) {
+            'name'      => [mb_strtolower($r['name'])],
+            'location'  => [$r['location'] === '', mb_strtolower($r['location']), mb_strtolower($r['name'])],
+            'entity'    => [mb_strtolower($r['entity']), mb_strtolower($r['name'])],
+            'computers' => [$r['computers'], mb_strtolower($r['name'])],
+            'phones'    => [$r['phones'], mb_strtolower($r['name'])],
+            'anomalies' => [$r['anomalies'], mb_strtolower($r['name'])],
+            default     => [$r['anomalies'] === 0, mb_strtolower($r['name'])],
+        };
+        $desc = ($f['dir'] ?? '') === 'desc';
+        usort($rows, static fn ($a, $b) => $desc ? $key($b) <=> $key($a) : $key($a) <=> $key($b));
 
         return ['rows' => \array_slice($rows, max(0, $offset), $limit), 'total' => \count($rows)];
     }
@@ -203,6 +227,8 @@ final class Person
                     'loc_diff'  => (int) $a['locations_id'] > 0 && (int) $u['locations_id'] > 0 && !$data->locationsRelated((int) $a['locations_id'], (int) $u['locations_id']),
                     'state'     => Data::stateName((int) $a['states_id']),
                     'seen'      => (string) $a['seen'] !== '' ? \Html::convDateTime((string) $a['seen']) : '',
+                    'agent'        => (string) $a['agent_label'],
+                    'agent_family' => (string) $a['agent_family'],
                 ];
             }
         }
@@ -298,6 +324,12 @@ final class Person
             'present'   => $data->userPresent($id),
             'location'  => $data->locationName((int) $u['locations_id']),
             'groups'    => $groups,
+            // 0.4.1: shared account, proposals for the person, inventory agents.
+            'shared'    => Shared::is($id),
+            'likely'    => !Shared::is($id) && Shared::likely($u, Shared::entityNames()),
+            'proposals' => Menu::canView() ? Proposals::forUser($id) : [],
+            'proposal_levels' => Proposals::levels(),
+            'proposal_clues'  => Proposals::clueNames(),
             'services'  => Integrations::services($id),
             'accounts'  => Integrations::on('accesslife') ? (Integrations::accounts([$id])[$id] ?? []) : null,
             'user_url'  => Data::formUrl('User', $id),

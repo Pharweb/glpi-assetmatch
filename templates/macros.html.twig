@@ -98,7 +98,7 @@
          <ul class="pagination m-0">
             {% for p in 1..pages %}
                {% if p == 1 or p == pages or (p >= page - 2 and p <= page + 2) %}
-                  <li class="page-item {{ p == page ? 'active' : '' }}"><a class="page-link" href="{{ url }}?{{ (f|filter(v => v)|merge({'page': p}))|url_encode }}"{% if p == page %} aria-current="page"{% endif %}>{{ p }}</a></li>
+                  <li class="page-item {{ p == page ? 'active' : '' }}"><a class="page-link" href="{{ url }}?{{ (f|filter(v => v is not same as '' and v is not null and v is not same as 0 and v is not same as false)|merge({'page': p}))|url_encode }}"{% if p == page %} aria-current="page"{% endif %}>{{ p }}</a></li>
                {% elseif p == page - 3 or p == page + 3 %}
                   <li class="page-item disabled"><span class="page-link">…</span></li>
                {% endif %}
@@ -106,6 +106,15 @@
          </ul>
       </nav>
    {% endif %}
+{% endmacro %}
+
+{# 0.4.1 - Header of a sortable column: link that sorts by it, arrow on the current one. #}
+{% macro sorth(label, key, f, url, cls, icon) %}
+   {% set on = f.sort == key %}
+   {% set dir = on and f.dir != 'desc' ? 'desc' : '' %}
+   <th class="{{ cls }}" {% if on %}aria-sort="{{ f.dir == 'desc' ? 'descending' : 'ascending' }}"{% endif %}>
+      <a href="{{ url }}?{{ (f|filter(v => v is not same as '' and v is not null)|merge({'sort': key, 'dir': dir, 'page': 1})|filter(v => v is not same as '' and v is not null))|url_encode }}" class="am-sort {{ on ? 'active' : '' }}">{% if icon|default('') %}<i class="ti {{ icon }}" title="{{ label }}" aria-hidden="true"></i><span class="visually-hidden">{{ label }}</span>{% else %}{{ label }}{% endif %}<i class="ti {{ on ? (f.dir == 'desc' ? 'ti-chevron-down' : 'ti-chevron-up') : 'ti-selector' }} ms-1" aria-hidden="true"></i></a>
+   </th>
 {% endmacro %}
 
 {# Links with the other plugins on an asset: plan (PlaceMap), reservations, compliance (DeskPolicy). #}

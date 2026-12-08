@@ -74,6 +74,7 @@
       <div class="card-header">
          <h3 class="card-title"><i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>{{ __('Anomalies', 'assetmatch') }}</h3>
          <span class="badge bg-secondary-lt ms-2">{{ total }}</span>
+         <a href="{{ export }}" class="btn btn-sm btn-outline-secondary ms-auto"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>{{ __('Export (CSV)', 'assetmatch') }}</a>
       </div>
       {% if rows is empty %}
          <div class="empty">

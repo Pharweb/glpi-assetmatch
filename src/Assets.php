@@ -92,6 +92,28 @@ final class Assets
                 if ($only === 'nostatus' && (int) $a['states_id'] !== 0) {
                     continue;
                 }
+                // 0.4.1: data quality, entity, location, status.
+                if ($only === 'nolocation' && (int) $a['locations_id'] !== 0) {
+                    continue;
+                }
+                if ($only === 'noserial' && Data::serialKey((string) $a['serial']) !== '') {
+                    continue;
+                }
+                if ($only === 'outdated' && !\in_array('agent_outdated', $an['rules'] ?? [], true)) {
+                    continue;
+                }
+                if ($only === 'complete' && ($an !== null || $usr === 0 || (int) $a['locations_id'] === 0 || Data::serialKey((string) $a['serial']) === '')) {
+                    continue;
+                }
+                if (($f['entity'] ?? '') !== '' && (int) $a['entities_id'] !== (int) $f['entity']) {
+                    continue;
+                }
+                if (($f['location'] ?? '') !== '' && (int) $a['locations_id'] !== (int) $f['location']) {
+                    continue;
+                }
+                if (($f['state'] ?? '') !== '' && (int) $a['states_id'] !== (int) $f['state']) {
+                    continue;
+                }
                 $name = trim((string) $a['name']) !== '' ? (string) $a['name'] : sprintf(__('%1$s #%2$d', 'assetmatch'), Data::typeName($type), (int) $id);
                 $user = $usr > 0 ? $data->userName($usr) : '';
                 if ($q !== '' && !str_contains(mb_strtolower($name . ' ' . $a['serial'] . ' ' . $a['otherserial'] . ' ' . $user . ' ' . $a['contact']), $q)) {
@@ -117,6 +139,7 @@ final class Assets
                     'agent_family' => (string) $a['agent_family'],
                     'differs'   => $usr > 0 && $det > 0 && $usr !== $det,
                     'location'  => $data->locationName((int) $a['locations_id']),
+                    'entity'    => self::entityName((int) $a['entities_id']),
                     'state'     => Data::stateName((int) $a['states_id']),
                     'no_status' => (int) $a['states_id'] === 0,
                     'seen'      => (string) $a['seen'] !== '' ? \Html::convDate((string) $a['seen']) : '',
@@ -131,8 +154,79 @@ final class Assets
                 ];
             }
         }
-        usort($rows, static fn ($a, $b) => [$b['anomalies'] > 0, $a['type_name'], mb_strtolower($a['name'])] <=> [$a['anomalies'] > 0, $b['type_name'], mb_strtolower($b['name'])]);
+        $sort = (string) ($f['sort'] ?? '');
+        $key  = static fn (array $r): array => match ($sort) {
+            'name'      => [mb_strtolower($r['name'])],
+            'user'      => [$r['user'] === '', mb_strtolower($r['user']), mb_strtolower($r['name'])],
+            'detected'  => [$r['detected'] === '' && $r['contact'] === '', mb_strtolower($r['detected'] ?: $r['contact']), mb_strtolower($r['name'])],
+            'location'  => [$r['location'] === '', mb_strtolower($r['location']), mb_strtolower($r['name'])],
+            'state'     => [$r['no_status'], mb_strtolower($r['state']), mb_strtolower($r['name'])],
+            'seen'      => [$r['seen_raw'] === '', $r['seen_raw'], mb_strtolower($r['name'])],
+            'anomalies' => [$r['anomalies'], mb_strtolower($r['name'])],
+            'entity'    => [mb_strtolower($r['entity']), mb_strtolower($r['name'])],
+            default     => [$r['anomalies'] === 0, $r['type_name'], mb_strtolower($r['name'])],
+        };
+        $desc = ($f['dir'] ?? '') === 'desc';
+        usort($rows, static fn ($a, $b) => $desc ? $key($b) <=> $key($a) : $key($a) <=> $key($b));
 
         return ['rows' => \array_slice($rows, max(0, $offset), $limit), 'total' => \count($rows)];
+    }
+
+    /** Name of an entity (cached). */
+    public static function entityName(int $id): string
+    {
+        static $names = [];
+
+        return $names[$id] ??= (string) \Dropdown::getDropdownName('glpi_entities', $id);
+    }
+
+    /**
+     * Filters of the page, read from the request.
+     *
+     * @param array<string, mixed> $get
+     * @return array<string, string>
+     */
+    public static function filters(array $get): array
+    {
+        $num = static fn ($v): string => is_numeric($v) && (int) $v >= 0 ? (string) (int) $v : '';
+
+        return [
+            'itemtype' => \in_array($get['itemtype'] ?? '', Settings::ASSET_TYPES, true) ? (string) $get['itemtype'] : '',
+            'only'     => \in_array($get['only'] ?? '', ['nouser', 'mismatch', 'anomalies', 'silent', 'fusion', 'generic', 'nostatus', 'nolocation', 'noserial', 'outdated', 'complete'], true) ? (string) $get['only'] : '',
+            'q'        => \is_string($get['q'] ?? null) ? trim($get['q']) : '',
+            'entity'   => $num($get['entity'] ?? ''),
+            'location' => $num($get['location'] ?? ''),
+            'state'    => $num($get['state'] ?? ''),
+            'sort'     => \in_array($get['sort'] ?? '', ['name', 'user', 'detected', 'location', 'state', 'seen', 'anomalies', 'entity'], true) ? (string) $get['sort'] : '',
+            'dir'      => ($get['dir'] ?? '') === 'desc' ? 'desc' : '',
+        ];
+    }
+
+    /**
+     * Choices of the filters: entities, locations and statuses of the assets.
+     *
+     * @return array{entities: array<int, string>, locations: array<int, string>, states: array<int, string>}
+     */
+    public static function choices(): array
+    {
+        $data = new Data(Person::entities());
+        $ents = [];
+        $locs = [];
+        foreach (Settings::ASSET_TYPES as $type) {
+            foreach ($data->assets($type) as $a) {
+                $ents[(int) $a['entities_id']] = true;
+                if ((int) $a['locations_id'] > 0) {
+                    $locs[(int) $a['locations_id']] = $data->locationName((int) $a['locations_id']);
+                }
+            }
+        }
+        $entities = [];
+        foreach (array_keys($ents) as $e) {
+            $entities[$e] = self::entityName($e);
+        }
+        asort($entities, SORT_NATURAL | SORT_FLAG_CASE);
+        asort($locs, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return ['entities' => $entities, 'locations' => $locs, 'states' => Data::states()];
     }
 }

@@ -40,11 +40,7 @@ if (!Menu::canView()) {
 }
 $web = Compat\Glpi::webDir();
 
-$f = [
-    'itemtype' => in_array($_GET['itemtype'] ?? '', ['Computer', 'Phone'], true) ? $_GET['itemtype'] : '',
-    'only'     => in_array($_GET['only'] ?? '', ['nouser', 'mismatch', 'anomalies', 'silent', 'fusion', 'generic', 'nostatus'], true) ? $_GET['only'] : '',
-    'q'        => is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '',
-];
+$f    = Assets::filters($_GET);
 $per  = 50;
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $list = Assets::listing($f, $per, ($page - 1) * $per);
@@ -57,5 +53,7 @@ TemplateRenderer::getInstance()->display('@assetmatch/assets.html.twig', [
     'page'   => $page,
     'pages'  => max(1, (int) ceil($list['total'] / $per)),
     'action' => $web . '/front/assets.php',
+    'export' => $web . '/front/export.php?' . http_build_query(['what' => 'assets'] + array_filter($f, static fn ($v) => $v !== '')),
+    'choices' => Assets::choices(),
 ]);
 Menu::footer();

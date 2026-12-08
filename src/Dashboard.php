@@ -45,6 +45,10 @@ final class Dashboard
         // Live figures.
         $assets = ['Computer' => 0, 'Phone' => 0];
         $byLoc  = [];
+        // 0.4.1: quality of the data, criterion by criterion.
+        $q      = ['user' => 0, 'location' => 0, 'serial' => 0, 'status' => 0, 'fresh' => 0, 'agent' => 0];
+        $qBase  = ['dynamic' => 0, 'with_agent' => 0];
+        $now    = time();
         $ages   = [];
         $ids    = [];
         foreach (Settings::ASSET_TYPES as $type) {
@@ -54,6 +58,19 @@ final class Dashboard
                 }
                 $assets[$type]++;
                 $ids[$type][] = (int) $id;
+                $s = Settings::get((int) $a['entities_id']);
+                $q['user']     += (int) $a['users_id'] > 0 ? 1 : 0;
+                $q['location'] += (int) $a['locations_id'] > 0 ? 1 : 0;
+                $q['serial']   += Data::serialKey((string) $a['serial']) !== '' ? 1 : 0;
+                $q['status']   += (int) $a['states_id'] > 0 ? 1 : 0;
+                if ((int) $a['is_dynamic'] === 1) {
+                    $qBase['dynamic']++;
+                    $q['fresh'] += (string) $a['seen'] !== '' && strtotime((string) $a['seen']) >= $now - (int) $s['silent_days'] * DAY_TIMESTAMP ? 1 : 0;
+                }
+                if ((string) $a['agent_family'] !== '') {
+                    $qBase['with_agent']++;
+                    $q['agent'] += Agent::outdated((string) $a['agent_family'], (string) $a['agent_version'], $s) ? 0 : 1;
+                }
                 $loc = (int) $a['locations_id'];
                 $byLoc[$loc] = ($byLoc[$loc] ?? 0) + 1;
             }
@@ -103,7 +120,7 @@ final class Dashboard
         arsort($byLoc);
         $locs = [];
         foreach (\array_slice($byLoc, 0, 8, true) as $loc => $n) {
-            $locs[] = ['label' => $loc > 0 ? $data->locationName($loc) : __('Without location', 'assetmatch'), 'n' => $n];
+            $locs[] = ['label' => $loc > 0 ? $data->locationName($loc) : __('Without location', 'assetmatch'), 'n' => $n, 'url' => Compat\Glpi::webDir() . '/front/assets.php?location=' . $loc];
         }
 
         // Open anomalies.
@@ -169,6 +186,7 @@ final class Dashboard
                 }
                 $byEntity[] = [
                     'name'     => \Dropdown::getDropdownName('glpi_entities', $e),
+                    'url'      => Compat\Glpi::webDir() . '/front/assets.php?entity=' . (int) $e,
                     'assets'   => (int) ($c['assets'] ?? 0),
                     'complete' => (int) ($c['assets'] ?? 0) > 0 ? (int) round(100 * (int) ($c['complete'] ?? 0) / (int) $c['assets']) : 0,
                     'open'     => (int) ($c['open'] ?? 0),
@@ -199,10 +217,40 @@ final class Dashboard
             'ages'      => $agesSorted,
             'warranty'  => $warranty,
             'entities'  => $byEntity,
+            'quality'   => self::quality($q, $qBase, $total),
             'last_run'  => Analysis::lastRun() !== '' ? \Html::convDateTime(Analysis::lastRun()) : '',
             // 0.4.0: statuses in use not chosen yet for the active entity; proposals to check.
             'states_unset' => Settings::get((int) ($_SESSION['glpiactive_entity'] ?? 0))['states_active'] === [],
             'proposals'    => Proposals::count(),
         ];
+    }
+
+    /**
+     * 0.4.1 - Quality of the data: share of the assets that meet each
+     * criterion, with the list of those that do not.
+     *
+     * @param array<string, int> $q
+     * @param array<string, int> $base
+     * @return list<array<string, mixed>>
+     */
+    private static function quality(array $q, array $base, int $total): array
+    {
+        $web  = Compat\Glpi::webDir() . '/front/assets.php?only=';
+        $rows = [
+            ['label' => __('With a user', 'assetmatch'), 'n' => $q['user'], 'of' => $total, 'url' => $web . 'nouser'],
+            ['label' => __('With a location', 'assetmatch'), 'n' => $q['location'], 'of' => $total, 'url' => $web . 'nolocation'],
+            ['label' => __('With a usable serial number', 'assetmatch'), 'n' => $q['serial'], 'of' => $total, 'url' => $web . 'noserial'],
+            ['label' => __('With a status', 'assetmatch'), 'n' => $q['status'], 'of' => $total, 'url' => $web . 'nostatus'],
+            ['label' => __('Inventoried recently', 'assetmatch'), 'n' => $q['fresh'], 'of' => $base['dynamic'], 'url' => $web . 'silent'],
+            ['label' => __('Inventory agent up to date', 'assetmatch'), 'n' => $q['agent'], 'of' => $base['with_agent'], 'url' => $web . 'outdated'],
+        ];
+        foreach ($rows as &$r) {
+            $r['pct']   = $r['of'] > 0 ? (int) floor(100 * $r['n'] / $r['of']) : 0;
+            $r['color'] = $r['pct'] >= 90 ? 'green' : ($r['pct'] >= 60 ? 'yellow' : 'red');
+            $r['miss']  = $r['of'] - $r['n'];
+        }
+        unset($r);
+
+        return array_values(array_filter($rows, static fn ($r) => $r['of'] > 0));
     }
 }

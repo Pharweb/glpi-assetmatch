@@ -45,6 +45,7 @@
             {% if a.location %}<div class="{{ a.loc_diff ? 'text-orange' : '' }}"><i class="ti ti-map-pin me-1" aria-hidden="true"></i>{{ a.location }}</div>{% endif %}
             {% if a.state %}<div>{{ a.state }}</div>{% endif %}
             {% if a.seen %}<div>{{ __('Inventory: %s', 'assetmatch')|format(a.seen) }}</div>{% endif %}
+            {% if a.agent is defined and a.agent %}<div class="mt-1"><span class="badge am-agent {{ a.agent_family == 'fusion' ? 'bg-orange-lt' : (a.agent_family == 'glpi' ? 'bg-teal-lt' : 'bg-secondary-lt') }}" title="{{ __('Inventory agent', 'assetmatch') }}">{{ a.agent }}</span></div>{% endif %}
          </div>
       </div>
    </div>
@@ -56,7 +57,7 @@
       <div class="card-body d-flex flex-wrap gap-3 align-items-center">
          <span class="avatar avatar-md bg-azure-lt"><i class="ti ti-user fs-2" aria-hidden="true"></i></span>
          <div class="flex-grow-1">
-            <h2 class="m-0">{{ p.name }}</h2>
+            <h2 class="m-0">{{ p.name }}{% if p.shared %} <span class="badge bg-purple-lt fs-5 align-middle"><i class="ti ti-users-group me-1" aria-hidden="true"></i>{{ __('Shared account', 'assetmatch') }}</span>{% endif %}</h2>
             <div class="text-secondary">{{ p.login }}{% if p.location %} · {{ p.location }}{% endif %}{% if p.groups %} · {{ p.groups|join(', ') }}{% endif %}</div>
             {% if p.services %}<div class="d-flex flex-wrap gap-1 mt-1">{% for s in p.services %}<span class="badge bg-teal-lt">{{ s }}</span>{% endfor %}</div>{% endif %}
          </div>
@@ -65,6 +66,11 @@
             <a href="{{ web }}/front/form.php?id={{ p.id }}&kind=in" class="btn btn-outline-primary"><i class="ti ti-package-export me-1" aria-hidden="true"></i>{{ __('Handover form', 'assetmatch') }}</a>
             <a href="{{ web }}/front/form.php?id={{ p.id }}&kind=out" class="btn btn-outline-primary"><i class="ti ti-package-import me-1" aria-hidden="true"></i>{{ __('Return form', 'assetmatch') }}</a>
             <a href="{{ p.user_url }}" class="btn btn-outline-secondary"><i class="ti ti-id me-1" aria-hidden="true"></i>{{ __('User form', 'assetmatch') }}</a>
+            {% if p.can_edit and (p.shared or p.likely) %}
+               <form method="post" action="{{ web }}/front/people.php" class="m-0">{{ m.csrf() }}<input type="hidden" name="users_id" value="{{ p.id }}"><input type="hidden" name="back" value="{{ web }}/front/person.php?id={{ p.id }}">
+                  <button type="submit" name="shared" value="{{ p.shared ? '0' : '1' }}" class="btn {{ p.shared ? 'btn-ghost-secondary' : 'btn-outline-purple' }}" title="{{ p.shared ? __('This account is a person: check it again', 'assetmatch') : __('Not a person: no longer proposed, several assets allowed', 'assetmatch') }}"><i class="ti {{ p.shared ? 'ti-user' : 'ti-users-group' }} me-1" aria-hidden="true"></i>{{ p.shared ? __('Not shared', 'assetmatch') : __('Mark as shared', 'assetmatch') }}</button>
+               </form>
+            {% endif %}
          </div>
       </div>
    </div>
@@ -73,6 +79,34 @@
       <a href="{{ web }}/front/person.php?id={{ p.id }}" class="btn btn-sm btn-outline-secondary"><i class="ti ti-arrows-exchange me-1" aria-hidden="true"></i>{{ __('Page of the person', 'assetmatch') }}</a>
       <a href="{{ web }}/front/form.php?id={{ p.id }}&kind=in" class="btn btn-sm btn-outline-primary"><i class="ti ti-package-export me-1" aria-hidden="true"></i>{{ __('Handover form', 'assetmatch') }}</a>
       <a href="{{ web }}/front/form.php?id={{ p.id }}&kind=out" class="btn btn-sm btn-outline-primary"><i class="ti ti-package-import me-1" aria-hidden="true"></i>{{ __('Return form', 'assetmatch') }}</a>
+   </div>
+{% endif %}
+
+{% if p.proposals is not empty %}
+   {% set level_color = {'high': 'green', 'medium': 'yellow', 'low': 'secondary'} %}
+   {% for q in p.proposals %}
+      <form method="post" action="{{ web }}/front/proposals.php" id="am-pp-{{ loop.index }}" class="d-none">{{ m.csrf() }}<input type="hidden" name="ids[]" value="user:{{ q.itemtype }}:{{ q.items_id }}:{{ q.users_id }}:{{ q.current }}"><input type="hidden" name="back" value="{{ embedded ? p.user_url : web ~ '/front/person.php?id=' ~ p.id }}"></form>
+   {% endfor %}
+   <div class="card mb-3 border-pink">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-wand me-2 text-pink" aria-hidden="true"></i>{{ __('Probably theirs', 'assetmatch') }}</h3><span class="badge bg-pink-lt ms-2">{{ p.proposals|length }}</span>
+         <span class="small text-secondary ms-auto">{{ __('Reconciliation proposals: assets without a user, or in the name of a person who left, that the clues give to this person.', 'assetmatch') }}</span></div>
+      <div class="list-group list-group-flush">
+         {% for q in p.proposals %}
+            <div class="list-group-item">
+               <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <i class="{{ q.type_icon }} text-secondary" aria-hidden="true"></i>
+                  <div class="flex-grow-1" style="min-width: 12rem">
+                     <a href="{{ q.url }}" class="fw-bold">{{ q.name }}</a> <span class="badge bg-{{ level_color[q.level] }}-lt">{{ __('Confidence: %s', 'assetmatch')|format(p.proposal_levels[q.level]|lower) }}</span>
+                     <div class="small text-secondary">{{ q.situation == 'departed' ? __('In the name of %s, who left', 'assetmatch')|format(q.current_name) : __('No user', 'assetmatch') }} · {{ q.clues|keys|map(c => p.proposal_clues[c] ?? c)|join(', ') }}</div>
+                  </div>
+                  {% if p.can_edit %}
+                     <button type="submit" form="am-pp-{{ loop.index }}" name="act" value="accept" class="btn btn-sm btn-primary"><i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Accept', 'assetmatch') }}</button>
+                     <button type="submit" form="am-pp-{{ loop.index }}" name="act" value="reject" class="btn btn-sm btn-outline-secondary"><i class="ti ti-x me-1" aria-hidden="true"></i>{{ __('Turn down', 'assetmatch') }}</button>
+                  {% endif %}
+               </div>
+            </div>
+         {% endfor %}
+      </div>
    </div>
 {% endif %}
 

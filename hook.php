@@ -34,6 +34,7 @@ use GlpiPlugin\Assetmatch\Mdm;
 use GlpiPlugin\Assetmatch\Profile;
 use GlpiPlugin\Assetmatch\Proposals;
 use GlpiPlugin\Assetmatch\Settings;
+use GlpiPlugin\Assetmatch\Shared;
 use GlpiPlugin\Assetmatch\UserAccess;
 
 /**
@@ -206,13 +207,21 @@ function plugin_assetmatch_install(): bool
             `entities_id` int {$key_sign} NOT NULL DEFAULT '0',
             `itemtype` varchar(100) NOT NULL DEFAULT '',
             `items_id` int {$key_sign} NOT NULL DEFAULT '0',
+            `kind` varchar(20) NOT NULL DEFAULT 'user',
             `users_id` int {$key_sign} NOT NULL DEFAULT '0',
             `users_id_editor` int {$key_sign} NOT NULL DEFAULT '0',
             `date_creation` timestamp NULL DEFAULT NULL,
             PRIMARY KEY (`id`),
-            UNIQUE KEY `item_user` (`itemtype`, `items_id`, `users_id`),
+            UNIQUE KEY `item_kind_value` (`itemtype`, `items_id`, `kind`, `users_id`),
             KEY `entities_id` (`entities_id`)
         ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC;");
+    } elseif (!$DB->fieldExists($table, 'kind')) {
+        // 0.4.1: proposals of a location too; users_id holds the proposed
+        // location when kind = 'location'.
+        $DB->doQuery("ALTER TABLE `$table`
+            ADD `kind` varchar(20) NOT NULL DEFAULT 'user' AFTER `items_id`,
+            DROP INDEX `item_user`,
+            ADD UNIQUE KEY `item_kind_value` (`itemtype`, `items_id`, `kind`, `users_id`)");
     }
 
     // Accesses by person.
@@ -274,6 +283,9 @@ function plugin_assetmatch_item_purge(CommonDBTM $item): void
 {
     Anomaly::purgeItem($item::class, (int) $item->getID());
     Proposals::purgeItem($item::class, (int) $item->getID());
+    if ($item instanceof User) {
+        Shared::purgeUser((int) $item->getID());
+    }
     if ($item instanceof User) {
         UserAccess::purgeUser((int) $item->getID());
         global $DB;

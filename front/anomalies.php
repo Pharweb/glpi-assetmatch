@@ -114,6 +114,7 @@ TemplateRenderer::getInstance()->display('@assetmatch/anomalies.html.twig', [
     'page'     => $page,
     'pages'    => max(1, (int) ceil($list['total'] / $per)),
     'action'   => $web . '/front/anomalies.php',
+    'export'   => $web . '/front/export.php?' . http_build_query(['what' => 'anomalies'] + array_filter($f)),
     'back'     => $web . '/front/anomalies.php' . ($query !== '' ? '?' . $query : ''),
     'states'   => Anomaly::states(),
     'rules'    => Rules::all(),

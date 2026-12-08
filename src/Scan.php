@@ -240,6 +240,10 @@ final class Scan
 
         // Several assets of the same type for one person.
         foreach ($owned as $user => $types) {
+            // 0.4.1: a shared account (ANIMATION, ATELIER...) may hold several assets.
+            if (Shared::is((int) $user)) {
+                continue;
+            }
             $u      = $this->data->user($user);
             $entity = (int) ($u['entities_id'] ?? 0);
             $s      = Settings::get($entity);

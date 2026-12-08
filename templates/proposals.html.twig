@@ -25,27 +25,39 @@
  # -------------------------------------------------------------------------
  #}
 
-{# 0.4.0 - Reconciliation proposals: who most probably has the asset, and why. #}
+{# Reconciliation proposals (0.4.0): who most probably has the asset, and why; 0.4.1: locations too. #}
 {% import '@assetmatch/macros.html.twig' as m %}
 {% set level_color = {'high': 'green', 'medium': 'yellow', 'low': 'secondary'} %}
-{% set clue_icon = {'session': 'ti-login', 'session_name': 'ti-id', 'mdm': 'ti-device-mobile-cog', 'name': 'ti-tag', 'history': 'ti-history', 'location': 'ti-map-pin', 'no_other': 'ti-user-check'} %}
+{% set clue_icon = {'session': 'ti-login', 'session_name': 'ti-id', 'mdm': 'ti-device-mobile-cog', 'name': 'ti-tag', 'name_exact': 'ti-tag', 'history': 'ti-history', 'location': 'ti-map-pin', 'no_other': 'ti-user-check'} %}
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+   <li class="nav-item"><a class="nav-link {{ kind == 'user' ? 'active' : '' }}" href="{{ action }}" {{ kind == 'user' ? 'aria-current="page"' : '' }}><i class="ti ti-user-question me-2" aria-hidden="true"></i>{{ __('Users to assign', 'assetmatch') }} <span class="badge bg-secondary-lt ms-2">{{ n_users }}</span></a></li>
+   <li class="nav-item"><a class="nav-link {{ kind == 'location' ? 'active' : '' }}" href="{{ action }}?kind=location" {{ kind == 'location' ? 'aria-current="page"' : '' }}><i class="ti ti-map-pin-question me-2" aria-hidden="true"></i>{{ __('Locations to set', 'assetmatch') }} <span class="badge bg-secondary-lt ms-2">{{ n_locations }}</span></a></li>
+</ul>
 
 <div class="card mb-3">
    <div class="card-body d-flex flex-wrap gap-3 align-items-center">
-      <i class="ti ti-wand fs-1 text-pink" aria-hidden="true"></i>
+      <i class="ti {{ kind == 'user' ? 'ti-wand' : 'ti-map-pin' }} fs-1 text-pink" aria-hidden="true"></i>
       <div class="flex-grow-1" style="min-width: 16rem">
-         <div class="fw-bold">{{ __('Assets in use without a user, or still in the name of a person who left', 'assetmatch') }}</div>
-         <div class="text-secondary small">{{ __('For each one, the person who most probably has it, from the clues found in GLPI: session seen by the agent, MDM, name of the asset, history, location. Nothing changes until you accept.', 'assetmatch') }}</div>
+         {% if kind == 'user' %}
+            <div class="fw-bold">{{ __('Assets in use without a user, or still in the name of a person who left', 'assetmatch') }}</div>
+            <div class="text-secondary small">{{ __('For each one, the person who most probably has it, from the clues found in GLPI: session seen by the agent, MDM, name of the asset, history, location. Nothing changes until you accept.', 'assetmatch') }}</div>
+         {% else %}
+            <div class="fw-bold">{{ __('Assets without a location whose user has one', 'assetmatch') }}</div>
+            <div class="text-secondary small">{{ __('Accepting gives the asset the location of its user in GLPI. Nothing changes until you accept.', 'assetmatch') }}</div>
+         {% endif %}
       </div>
-      <div class="d-flex flex-wrap gap-2" role="group" aria-label="{{ __('Confidence', 'assetmatch') }}">
-         <a href="{{ action }}" class="btn {{ f.level == '' ? 'btn-primary' : 'btn-outline-secondary' }}">{{ __('All', 'assetmatch') }} <span class="badge ms-2 {{ f.level == '' ? 'bg-white text-primary' : 'bg-secondary-lt' }}">{{ all }}</span></a>
-         {% for k, l in levels %}
-            <a href="{{ action }}?level={{ k }}" class="btn {{ f.level == k ? 'btn-primary' : 'btn-outline-secondary' }}"><span class="am-dot-level bg-{{ level_color[k] }} me-2" aria-hidden="true"></span>{{ l }} <span class="badge ms-2 {{ f.level == k ? 'bg-white text-primary' : 'bg-secondary-lt' }}">{{ by_level[k] }}</span></a>
-         {% endfor %}
-      </div>
+      {% if kind == 'user' %}
+         <div class="d-flex flex-wrap gap-2" role="group" aria-label="{{ __('Confidence', 'assetmatch') }}">
+            <a href="{{ action }}" class="btn {{ f.level == '' ? 'btn-primary' : 'btn-outline-secondary' }}">{{ __('All', 'assetmatch') }} <span class="badge ms-2 {{ f.level == '' ? 'bg-white text-primary' : 'bg-secondary-lt' }}">{{ n_users }}</span></a>
+            {% for k, l in levels %}
+               <a href="{{ action }}?level={{ k }}" class="btn {{ f.level == k ? 'btn-primary' : 'btn-outline-secondary' }}"><span class="am-dot-level bg-{{ level_color[k] }} me-2" aria-hidden="true"></span>{{ l }} <span class="badge ms-2 {{ f.level == k ? 'bg-white text-primary' : 'bg-secondary-lt' }}">{{ by_level[k] }}</span></a>
+            {% endfor %}
+         </div>
+      {% endif %}
    </div>
    <form method="get" action="{{ action }}" class="card-footer">
-      <input type="hidden" name="level" value="{{ f.level }}">
+      {% if kind == 'location' %}<input type="hidden" name="kind" value="location">{% else %}<input type="hidden" name="level" value="{{ f.level }}">{% endif %}
       <div class="row g-2 align-items-end">
          <div class="col-sm-4 col-md-3">
             <label class="form-label" for="am-type">{{ __('Type', 'assetmatch') }}</label>
@@ -53,36 +65,46 @@
                {% for k, l in {'': __('All', 'assetmatch'), 'Computer': __('Computers', 'assetmatch'), 'Phone': __('Phones', 'assetmatch')} %}<option value="{{ k }}" {{ f.itemtype == k ? 'selected' : '' }}>{{ l }}</option>{% endfor %}
             </select>
          </div>
-         <div class="col-sm-5 col-md-4">
-            <label class="form-label" for="am-situation">{{ __('Situation', 'assetmatch') }}</label>
-            <select id="am-situation" name="situation" class="form-select">
-               {% for k, l in {'': __('All', 'assetmatch'), 'nouser': __('Without a user', 'assetmatch'), 'departed': __('In the name of a person who left', 'assetmatch')} %}<option value="{{ k }}" {{ f.situation == k ? 'selected' : '' }}>{{ l }}</option>{% endfor %}
-            </select>
-         </div>
+         {% if kind == 'user' %}
+            <div class="col-sm-5 col-md-4">
+               <label class="form-label" for="am-situation">{{ __('Situation', 'assetmatch') }}</label>
+               <select id="am-situation" name="situation" class="form-select">
+                  {% for k, l in {'': __('All', 'assetmatch'), 'nouser': __('Without a user', 'assetmatch'), 'departed': __('In the name of a person who left', 'assetmatch')} %}<option value="{{ k }}" {{ f.situation == k ? 'selected' : '' }}>{{ l }}</option>{% endfor %}
+               </select>
+            </div>
+         {% endif %}
          <div class="col-sm-3 col-md-2 d-flex gap-1">
             <button type="submit" class="btn btn-primary flex-grow-1"><i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filter', 'assetmatch') }}</button>
-            <a href="{{ action }}" class="btn btn-outline-secondary" title="{{ __('Clear the filters', 'assetmatch') }}"><i class="ti ti-x" aria-hidden="true"></i><span class="visually-hidden">{{ __('Clear the filters', 'assetmatch') }}</span></a>
+            <a href="{{ action }}{{ kind == 'location' ? '?kind=location' : '' }}" class="btn btn-outline-secondary" title="{{ __('Clear the filters', 'assetmatch') }}"><i class="ti ti-x" aria-hidden="true"></i><span class="visually-hidden">{{ __('Clear the filters', 'assetmatch') }}</span></a>
+         </div>
+         <div class="col-md text-md-end">
+            <a href="{{ export }}" class="btn btn-outline-secondary"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>{{ __('Export (CSV)', 'assetmatch') }}</a>
          </div>
       </div>
    </form>
 </div>
 
 {% for p in rows %}
-   <form method="post" action="{{ action }}" id="am-p-{{ loop.index }}" class="d-none">{{ m.csrf() }}<input type="hidden" name="ids[]" value="{{ p.itemtype }}:{{ p.items_id }}:{{ p.users_id }}:{{ p.current }}"><input type="hidden" name="q" value="{{ query }}"></form>
+   <form method="post" action="{{ action }}" id="am-p-{{ loop.index }}" class="d-none am-rowform">{{ m.csrf() }}<input type="hidden" name="ids[]" value="{{ p.kind }}:{{ p.itemtype }}:{{ p.items_id }}:{{ kind == 'user' ? p.users_id : p.location_id }}:{{ kind == 'user' ? p.current : 0 }}"><input type="hidden" name="back" value="{{ back }}"><input type="hidden" name="with_location" value="0" class="am-withloc"></form>
 {% endfor %}
 <form method="post" action="{{ action }}" id="am-bulk">
    {{ m.csrf() }}
-   <input type="hidden" name="q" value="{{ query }}">
+   <input type="hidden" name="back" value="{{ back }}">
    <div class="card">
       <div class="card-header">
          <h3 class="card-title"><i class="ti ti-checklist me-2" aria-hidden="true"></i>{{ __('Proposals', 'assetmatch') }}</h3>
          <span class="badge bg-secondary-lt ms-2">{{ total }}</span>
+         {% if kind == 'user' and can_edit and rows is not empty %}
+            <div class="ms-auto">
+               <label class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" name="with_location" value="1" id="am-withloc"><span class="form-check-label">{{ __('Also give the asset the location of the person', 'assetmatch') }}</span></label>
+            </div>
+         {% endif %}
       </div>
       {% if rows is empty %}
          <div class="empty">
             <div class="empty-icon"><i class="ti ti-circle-check text-green" style="font-size: 3rem" aria-hidden="true"></i></div>
             <p class="empty-title">{{ __('No proposal for these filters.', 'assetmatch') }}</p>
-            <p class="empty-subtitle text-secondary">{{ __('A proposal appears when an asset in use has no user, or a user who left, and a clue points to one person.', 'assetmatch') }}</p>
+            <p class="empty-subtitle text-secondary">{{ kind == 'user' ? __('A proposal appears when an asset in use has no user, or a user who left, and a clue points to one person.', 'assetmatch') : __('A proposal appears when an asset in use has no location and its user has one.', 'assetmatch') }}</p>
          </div>
       {% else %}
          <div class="table-responsive">
@@ -90,44 +112,61 @@
                <thead><tr>
                   {% if can_edit %}<th class="w-1"><input type="checkbox" class="form-check-input" aria-label="{{ __('Select all', 'assetmatch') }}" onclick="document.querySelectorAll('#am-bulk input[name=&quot;ids[]&quot;]').forEach(c => c.checked = this.checked);"></th>{% endif %}
                   <th>{{ __('Asset', 'assetmatch') }}</th>
-                  <th>{{ __('Today', 'assetmatch') }}</th>
-                  <th>{{ __('Proposed person', 'assetmatch') }}</th>
-                  <th>{{ __('Clues', 'assetmatch') }}</th>
+                  {% if kind == 'user' %}
+                     <th>{{ __('Today', 'assetmatch') }}</th>
+                     <th>{{ __('Proposed person', 'assetmatch') }}</th>
+                     <th>{{ __('Clues', 'assetmatch') }}</th>
+                  {% else %}
+                     <th>{{ __('User', 'assetmatch') }}</th>
+                     <th>{{ __('Proposed location', 'assetmatch') }}</th>
+                     <th>{{ __('Last inventory', 'assetmatch') }}</th>
+                  {% endif %}
                   <th class="text-end"><span class="visually-hidden">{{ __('Actions', 'assetmatch') }}</span></th>
                </tr></thead>
                <tbody>
                   {% for p in rows %}
                      <tr>
-                        {% if can_edit %}<td><input type="checkbox" class="form-check-input" name="ids[]" value="{{ p.itemtype }}:{{ p.items_id }}:{{ p.users_id }}:{{ p.current }}" aria-label="{{ __('Select', 'assetmatch') }} : {{ p.name }}"></td>{% endif %}
+                        {% if can_edit %}<td><input type="checkbox" class="form-check-input" name="ids[]" value="{{ p.kind }}:{{ p.itemtype }}:{{ p.items_id }}:{{ kind == 'user' ? p.users_id : p.location_id }}:{{ kind == 'user' ? p.current : 0 }}" aria-label="{{ __('Select', 'assetmatch') }} : {{ p.name }}"></td>{% endif %}
                         <td>
                            <i class="{{ p.type_icon }} me-1 text-secondary" title="{{ p.type_name }}" aria-hidden="true"></i><span class="visually-hidden">{{ p.type_name }} : </span><a href="{{ p.url }}" class="fw-bold">{{ p.name }}</a>
-                           <div class="small text-secondary">{{ [p.serial, p.location]|filter(v => v)|join(' · ') }}</div>
+                           <div class="small text-secondary">{{ (kind == 'user' ? [p.serial, p.location] : [p.serial])|filter(v => v)|join(' · ') }}</div>
                         </td>
-                        <td class="small">
-                           {% if p.situation == 'departed' %}<span class="text-danger">{{ p.current_name }}</span> <span class="text-danger">({{ __('left', 'assetmatch') }})</span>{% else %}<span class="text-secondary">{{ __('No user', 'assetmatch') }}</span>{% endif %}
-                           {% if p.seen %}<div class="text-secondary">{{ __('Last inventory: %s', 'assetmatch')|format(p.seen) }}</div>{% endif %}
-                        </td>
-                        <td style="min-width: 13rem">
-                           <a href="{{ p.user_url }}" class="fw-bold">{{ p.user_name }}</a>
-                           {% if p.user_location %}<div class="small text-secondary">{{ p.user_location }}</div>{% endif %}
-                           <div class="d-flex align-items-center gap-2 mt-1">
-                              <span class="badge bg-{{ level_color[p.level] }}-lt">{{ __('Confidence: %s', 'assetmatch')|format(levels[p.level]|lower) }}</span>
-                              <span class="am-meter" title="{{ __('Score %d', 'assetmatch')|format(p.score) }}" aria-hidden="true"><span style="width: {{ min(100, p.score) }}%" class="bg-{{ level_color[p.level] }}"></span></span>
-                           </div>
-                           {% if p.close %}<div class="small text-warning mt-1"><i class="ti ti-alert-circle me-1" aria-hidden="true"></i>{{ __('Close second guess: %s', 'assetmatch')|format(p.other) }}</div>{% endif %}
-                        </td>
-                        <td style="min-width: 15rem">
-                           <ul class="list-unstyled m-0 small">
-                              {% for c, info in p.clues %}
-                                 <li><i class="ti {{ clue_icon[c] ?? 'ti-point' }} me-1 text-secondary" aria-hidden="true"></i>{{ clue_names[c] ?? c }}{% if info %} <span class="text-secondary">— {{ info }}</span>{% endif %}</li>
-                              {% endfor %}
-                           </ul>
-                        </td>
+                        {% if kind == 'user' %}
+                           <td class="small">
+                              {% if p.situation == 'departed' %}<span class="text-danger">{{ p.current_name }}</span> <span class="text-danger">({{ __('left', 'assetmatch') }})</span>{% else %}<span class="text-secondary">{{ __('No user', 'assetmatch') }}</span>{% endif %}
+                              {% if p.seen %}<div class="{{ p.stale ? 'text-orange' : 'text-secondary' }}">{{ __('Last inventory: %s', 'assetmatch')|format(p.seen) }}</div>{% endif %}
+                           </td>
+                           <td style="min-width: 13rem">
+                              <a href="{{ p.user_url }}" class="fw-bold">{{ p.user_name }}</a>
+                              {% if p.user_location %}<div class="small text-secondary">{{ p.user_location }}</div>{% endif %}
+                              <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                 <span class="badge bg-{{ level_color[p.level] }}-lt">{{ __('Confidence: %s', 'assetmatch')|format(levels[p.level]|lower) }}</span>
+                                 <span class="am-meter" title="{{ __('Score %d', 'assetmatch')|format(p.score) }}" aria-hidden="true"><span style="width: {{ min(100, p.score) }}%" class="bg-{{ level_color[p.level] }}"></span></span>
+                                 {% if p.stale %}<span class="badge bg-orange-lt" title="{{ __('The last inventory is older than the threshold of silent assets: the clue may be out of date.', 'assetmatch') }}"><i class="ti ti-clock-exclamation me-1" aria-hidden="true"></i>{{ __('Old clue', 'assetmatch') }}</span>{% endif %}
+                              </div>
+                              {% if p.conflict %}
+                                 <div class="small text-danger mt-1"><i class="ti ti-arrows-split me-1" aria-hidden="true"></i>{{ __('Contradicting clue: %s', 'assetmatch')|format(p.other) }} <span class="text-secondary">({{ p.other_clues|map(c => clue_names[c] ?? c)|join(', ') }})</span></div>
+                              {% elseif p.close %}
+                                 <div class="small text-warning mt-1"><i class="ti ti-alert-circle me-1" aria-hidden="true"></i>{{ __('Close second guess: %s', 'assetmatch')|format(p.other) }}</div>
+                              {% endif %}
+                           </td>
+                           <td style="min-width: 15rem">
+                              <ul class="list-unstyled m-0 small">
+                                 {% for c, info in p.clues %}
+                                    <li><i class="ti {{ clue_icon[c] ?? 'ti-point' }} me-1 text-secondary" aria-hidden="true"></i>{{ clue_names[c] ?? c }}{% if info %} <span class="text-secondary">— {{ info }}</span>{% endif %}</li>
+                                 {% endfor %}
+                              </ul>
+                           </td>
+                        {% else %}
+                           <td><a href="{{ p.user_url }}">{{ p.user_name }}</a></td>
+                           <td class="fw-bold"><i class="ti ti-map-pin me-1 text-secondary" aria-hidden="true"></i>{{ p.location_name }}</td>
+                           <td class="small text-secondary text-nowrap">{{ p.seen }}</td>
+                        {% endif %}
                         <td>
                            {% if can_edit %}
                               <div class="d-flex flex-wrap gap-1 justify-content-end">
-                                 <button type="submit" form="am-p-{{ loop.index }}" name="act" value="accept" class="btn btn-sm btn-primary" title="{{ __('Assign %1$s to %2$s', 'assetmatch')|format(p.name, p.user_name) }}"><i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Accept', 'assetmatch') }}</button>
-                                 <button type="submit" form="am-p-{{ loop.index }}" name="act" value="reject" class="btn btn-sm btn-outline-secondary" title="{{ __('Do not propose this person again for this asset', 'assetmatch') }}"><i class="ti ti-x me-1" aria-hidden="true"></i>{{ __('Turn down', 'assetmatch') }}</button>
+                                 <button type="submit" form="am-p-{{ loop.index }}" name="act" value="accept" class="btn btn-sm btn-primary" title="{{ kind == 'user' ? __('Assign %1$s to %2$s', 'assetmatch')|format(p.name, p.user_name) : __('Give %1$s the location %2$s', 'assetmatch')|format(p.name, p.location_name) }}"><i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Accept', 'assetmatch') }}</button>
+                                 <button type="submit" form="am-p-{{ loop.index }}" name="act" value="reject" class="btn btn-sm btn-outline-secondary" title="{{ kind == 'user' ? __('Do not propose this person again for this asset', 'assetmatch') : __('Do not propose this location again for this asset', 'assetmatch') }}"><i class="ti ti-x me-1" aria-hidden="true"></i>{{ __('Turn down', 'assetmatch') }}</button>
                               </div>
                            {% endif %}
                         </td>
@@ -139,7 +178,7 @@
          {% if can_edit %}
             <div class="am-savebar d-flex flex-wrap align-items-center gap-2">
                <span class="small text-secondary me-1">{{ __('With the selection:', 'assetmatch') }}</span>
-               <button type="submit" name="act" value="accept" class="btn btn-primary" onclick="return confirm({{ __('Assign each selected asset to the proposed person in GLPI?', 'assetmatch')|json_encode|e('html_attr') }});"><i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Accept', 'assetmatch') }}</button>
+               <button type="submit" name="act" value="accept" class="btn btn-primary" onclick="return confirm({{ (kind == 'user' ? __('Assign each selected asset to the proposed person in GLPI?', 'assetmatch') : __('Give each selected asset the location of its user in GLPI?', 'assetmatch'))|json_encode|e('html_attr') }});"><i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Accept', 'assetmatch') }}</button>
                <button type="submit" name="act" value="reject" class="btn btn-outline-secondary"><i class="ti ti-x me-1" aria-hidden="true"></i>{{ __('Turn down', 'assetmatch') }}</button>
             </div>
          {% endif %}
@@ -155,3 +194,14 @@
       <button type="submit" name="act" value="reset" class="btn btn-link btn-sm p-0 align-baseline" onclick="return confirm({{ __('Make the proposals turned down again?', 'assetmatch')|json_encode|e('html_attr') }});">{{ __('Make them again', 'assetmatch') }}</button>
    </form>
 {% endif %}
+
+<script>
+(() => {
+   // The switch "location of the person" also applies to the buttons of each row.
+   const sw = document.getElementById('am-withloc');
+   if (!sw) { return; }
+   const sync = () => document.querySelectorAll('.am-rowform .am-withloc').forEach((i) => { i.value = sw.checked ? '1' : '0'; });
+   sw.addEventListener('change', sync);
+   sync();
+})();
+</script>

@@ -40,11 +40,37 @@ if (!Menu::canView()) {
 }
 $web = Compat\Glpi::webDir();
 
+// 0.4.1: an account marked as shared, or no longer.
+if (isset($_POST['shared'])) {
+    if (!Menu::canEdit()) {
+        throw new \Glpi\Exception\Http\AccessDeniedHttpException();
+    }
+    $uid  = (int) ($_POST['users_id'] ?? 0);
+    $data = new \GlpiPlugin\Assetmatch\Data(Person::entities());
+    if (Person::visible($uid, $data)) {
+        \GlpiPlugin\Assetmatch\Shared::set($uid, $_POST['shared'] === '1');
+        Session::addMessageAfterRedirect(htmlescape(sprintf($_POST['shared'] === '1'
+            ? __('%s is marked as a shared account: no longer proposed, several assets allowed (from the next analysis).', 'assetmatch')
+            : __('%s is no longer a shared account.', 'assetmatch'), $data->userName($uid))));
+    }
+    global $CFG_GLPI;
+
+    $back = (string) ($_POST['back'] ?? '');
+    $root = (string) ($CFG_GLPI['root_doc'] ?? '');
+    if ($back === '' || !str_starts_with($back, $root . '/') || str_starts_with($back, '//') || preg_match('/[\r\n]/', $back) === 1) {
+        $back = $web . '/front/people.php';
+    }
+    Html::redirect($back);
+}
+
 $f = [
     'q'        => is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '',
-    'only'     => in_array($_GET['only'] ?? '', ['anomalies', 'departed', 'equipped', 'none'], true) ? $_GET['only'] : '',
+    'only'     => in_array($_GET['only'] ?? '', ['anomalies', 'departed', 'equipped', 'none', 'shared', 'likely'], true) ? $_GET['only'] : '',
     'location' => (int) ($_GET['location'] ?? 0),
+    'sort'     => in_array($_GET['sort'] ?? '', ['name', 'location', 'entity', 'computers', 'phones', 'anomalies'], true) ? (string) $_GET['sort'] : '',
+    'dir'      => ($_GET['dir'] ?? '') === 'desc' ? 'desc' : '',
 ];
+$query = http_build_query(array_filter($f + ['page' => max(1, (int) ($_GET['page'] ?? 1))]));
 $per  = 50;
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $list = Person::listing($f, $per, ($page - 1) * $per);
@@ -57,6 +83,9 @@ TemplateRenderer::getInstance()->display('@assetmatch/people.html.twig', [
     'page'     => $page,
     'pages'    => max(1, (int) ceil($list['total'] / $per)),
     'action'   => $web . '/front/people.php',
+    'back'     => $web . '/front/people.php' . ($query !== '' ? '?' . $query : ''),
+    'can_edit' => Menu::canEdit(),
+    'many_entities' => count(Person::entities()) > 1,
     'location' => Location::dropdown(['name' => 'location', 'value' => $f['location'], 'display' => false, 'width' => '100%', 'rand' => 'amloc', 'addicon' => false]),
 ]);
 Menu::footer();

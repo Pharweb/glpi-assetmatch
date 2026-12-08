@@ -6,6 +6,25 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.4.1
+  date: 2026-12-08
+  new:
+    fr:
+      - "Qualité des données sur le tableau de bord : part du matériel avec utilisateur, lieu, n° de série, statut, inventaire récent et agent à jour, chaque ligne ouvrant la liste concernée."
+      - "Propositions de lieu pour le matériel sans lieu, et option pour donner le lieu de la personne en validant une attribution."
+      - "Comptes partagés (accueil, ateliers…) marqués en un clic, écartés des propositions ; export CSV du matériel, des anomalies et des propositions."
+    en:
+      - "Quality of the data on the dashboard: share of the assets with a user, location, serial number, status, recent inventory and agent up to date, each line opening the list."
+      - "Proposals of a location for the assets without one, and an option to give the location of the person when accepting an assignment."
+      - "Shared accounts (reception, workshops…) marked in one click, left out of the proposals; CSV export of the assets, anomalies and proposals."
+  improved:
+    fr:
+      - "Propositions plus sûres : indices anciens et contradictoires signalés, poste nommé exactement comme la personne mieux pris en compte."
+      - "Filtres par entité, lieu et statut, et tri par colonne sur les pages Matériel et Personnes."
+    en:
+      - "Safer proposals: old and contradicting clues shown, a computer named exactly after the person counts more."
+      - "Filters by entity, location and status, and sorting by column on the Assets and People pages."
+
 - version: 0.4.0
   date: 2026-12-08
   new:

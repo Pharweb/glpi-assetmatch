@@ -3,7 +3,7 @@ dest=sys.argv[1]
 S=json.load(open('strings.json'))
 def q(s): return '"'+s.replace('\\','\\\\').replace('"','\\"').replace('\n','\\n')+'"'
 def header(lang):
-    h='"Project-Id-Version: AssetMatch 0.4.0\\n"\n'
+    h='"Project-Id-Version: AssetMatch 0.4.1\\n"\n'
     if lang: h+='"Language: %s\\n"\n'%lang
     h+='"MIME-Version: 1.0\\n"\n"Content-Type: text/plain; charset=UTF-8\\n"\n"Content-Transfer-Encoding: 8bit\\n"\n"Plural-Forms: nplurals=2; plural=%s;\\n"\n'%('(n > 1)' if lang=='fr_FR' else '(n != 1)')
     return '#\nmsgid ""\nmsgstr ""\n'+h+'\n'

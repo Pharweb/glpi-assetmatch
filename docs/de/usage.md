@@ -8,11 +8,11 @@ Das Plugin ändert nichts in GLPI ohne einen Klick eines Administrators und eine
 
 | Seite | Inhalt |
 | --- | --- |
-| Dashboard | Geprüfte Geräte, Anteil vollständiger Geräte, offene Anomalien nach Schweregrad, zurückzuholende Ausrüstung, stumme Geräte, innerhalb von 90 Tagen auslaufende Garantien; Entwicklung über 30 Tage, 6 Monate oder 12 Monate; Verteilung nach Regel, Standort und Alter; je Entität die Anomalien an Geräten und die bei Personen. Ein Hinweis erinnert daran, die Status der Geräte in Betrieb zu wählen, solange das nicht geschehen ist; ein weiterer zeigt die zu prüfenden Abgleichsvorschläge. |
+| Dashboard | Geprüfte Geräte, Anteil vollständiger Geräte, offene Anomalien nach Schweregrad, zurückzuholende Ausrüstung, stumme Geräte, innerhalb von 90 Tagen auslaufende Garantien; Entwicklung über 30 Tage, 6 Monate oder 12 Monate; Verteilung nach Regel, Standort und Alter; Datenqualität (Anteil der Geräte mit Benutzer, Standort, verwertbarer Seriennummer, Status, aktuellem Inventar und aktuellem Agenten; jede Zeile öffnet die Liste der betroffenen Geräte); je Entität die Anomalien an Geräten und die bei Personen. Kacheln, Standorte und Entitäten öffnen mit einem Klick die gefilterte Liste. Ein Hinweis erinnert daran, die Status der Geräte in Betrieb zu wählen, solange das nicht geschehen ist; ein weiterer zeigt die zu prüfenden Abgleichsvorschläge. |
 | Personen | Für jede Person: Computer, Telefone, SIM-Karten, Leitungen und Anomalien. Die Seite einer Person unterscheidet die ihr **zugewiesenen** Geräte von denen, auf denen der Agent sie **angemeldet** sieht. |
-| Geräte | Alle Computer und Telefone mit zugewiesenem Benutzer, vom Agenten gesehenem Benutzer, Standort, Status, letztem Inventar und Inventar-Agent (GLPI Agent oder FusionInventory, mit Version). Filter: ohne Benutzer, von jemand anderem genutzt, mit Anomalien, stumm, von FusionInventory inventarisiert, Sitzung mit einem generischen Konto, ohne Status. |
+| Geräte | Alle Computer und Telefone mit zugewiesenem Benutzer, vom Agenten gesehenem Benutzer, Standort, Status, letztem Inventar und Inventar-Agent (GLPI Agent oder FusionInventory, mit Version). Filter: Anomalien (ohne Benutzer, von jemand anderem genutzt, stumm, generische Sitzung), Datenqualität (vollständig, ohne Standort, ohne verwertbare Seriennummer, ohne Status, veralteter Agent, FusionInventory), Entität, Standort, Status. Sortierung nach Spalte. |
 | Anomalien | Liste mit Filtern (Zustand, Regel, Schweregrad, Typ) und den Aktionen. |
-| Vorschläge | Für Geräte in Betrieb ohne Benutzer oder noch auf eine ausgeschiedene Person die Person, die sie am wahrscheinlichsten hat, mit den gefundenen Hinweisen. Zum Annehmen oder Ablehnen. |
+| Vorschläge | Zwei Reiter: zuzuweisende Benutzer (Geräte ohne Benutzer oder auf eine ausgeschiedene Person, mit der Person, die sie am wahrscheinlichsten hat, und den gefundenen Hinweisen) und zu setzende Standorte (Geräte ohne Standort, deren Benutzer einen hat). Zum Annehmen oder Ablehnen. |
 | Verlauf | Protokoll der Aktionen (wer, wann, vorher und nachher), korrigierte oder gelöste Anomalien, Ausnahmen. |
 | Konfiguration | Regeln und Schwellenwerte pro Einheit, Zugriffe nach Person, dieser Leitfaden, Lizenz. |
 
@@ -85,18 +85,30 @@ Die Seite Vorschläge sucht für jedes Gerät in Betrieb ohne Benutzer oder noch
 | Vom Agenten gesehene Sitzung, per Login oder E-Mail | 60 |
 | Benutzer des Telefons im MDM | 55 |
 | Sitzung auf den Namen der Person | 45 |
-| Nachname im Gerätenamen (eine einzige aktive Person trägt diesen Namen) | 30 |
+| Gerät genau nach dem Nachnamen benannt (eine einzige Person trägt ihn) | 40 |
+| Nachname im Gerätenamen (eine einzige Person trägt ihn) | 30 |
 | Früherer Benutzer im Verlauf des Geräts | 20 |
 | Gleicher Standort wie das Gerät (zusätzlich zu einem anderen Hinweis) | 10 |
 | Kein anderes Gerät dieses Typs (zusätzlich zu einem anderen Hinweis) | 10 |
 
-Ein Vorschlag erscheint ab 30 Punkten. Das Vertrauen ist hoch ab 70, mittel ab 45, niedrig darunter oder wenn eine zweite Person weniger als 10 Punkte dahinter liegt (sie wird dann angezeigt).
+Ein Vorschlag erscheint ab 30 Punkten. Das Vertrauen ist hoch ab 70, mittel ab 45, niedrig darunter. Es ist auch niedrig, wenn eine zweite Person weniger als 10 Punkte dahinter liegt oder ein Hinweis auf eine andere Person zeigt („Widersprüchlicher Hinweis“, mit dem betreffenden Hinweis). Ist das letzte Inventar älter als die Schwelle für stumme Geräte, bleibt das Vertrauen höchstens „mittel“ und ein Abzeichen „Alter Hinweis“ zeigt es an.
 
-- **Annehmen** weist das Gerät in GLPI der Person zu (Rechte geprüft, Verlauf des Elements behalten) und schließt die Anomalien „ohne Benutzer“, „ausgeschiedene Person“ und „anderer tatsächlicher Benutzer“ dieses Geräts.
+Nie vorgeschlagen werden: ausgeschiedene Personen, als geteilt markierte Konten und Konten, deren Nachname auch der Name einer Entität ist (zum Beispiel „Accueil“ + Name des Kunden).
+
+- **Annehmen** weist das Gerät in GLPI der Person zu (Rechte geprüft, Verlauf des Elements behalten) und schließt die Anomalien „ohne Benutzer“, „ausgeschiedene Person“ und „anderer tatsächlicher Benutzer“ dieses Geräts. Mit dem Schalter „Dem Gerät auch den Standort der Person geben“ erhält das Gerät gleichzeitig den Standort der Person. Nach einer Annahme führt ein Link zum Übergabeprotokoll der Person.
+- Der Reiter **Zu setzende Standorte** schlägt für Geräte ohne Standort den Standort ihres Benutzers vor.
 - **Ablehnen**: diese Person wird für dieses Gerät nicht mehr vorgeschlagen. Ein Link unten auf der Seite macht die abgelehnten Vorschläge wieder.
 - Die Kontrollkästchen nehmen mehrere Vorschläge auf einmal an oder lehnen sie ab. Jede Entscheidung steht in Verlauf › Aktionen.
 
-In GLPI ändert sich nichts, solange kein Vorschlag angenommen ist.
+In GLPI ändert sich nichts, solange kein Vorschlag angenommen ist. Die Seite einer Person zeigt auch die Vorschläge, die sie betreffen, mit denselben Schaltflächen.
+
+## Geteilte Konten
+
+Manche GLPI-Konten sind keine Personen (ANIMATION, ATELIER, Accueil …, Gewerkschaften, Administrator). Auf der Seite Personen listet der Filter „Wahrscheinlich geteilte Konten“ Konten ohne Vornamen, mit generischem Namen oder dem Namen einer Entität; „Als geteilt markieren“ (auch auf der Seite der Person) nimmt sie aus den Vorschlägen und der Regel „Mehrere Geräte desselben Typs“. „Nicht geteilt“ macht es rückgängig.
+
+## Export
+
+Die Seiten Geräte, Anomalien und Vorschläge lassen sich als CSV exportieren (Semikolon, UTF-8), mit den aktiven Filtern.
 
 ## Zurückzuholende Ausrüstung
 

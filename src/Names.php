@@ -171,6 +171,7 @@ final class Names
                 'phones_id'    => sprintf(__('Phone created (#%d)', 'assetmatch'), (int) $value),
                 'documents_id' => sprintf(__('Kept in the documents (#%d)', 'assetmatch'), (int) $value),
                 'rejected'     => sprintf(__('Person not proposed again: %s', 'assetmatch'), $data->userName((int) $value)),
+                'rejected_location' => sprintf(__('Location not proposed again: %s', 'assetmatch'), $data->locationName((int) $value)),
                 default        => $field,
             };
         }

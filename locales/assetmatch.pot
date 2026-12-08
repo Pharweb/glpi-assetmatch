@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.2.0\n"
+"Project-Id-Version: AssetMatch 0.3.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -13,6 +13,11 @@ msgid "%1$d asset of type %2$s."
 msgid_plural "%1$d assets of type %2$s."
 msgstr[0] ""
 msgstr[1] ""
+
+#: templates/mdm.html.twig
+#, php-format
+msgid "%1$d devices, read on %2$s"
+msgstr ""
 
 #: src/Assets.php src/Forms.php src/Names.php src/Person.php src/Recovery.php
 #, php-format
@@ -45,6 +50,20 @@ msgid_plural "%d computers"
 msgstr[0] ""
 msgstr[1] ""
 
+#: front/mdm.php
+#, php-format
+msgid "%d device imported."
+msgid_plural "%d devices imported."
+msgstr[0] ""
+msgstr[1] ""
+
+#: front/mdm.php
+#, php-format
+msgid "%d device read."
+msgid_plural "%d devices read."
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/Forms.php
 #, php-format
 msgid "%d item"
@@ -65,6 +84,11 @@ msgid "%d line"
 msgid_plural "%d lines"
 msgstr[0] ""
 msgstr[1] ""
+
+#: templates/mdm.html.twig
+#, php-format
+msgid "%d missing in GLPI"
+msgstr ""
 
 #: src/Analysis.php
 #, php-format
@@ -118,6 +142,14 @@ msgstr ""
 msgid "6 years and more"
 msgstr ""
 
+#: src/Rules.php
+msgid "A device managed in the MDM matches no phone of GLPI (IMEI or serial number): it is outside the inventory."
+msgstr ""
+
+#: src/Mdm.php
+msgid "A file connection is updated by importing a new file."
+msgstr ""
+
 #: templates/access.html.twig
 msgid "A level given here replaces, for this person, the one of their GLPI profile, including to remove an access. “According to the profile” lets the profile decide. It applies to the next page they open. The levels of the profiles are set in Administration › Profiles, “Asset reconciliation” tab."
 msgstr ""
@@ -136,6 +168,10 @@ msgstr ""
 
 #: src/Rules.php
 msgid "A person has more assets of one type than the number allowed."
+msgstr ""
+
+#: src/Rules.php
+msgid "A phone in use, in an entity covered by an MDM, is not managed in it: it escapes the remote management."
 msgstr ""
 
 #: src/Rules.php
@@ -206,8 +242,20 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
+#: templates/mdm.html.twig
+msgid "Add a file exported from an MDM"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Add Samsung Knox Manage"
+msgstr ""
+
 #: templates/forms.html.twig
 msgid "Address and contact"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Address of the server"
 msgstr ""
 
 #: templates/dashboard.html.twig
@@ -234,12 +282,20 @@ msgstr ""
 msgid "All the assets"
 msgstr ""
 
+#: templates/mdm.html.twig
+msgid "All the connections"
+msgstr ""
+
 #: templates/person.html.twig
 msgid "All the people"
 msgstr ""
 
 #: templates/anomalies.html.twig
 msgid "All the rules"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Also covers the sub-entities"
 msgstr ""
 
 #: src/Rules.php
@@ -252,6 +308,14 @@ msgstr ""
 
 #: templates/followup.html.twig
 msgid "An exception sets a rule aside for good on one item (a shared computer, a person allowed two phones)."
+msgstr ""
+
+#: front/settings.php
+msgid "an MDM"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "An MDM (mobile device management) knows the phones really in use. AssetMatch reads it (never writes in it) and matches each device with the phones of GLPI by IMEI or serial number: devices outside GLPI and phones outside the MDM become anomalies, and the user of the MDM counts as the user seen on the phone."
 msgstr ""
 
 #: front/dashboard.php
@@ -378,12 +442,20 @@ msgstr ""
 msgid "Check the asset and its agent, or set the status chosen for silent assets."
 msgstr ""
 
+#: src/Mdm.php
+msgid "Check the client ID (with @ and the tenant), the password and the region."
+msgstr ""
+
 #: src/Rules.php
 msgid "Check where the asset is, then align the location of the asset or of the user."
 msgstr ""
 
 #: templates/settings.html.twig
 msgid "Checks"
+msgstr ""
+
+#: front/mdm.php
+msgid "Choose a CSV file of 20 MB at most."
 msgstr ""
 
 #: src/UserAccess.php
@@ -394,8 +466,16 @@ msgstr ""
 msgid "Choose first the status for silent assets in the configuration."
 msgstr ""
 
+#: src/Mdm.php
+msgid "Choose the server of Knox Manage (region), or type an https address."
+msgstr ""
+
 #: templates/anomalies.html.twig templates/assets.html.twig templates/people.html.twig
 msgid "Clear the filters"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Client ID of the API client"
 msgstr ""
 
 #: templates/followup.html.twig
@@ -464,6 +544,25 @@ msgstr ""
 msgid "Configuration"
 msgstr ""
 
+#: front/mdm.php
+msgid "Connection deleted with its devices."
+msgstr ""
+
+#: front/mdm.php src/Mdm.php
+msgid "Connection not found."
+msgstr ""
+
+#: front/mdm.php
+msgid "Connection saved."
+msgstr ""
+
+#: src/Mdm.php
+#, php-format
+msgid "Connection working: %d device."
+msgid_plural "Connection working: %d devices."
+msgstr[0] ""
+msgstr[1] ""
+
 #: templates/anomalies.html.twig templates/macros.html.twig
 msgid "Correct"
 msgstr ""
@@ -488,6 +587,26 @@ msgstr ""
 msgid "Create a ticket"
 msgstr ""
 
+#: src/Rules.php
+msgid "Create its phone form in GLPI, or write its IMEI in the serial or inventory number of the existing form."
+msgstr ""
+
+#: src/Rules.php
+msgid "Create the phone form"
+msgstr ""
+
+#: src/Mdm.php
+msgid "Created from the MDM by AssetMatch."
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Created in Knox Manage (Setting › Open API); followed by @ and the name of the tenant."
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "CSV file"
+msgstr ""
+
 #: src/Menu.php
 msgid "Dashboard"
 msgstr ""
@@ -496,9 +615,37 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
+#: templates/mdm.html.twig
+msgid "Delete"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Delete this connection and the devices read from it? Nothing is changed in the MDM nor in GLPI."
+msgstr ""
+
 #: src/Names.php
 #, php-format
 msgid "Detected user: %s."
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Device"
+msgstr ""
+
+#: src/Rules.php
+msgid "Device in the MDM, missing in GLPI"
+msgstr ""
+
+#: src/Mdm.php
+msgid "Device not found."
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Devices"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Devices of the MDM"
 msgstr ""
 
 #: templates/settings.html.twig
@@ -525,12 +672,20 @@ msgstr ""
 msgid "E-mail address"
 msgstr ""
 
+#: src/Mdm.php
+msgid "Empty or unreadable file."
+msgstr ""
+
 #: templates/settings.html.twig
 msgid "Empty: no rule"
 msgstr ""
 
 #: templates/person_body.html.twig
 msgid "Enabled"
+msgstr ""
+
+#: src/Rules.php
+msgid "Enrol the phone in the MDM, or check its IMEI and serial number in GLPI."
 msgstr ""
 
 #: templates/dashboard.html.twig
@@ -597,6 +752,19 @@ msgstr ""
 msgid "Exceptions"
 msgstr ""
 
+#: templates/mdm.html.twig
+msgid "Export the list of the devices from your MDM as CSV (separator ; or ,), then import it below once the connection is saved. The columns are found by their names: IMEI, serial number, model, user (login or e-mail), phone number, last contact. Import a new file to update."
+msgstr ""
+
+#: front/mdm.php
+#, php-format
+msgid "Fields of the first device: %s."
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "File exported from an MDM"
+msgstr ""
+
 #: templates/anomalies.html.twig templates/assets.html.twig templates/people.html.twig
 msgid "Filter"
 msgstr ""
@@ -661,6 +829,10 @@ msgstr ""
 msgid "Get the equipment back, then remove the assignment and set the status chosen for equipment to recover."
 msgstr ""
 
+#: src/Mdm.php
+msgid "Give a name to the connection."
+msgstr ""
+
 #: templates/access.html.twig
 msgid "Give an access"
 msgstr ""
@@ -681,7 +853,7 @@ msgstr ""
 msgid "Given by"
 msgstr ""
 
-#: src/Fix.php src/Recovery.php
+#: src/Fix.php src/Mdm.php src/Recovery.php
 msgid "GLPI refused the change."
 msgstr ""
 
@@ -746,6 +918,10 @@ msgstr ""
 
 #: src/Anomaly.php
 msgid "Ignored"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Import the file"
 msgstr ""
 
 #: templates/person_body.html.twig
@@ -815,9 +991,17 @@ msgstr ""
 msgid "Keep the PDF in the documents of the user in GLPI"
 msgstr ""
 
+#: templates/mdm.html.twig
+msgid "Kept encrypted with the key of GLPI, never shown again."
+msgstr ""
+
 #: src/Names.php
 #, php-format
 msgid "Kept in the documents (#%d)"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Kept: type only to change it"
 msgstr ""
 
 #: src/Licence.php
@@ -846,6 +1030,14 @@ msgstr ""
 msgid "Last check: %s."
 msgstr ""
 
+#: templates/mdm.html.twig
+msgid "Last contact"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Last error"
+msgstr ""
+
 #: templates/assets.html.twig
 msgid "Last inventory"
 msgstr ""
@@ -865,6 +1057,10 @@ msgstr ""
 
 #: src/Naming.php
 msgid "Last name, first letter in capital"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Last reading"
 msgstr ""
 
 #: templates/assets.html.twig
@@ -973,6 +1169,11 @@ msgstr ""
 msgid "Make the PDF"
 msgstr ""
 
+#: templates/macros.html.twig
+#, php-format
+msgid "Managed in the MDM, last contact: %s"
+msgstr ""
+
 #: templates/access.html.twig
 msgid "Managing these accesses requires write access to the plugin, or the right to change the GLPI profiles or the configuration. Nobody can give a level higher than their own (except those who change the profiles), and nobody can remove their own management of the accesses."
 msgstr ""
@@ -985,6 +1186,18 @@ msgstr ""
 msgid "Mark every item of this person as recovered? Their user is removed in GLPI."
 msgstr ""
 
+#: src/Menu.php
+msgid "MDM"
+msgstr ""
+
+#: src/Data.php
+msgid "MDM device"
+msgstr ""
+
+#: src/Rules.php
+msgid "MDM devices"
+msgstr ""
+
 #: src/Rules.php
 msgid "Medium"
 msgstr ""
@@ -993,7 +1206,11 @@ msgstr ""
 msgid "Merge or delete the duplicate form in GLPI."
 msgstr ""
 
-#: src/Forms.php
+#: templates/mdm.html.twig
+msgid "Missing in GLPI"
+msgstr ""
+
+#: src/Forms.php templates/mdm.html.twig
 msgid "Name"
 msgstr ""
 
@@ -1044,6 +1261,10 @@ msgstr ""
 msgid "Naming rules"
 msgstr ""
 
+#: templates/mdm.html.twig
+msgid "Never read"
+msgstr ""
+
 #: templates/access.html.twig
 msgid "No access"
 msgstr ""
@@ -1080,6 +1301,10 @@ msgstr ""
 msgid "No asset."
 msgstr ""
 
+#: src/Mdm.php
+msgid "No columns found in the first line."
+msgstr ""
+
 #: templates/person_body.html.twig
 msgid "No computer."
 msgstr ""
@@ -1090,6 +1315,10 @@ msgstr ""
 
 #: src/Fix.php
 msgid "No correction for this rule."
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "No device read yet."
 msgstr ""
 
 #: src/Guide.php
@@ -1108,8 +1337,12 @@ msgstr ""
 msgid "No exception."
 msgstr ""
 
-#: templates/assets.html.twig
+#: templates/assets.html.twig templates/mdm.html.twig
 msgid "No GLPI user matches this session"
+msgstr ""
+
+#: src/Mdm.php
+msgid "No IMEI or serial number column found: the file needs one of them."
 msgstr ""
 
 #: templates/dashboard.html.twig
@@ -1153,6 +1386,10 @@ msgid "No profile opens the plugin."
 msgstr ""
 
 #: src/Names.php
+msgid "No serial number in GLPI: the MDM cannot be matched."
+msgstr ""
+
+#: src/Names.php
 msgid "No session seen by the agent."
 msgstr ""
 
@@ -1162,6 +1399,11 @@ msgstr ""
 
 #: templates/person_body.html.twig
 msgid "No SIM card."
+msgstr ""
+
+#: src/Mdm.php
+#, php-format
+msgid "No token from Knox Manage (HTTP %1$d). %2$s"
 msgstr ""
 
 #: templates/people.html.twig
@@ -1190,6 +1432,10 @@ msgstr ""
 
 #: templates/person_body.html.twig
 msgid "Nothing to report."
+msgstr ""
+
+#: src/Mdm.php
+msgid "Number"
 msgstr ""
 
 #: templates/macros.html.twig
@@ -1244,6 +1490,10 @@ msgstr ""
 msgid "Organisation"
 msgstr ""
 
+#: templates/mdm.html.twig
+msgid "Other address"
+msgstr ""
+
 #: templates/person_body.html.twig
 msgid "Page of the person"
 msgstr ""
@@ -1256,8 +1506,16 @@ msgstr ""
 msgid "Pages of the guide"
 msgstr ""
 
+#: templates/mdm.html.twig
+msgid "Password of the API client"
+msgstr ""
+
 #: templates/settings.html.twig
 msgid "Pattern"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Paused"
 msgstr ""
 
 #: src/Menu.php src/Rules.php templates/people.html.twig
@@ -1280,11 +1538,24 @@ msgstr ""
 msgid "Person not found in the active entities."
 msgstr ""
 
-#: front/forms.php src/Data.php
+#: front/forms.php src/Data.php src/Mdm.php
 msgid "Phone"
 msgstr ""
 
-#: front/settings.php templates/assets.html.twig templates/people.html.twig templates/person_body.html.twig
+#: src/Names.php
+#, php-format
+msgid "Phone created (#%d)"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Phone in GLPI"
+msgstr ""
+
+#: src/Rules.php
+msgid "Phone of GLPI missing in the MDM"
+msgstr ""
+
+#: front/settings.php src/Rules.php templates/assets.html.twig templates/people.html.twig templates/person_body.html.twig
 msgid "Phones"
 msgstr ""
 
@@ -1310,6 +1581,23 @@ msgstr ""
 
 #: templates/access.html.twig
 msgid "Read"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Read again every night before the analysis. The test shows the fields sent by your server, to check that IMEI, serial number and user are found."
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Read the devices now"
+msgstr ""
+
+#: front/mdm.php
+#, php-format
+msgid "Read: IMEI %1$s, serial number %2$s, model %3$s, user %4$s, last contact %5$s."
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Reading"
 msgstr ""
 
 #: src/Rules.php
@@ -1418,11 +1706,15 @@ msgstr ""
 msgid "Run the analysis now"
 msgstr ""
 
+#: front/mdm.php
+msgid "Run the analysis to update the anomalies."
+msgstr ""
+
 #: src/Rules.php
 msgid "Same serial number on several forms"
 msgstr ""
 
-#: templates/access.html.twig templates/forms.html.twig templates/integrations.html.twig templates/settings.html.twig
+#: templates/access.html.twig templates/forms.html.twig templates/integrations.html.twig templates/mdm.html.twig templates/settings.html.twig
 msgid "Save"
 msgstr ""
 
@@ -1467,7 +1759,7 @@ msgstr ""
 msgid "Send the new high anomalies to"
 msgstr ""
 
-#: src/Forms.php templates/form.html.twig
+#: src/Forms.php templates/form.html.twig templates/mdm.html.twig
 msgid "Serial number"
 msgstr ""
 
@@ -1478,8 +1770,17 @@ msgid_plural "Serial number %1$s on %2$d forms."
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/Names.php
+#, php-format
+msgid "Serial number in GLPI: %s."
+msgstr ""
+
 #: src/Integrations.php
 msgid "Server (local accounts)"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "Server (region)"
 msgstr ""
 
 #: src/Integrations.php
@@ -1649,6 +1950,10 @@ msgstr ""
 msgid "Still in the name of people who left"
 msgstr ""
 
+#: templates/mdm.html.twig
+msgid "Test the connection"
+msgstr ""
+
 #: templates/forms.html.twig
 msgid "Text of the handover form"
 msgstr ""
@@ -1679,6 +1984,11 @@ msgstr ""
 
 #: src/Settings.php
 msgid "The colour must be written #RRGGBB."
+msgstr ""
+
+#: templates/mdm.html.twig
+#, php-format
+msgid "The connection belongs to the active entity: %s."
 msgstr ""
 
 #: src/Fix.php
@@ -1841,8 +2151,16 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
+#: src/Mdm.php
+msgid "Type the client ID of the API client (with @ and the name of the tenant)."
+msgstr ""
+
 #: src/Licence.php
 msgid "Type the key received with your order in the configuration of the plugin."
+msgstr ""
+
+#: src/Mdm.php
+msgid "Type the password of the API client."
 msgstr ""
 
 #: templates/settings.html.twig
@@ -1860,6 +2178,11 @@ msgstr ""
 #: templates/dashboard.html.twig
 #, php-format
 msgid "Under watch: %d more"
+msgstr ""
+
+#: src/Mdm.php
+#, php-format
+msgid "Unexpected answer of Knox Manage (HTTP %1$d). %2$s"
 msgstr ""
 
 #: src/Dashboard.php
@@ -1900,6 +2223,10 @@ msgstr ""
 msgid "Used by someone else than the assigned user"
 msgstr ""
 
+#: templates/mdm.html.twig
+msgid "Used by the analysis"
+msgstr ""
+
 #: templates/person_body.html.twig
 msgid "Used, not assigned"
 msgstr ""
@@ -1911,6 +2238,15 @@ msgstr ""
 
 #: templates/person_body.html.twig
 msgid "User form"
+msgstr ""
+
+#: templates/mdm.html.twig
+msgid "User in the MDM"
+msgstr ""
+
+#: src/Names.php
+#, php-format
+msgid "User in the MDM: %s."
 msgstr ""
 
 #: templates/dashboard.html.twig
@@ -1986,6 +2322,10 @@ msgstr ""
 
 #: src/Fix.php src/Recovery.php
 msgid "You cannot change this item in GLPI."
+msgstr ""
+
+#: src/Mdm.php
+msgid "You cannot create phones in GLPI."
 msgstr ""
 
 #: src/Anomaly.php

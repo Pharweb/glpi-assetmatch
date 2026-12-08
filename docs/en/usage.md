@@ -40,6 +40,8 @@ The user seen by the agent comes from the “Contact” field sent by the invent
 | Same serial number on several forms | Computers, phones | High | — |
 | Name not following the naming rule | Computers, phones | Low | Rename to the expected name |
 | Accounts closed, equipment still assigned | People (with AccessLife) | High | — (recovery checklist) |
+| Device in the MDM, missing in GLPI | MDM devices | Medium | Create the phone form |
+| Phone of GLPI missing in the MDM | Phones (entities covered by an MDM) | Medium | — |
 
 “Real user different” stays **under watch** for the threshold set (30 days by default) before it opens: a loan of a few days raises nothing.
 
@@ -96,6 +98,15 @@ AssetMatch works alone. When these plugins are active, it reads their data and n
 | PlaceMap | Badge “On the plan” that opens the plan of the location centred on the asset. |
 | DeskPolicy | Compliance of each computer with the workstation policies. |
 | Reservations (GLPI, ResaPlanner) | Assets open to reservations are treated as shared: no “without a user” anomaly. |
+
+## MDM (Samsung Knox Manage, exported file)
+
+Configuration › MDM links a tool that manages the phones. AssetMatch reads it and never writes in it, then matches each device with a phone of GLPI by its IMEI or serial number (in the serial or inventory number of the form). The user known by the MDM counts as the user seen on the phone: the rules “Real user different” and “Asset in use without a user” use it.
+
+- **Samsung Knox Manage**: create an API client in Knox Manage (Setting › Open API), then type the region of the server (eu01 to eu07, us01, us02, ap01, ap02, or another https address), the client ID followed by @ and the name of the tenant, and the password (kept encrypted with the key of GLPI). “Test the connection” shows the number of devices and the fields sent by your server, to check that IMEI, serial number and user are read. The devices are read again every night before the analysis, or on demand.
+- **File exported from an MDM** (Headwind, TinyMDM or another): import a CSV (separator ; or ,). The columns are found by their names: IMEI, serial number, model, user (login or e-mail), phone number, last synchronisation. A new import replaces the list.
+
+A connection belongs to the active entity and can cover its sub-entities. On the Assets page and the page of a person, a badge “MDM” shows the managed phones.
 
 ## Rights
 

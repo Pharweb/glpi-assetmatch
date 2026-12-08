@@ -30,6 +30,7 @@
 use GlpiPlugin\Assetmatch\Analysis;
 use GlpiPlugin\Assetmatch\Anomaly;
 use GlpiPlugin\Assetmatch\Licence;
+use GlpiPlugin\Assetmatch\Mdm;
 use GlpiPlugin\Assetmatch\Profile;
 use GlpiPlugin\Assetmatch\Settings;
 use GlpiPlugin\Assetmatch\UserAccess;
@@ -146,6 +147,56 @@ function plugin_assetmatch_install(): bool
         ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC;");
     }
 
+    // MDM connections (0.3.0): Knox Manage (API) or a file exported from an MDM.
+    $table = Mdm::CONNECTIONS;
+    if (!$DB->tableExists($table)) {
+        $DB->doQuery("CREATE TABLE `$table` (
+            `id` int {$key_sign} NOT NULL AUTO_INCREMENT,
+            `entities_id` int {$key_sign} NOT NULL DEFAULT '0',
+            `is_recursive` tinyint NOT NULL DEFAULT '1',
+            `name` varchar(255) NOT NULL DEFAULT '',
+            `type` varchar(20) NOT NULL DEFAULT 'knox',
+            `url` varchar(255) NOT NULL DEFAULT '',
+            `login` varchar(255) NOT NULL DEFAULT '',
+            `secret` text,
+            `is_active` tinyint NOT NULL DEFAULT '1',
+            `date_sync` timestamp NULL DEFAULT NULL,
+            `last_count` int NOT NULL DEFAULT '0',
+            `last_error` text,
+            `date_error` timestamp NULL DEFAULT NULL,
+            `date_creation` timestamp NULL DEFAULT NULL,
+            `date_mod` timestamp NULL DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            KEY `entities_id` (`entities_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC;");
+    }
+
+    // Devices read from the MDM.
+    $table = Mdm::DEVICES;
+    if (!$DB->tableExists($table)) {
+        $DB->doQuery("CREATE TABLE `$table` (
+            `id` int {$key_sign} NOT NULL AUTO_INCREMENT,
+            `plugin_assetmatch_mdmconnections_id` int {$key_sign} NOT NULL DEFAULT '0',
+            `entities_id` int {$key_sign} NOT NULL DEFAULT '0',
+            `external_id` varchar(255) NOT NULL DEFAULT '',
+            `imei` varchar(32) NOT NULL DEFAULT '',
+            `serial` varchar(255) NOT NULL DEFAULT '',
+            `model` varchar(255) NOT NULL DEFAULT '',
+            `os` varchar(255) NOT NULL DEFAULT '',
+            `phone` varchar(64) NOT NULL DEFAULT '',
+            `user_text` varchar(255) NOT NULL DEFAULT '',
+            `users_id` int {$key_sign} NOT NULL DEFAULT '0',
+            `last_seen` timestamp NULL DEFAULT NULL,
+            `data` text,
+            `date_sync` timestamp NULL DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `connection_device` (`plugin_assetmatch_mdmconnections_id`, `external_id`),
+            KEY `entities_id` (`entities_id`),
+            KEY `imei` (`imei`),
+            KEY `serial` (`serial`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC;");
+    }
+
     // Accesses by person.
     $table = UserAccess::TABLE;
     if (!$DB->tableExists($table)) {
@@ -184,7 +235,7 @@ function plugin_assetmatch_uninstall(): bool
 {
     global $DB;
 
-    foreach ([Anomaly::TABLE, Anomaly::EXCEPTIONS, Anomaly::ACTIONS, Analysis::SNAPSHOTS, Settings::TABLE, UserAccess::TABLE] as $table) {
+    foreach ([Anomaly::TABLE, Anomaly::EXCEPTIONS, Anomaly::ACTIONS, Analysis::SNAPSHOTS, Settings::TABLE, UserAccess::TABLE, Mdm::CONNECTIONS, Mdm::DEVICES] as $table) {
         if ($DB->tableExists($table)) {
             $DB->doQuery("DROP TABLE `$table`");
         }

@@ -339,6 +339,7 @@ final class Data
             'Line'               => __('Line', 'assetmatch'),
             'Item_DeviceSimcard' => __('SIM card', 'assetmatch'),
             'User'               => __('Person', 'assetmatch'),
+            'MdmDevice'          => __('MDM device', 'assetmatch'),
             default              => $itemtype,
         };
     }
@@ -351,6 +352,7 @@ final class Data
             'Line'               => 'ti ti-phone',
             'Item_DeviceSimcard' => 'ti ti-device-sim',
             'User'               => 'ti ti-user',
+            'MdmDevice'          => 'ti ti-device-mobile-cog',
             default              => 'ti ti-box',
         };
     }

@@ -212,10 +212,12 @@ final class Person
             $plans = Integrations::planLinks($type, $ids);
             $pool  = Integrations::reservable($type, $ids);
             $comp  = $type === 'Computer' ? Integrations::compliance($ids) : [];
+            $mdm   = $type === 'Phone' ? Mdm::match($data->assets('Phone'))['byPhone'] : [];
             foreach ($list as &$a) {
                 $a['plan_url']   = $plans[$a['id']] ?? '';
                 $a['reservable'] = isset($pool[$a['id']]);
                 $a['compliance'] = $comp[$a['id']] ?? null;
+                $a['mdm']        = isset($mdm[$a['id']]) ? ($mdm[$a['id']]['last_seen'] ? \Html::convDate((string) $mdm[$a['id']]['last_seen']) : '—') : '';
             }
             unset($a);
         }

@@ -40,6 +40,8 @@ El usuario visto por el agente procede del campo «Contacto» enviado por el inv
 | Mismo n.º de serie en varias fichas | Ordenadores, teléfonos | Alta | — |
 | Nombre fuera de la regla de nombres | Ordenadores, teléfonos | Baja | Cambiar al nombre esperado |
 | Cuentas cerradas, material aún asignado | Personas (con AccessLife) | Alta | — (lista de recuperación) |
+| Dispositivo del MDM ausente de GLPI | Dispositivos MDM | Media | Crear la ficha de teléfono |
+| Teléfono de GLPI ausente del MDM | Teléfonos (entidades cubiertas por un MDM) | Media | — |
 
 «Usuario real distinto» queda **en observación** durante el umbral ajustado (30 días por defecto) antes de abrirse: un préstamo de pocos días no genera nada.
 
@@ -96,6 +98,15 @@ AssetMatch funciona solo. Cuando estos plugins están activos, lee sus datos sin
 | PlaceMap | Distintivo «En el plano» que abre el plano del lugar centrado en el equipo. |
 | DeskPolicy | Conformidad de cada ordenador con las directivas de puestos. |
 | Reservas (GLPI, ResaPlanner) | Los equipos abiertos a reservas se tratan como compartidos: sin anomalía «sin usuario». |
+
+## MDM (Samsung Knox Manage, archivo exportado)
+
+Configuración › MDM enlaza una herramienta de gestión de teléfonos. AssetMatch la lee sin escribir nunca en ella y relaciona cada dispositivo con un teléfono de GLPI por su IMEI o n.º de serie (en el n.º de serie o de inventario de la ficha). El usuario conocido por el MDM cuenta como el usuario visto en el teléfono: las reglas «Usuario real distinto» y «Equipo en uso sin usuario» lo usan.
+
+- **Samsung Knox Manage**: cree un cliente API en Knox Manage (Setting › Open API) y escriba la región del servidor (eu01 a eu07, us01, us02, ap01, ap02, u otra dirección https), el ID de cliente seguido de @ y el nombre del tenant, y la contraseña (guardada cifrada con la clave de GLPI). «Probar la conexión» muestra el número de dispositivos y los campos enviados por su servidor, para comprobar que se leen el IMEI, el n.º de serie y el usuario. Los dispositivos se vuelven a leer cada noche antes del análisis, o bajo demanda.
+- **Archivo exportado de un MDM** (Headwind, TinyMDM u otro): importe un CSV (separador ; o ,). Las columnas se reconocen por su nombre: IMEI, n.º de serie, modelo, usuario (usuario o correo), número de teléfono, última sincronización. Una nueva importación sustituye la lista.
+
+Una conexión pertenece a la entidad activa y puede cubrir sus subentidades. En la página Equipos y en la ficha de una persona, un distintivo «MDM» señala los teléfonos gestionados.
 
 ## Derechos
 

@@ -32,6 +32,7 @@ use GlpiPlugin\Assetmatch\Anomaly;
 use GlpiPlugin\Assetmatch\Compat;
 use GlpiPlugin\Assetmatch\Licence;
 use GlpiPlugin\Assetmatch\Menu;
+use GlpiPlugin\Assetmatch\Recovery;
 
 Session::checkLoginUser();
 Licence::requireValid();
@@ -49,15 +50,53 @@ if (isset($_POST['remove_exception'])) {
     Html::redirect($web . '/front/followup.php?tab=exceptions');
 }
 
-$tab = in_array($_GET['tab'] ?? '', ['actions', 'closed', 'exceptions'], true) ? (string) $_GET['tab'] : 'actions';
+// Checklist of the equipment to recover: one item, or everything of a person.
+if (isset($_POST['recover'])) {
+    if (!Menu::canEdit()) {
+        throw new \Glpi\Exception\Http\AccessDeniedHttpException();
+    }
+    $list = [];
+    if (preg_match('/^(Computer|Phone|Line|Item_DeviceSimcard):(\d+)$/', (string) $_POST['recover'], $m)) {
+        $list[] = [$m[1], (int) $m[2]];
+    } elseif (preg_match('/^user:(\d+)$/', (string) $_POST['recover'], $m)) {
+        foreach (Recovery::people() as $p) {
+            if ($p['id'] === (int) $m[1]) {
+                foreach ($p['items'] as $i) {
+                    $list[] = [$i['itemtype'], (int) $i['id']];
+                }
+            }
+        }
+    }
+    $done   = 0;
+    $errors = [];
+    foreach ($list as [$type, $id]) {
+        $err = Recovery::recover($type, $id, trim((string) ($_POST['comment'] ?? '')));
+        if ($err === '') {
+            $done++;
+        } else {
+            $errors[$err] = true;
+        }
+    }
+    if ($done > 0) {
+        Session::addMessageAfterRedirect(htmlescape(sprintf(_n('%d item marked as recovered.', '%d items marked as recovered.', $done, 'assetmatch'), $done)));
+    }
+    foreach (array_keys($errors) as $e) {
+        Session::addMessageAfterRedirect(htmlescape($e), false, ERROR);
+    }
+    Html::redirect($web . '/front/followup.php?tab=recover');
+}
+
+$tab = in_array($_GET['tab'] ?? '', ['recover', 'actions', 'closed', 'exceptions'], true) ? (string) $_GET['tab'] : 'recover';
 
 Menu::header('followup');
 TemplateRenderer::getInstance()->display('@assetmatch/followup.html.twig', [
     'tab'        => $tab,
+    'recover'    => $tab === 'recover' ? Recovery::people() : [],
     'actions'    => $tab === 'actions' ? Anomaly::actions(200) : [],
     'closed'     => $tab === 'closed' ? Anomaly::search(['state' => 'closed'], 200)['rows'] : [],
     'exceptions' => $tab === 'exceptions' ? Anomaly::exceptions() : [],
     'action'     => $web . '/front/followup.php',
+    'web'        => $web,
     'can_edit'   => Menu::canEdit(),
 ]);
 Menu::footer();

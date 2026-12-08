@@ -505,6 +505,9 @@ final class Anomaly
             'exception' => __('Exception', 'assetmatch'),
             'reopen'    => __('Opened again', 'assetmatch'),
             'ticket'    => __('Ticket created', 'assetmatch'),
+            'recover'   => __('Recovered', 'assetmatch'),
+            'form_in'   => __('Handover form', 'assetmatch'),
+            'form_out'  => __('Return form', 'assetmatch'),
             default     => $action,
         };
     }

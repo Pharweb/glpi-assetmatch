@@ -40,7 +40,7 @@ final class Rules
     public const HIGH   = 3;
 
     /**
-     * @return array<string, array{label: string, reason: string, solution: string, severity: int, objects: string, fix: string, delay?: bool}>
+     * @return array<string, array{label: string, reason: string, solution: string, severity: int, objects: string, fix: string, delay?: bool, requires?: string}>
      */
     public static function all(): array
     {
@@ -125,6 +125,23 @@ final class Rules
                 'severity' => self::LOW,
                 'objects'  => __('People', 'assetmatch'),
                 'fix'      => '',
+            ],
+            'accounts_closed' => [
+                'label'    => __('Accounts closed, equipment still assigned', 'assetmatch'),
+                'reason'   => __('Every account of the person is disabled in AccessLife, but computers, phones, SIM cards or lines are still in their name in GLPI.', 'assetmatch'),
+                'solution' => __('Get the equipment back with the checklist of the follow-up, or disable the person in GLPI.', 'assetmatch'),
+                'severity' => self::HIGH,
+                'objects'  => __('People', 'assetmatch'),
+                'fix'      => '',
+                'requires' => 'accesslife',
+            ],
+            'naming' => [
+                'label'    => __('Name not following the naming rule', 'assetmatch'),
+                'reason'   => __('The name of the asset does not follow the naming rule set for its type, for example the last name of its user in capitals.', 'assetmatch'),
+                'solution' => __('Rename the asset as the rule says, or check its user.', 'assetmatch'),
+                'severity' => self::LOW,
+                'objects'  => __('Computers, phones', 'assetmatch'),
+                'fix'      => __('Rename to the expected name', 'assetmatch'),
             ],
             'duplicate_serial' => [
                 'label'    => __('Same serial number on several forms', 'assetmatch'),

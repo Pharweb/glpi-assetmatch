@@ -180,7 +180,7 @@ final class Dashboard
             'sev'       => $sev,
             'watch'     => $watch,
             'silent'    => $rules['silent'] ?? 0,
-            'recover'   => $rules['departed'] ?? 0,
+            'recover'   => ($rules['departed'] ?? 0) + ($rules['accounts_closed'] ?? 0),
             'rules'     => $ruleRows,
             'series'    => $series,
             'chart_open'     => Chart::line(array_column($series, 'open', 'date'), ''),

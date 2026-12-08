@@ -60,7 +60,11 @@ final class Assets
         $only = (string) ($f['only'] ?? '');
         $rows = [];
         foreach ($types as $type) {
-            foreach ($data->assets($type) as $id => $a) {
+            $rowsOfType = $data->assets($type);
+            $plans      = Integrations::planLinks($type, array_keys($rowsOfType));
+            $pool       = Integrations::reservable($type, array_keys($rowsOfType));
+            $comp       = $type === 'Computer' ? Integrations::compliance(array_keys($rowsOfType)) : [];
+            foreach ($rowsOfType as $id => $a) {
                 $k   = $type . ':' . (int) $id;
                 $an  = $anoms[$k] ?? null;
                 $usr = (int) $a['users_id'];
@@ -102,6 +106,9 @@ final class Assets
                     'seen'      => (string) $a['seen'] !== '' ? \Html::convDate((string) $a['seen']) : '',
                     'seen_raw'  => (string) $a['seen'],
                     'dynamic'   => (int) $a['is_dynamic'] === 1,
+                    'plan_url'   => $plans[$id] ?? '',
+                    'reservable' => isset($pool[$id]),
+                    'compliance' => $comp[$id] ?? null,
                     'anomalies' => $an['n'] ?? 0,
                     'sev_color' => $an ? Rules::severityColor($an['max']) : '',
                 ];

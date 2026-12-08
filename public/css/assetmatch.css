@@ -54,3 +54,15 @@
     .am-anomalies td:first-child:has(input[type=checkbox]) { position: absolute; right: .25rem; top: .6rem; width: auto; }
     .am-anomalies td .justify-content-end { justify-content: flex-start !important; }
 }
+
+/* Checklist of the equipment to recover, printed. */
+.am-box { width: 1rem; height: 1rem; border: 1.5px solid currentColor; border-radius: .15rem; flex: 0 0 auto; }
+@media print {
+    .am-nav, .navbar, aside, header, .am-savebar { display: none !important; }
+    .am-recover .card { break-inside: avoid; box-shadow: none; border: 1px solid #999; }
+}
+
+/* Logo of the forms. */
+.am-logo-box { width: 7rem; height: 3.5rem; border: 1px dashed var(--tblr-border-color); border-radius: .35rem; display: flex; align-items: center; justify-content: center; background: var(--tblr-bg-surface-secondary, #f6f8fb); flex: 0 0 auto; overflow: hidden; }
+.am-logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.am-preview:empty { display: none; }

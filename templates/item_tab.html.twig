@@ -41,6 +41,7 @@
                {% if info.detected %}<a href="{{ info.det_url }}">{{ info.detected }}</a>{% elseif info.contact %}{{ info.contact }} <span class="small text-secondary fw-normal">({{ __('no matching GLPI user', 'assetmatch') }})</span>{% else %}—{% endif %}
             </div>
          </div>
+         {% if info.reservable or info.compliance or info.plan_url %}<div class="col-12 d-flex flex-wrap gap-1">{{ m.links(info) }}</div>{% endif %}
       </div>
    </div>
 {% endif %}

@@ -256,6 +256,15 @@ final class Data
         return $this->locNames[$id] ?? '';
     }
 
+    /** Name of the location alone, without its parents. */
+    public function locationShort(int $id): string
+    {
+        $full = $this->locationName($id);
+        $pos  = strrpos($full, ' > ');
+
+        return $pos === false ? $full : substr($full, $pos + 3);
+    }
+
     /** One location is the other, or contains it. */
     public function locationsRelated(int $a, int $b): bool
     {

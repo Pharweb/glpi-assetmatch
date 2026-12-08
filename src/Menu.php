@@ -98,6 +98,8 @@ class Menu extends CommonGLPI
 
         return [
             'settings' => ['title' => __('Rules and thresholds', 'assetmatch'), 'icon' => 'ti ti-adjustments', 'url' => $web . '/front/settings.php'],
+            'forms'    => ['title' => __('Handover forms', 'assetmatch'), 'icon' => 'ti ti-file-certificate', 'url' => $web . '/front/forms.php'],
+            'integrations' => ['title' => __('Integrations', 'assetmatch'), 'icon' => 'ti ti-plug-connected', 'url' => $web . '/front/integrations.php'],
             'access'   => ['title' => __('Accesses by person', 'assetmatch'), 'icon' => 'ti ti-user-shield', 'url' => $web . '/front/access.php'],
             'guide'    => ['title' => __('Guide', 'assetmatch'), 'icon' => 'ti ti-book', 'url' => $web . '/front/guide.php', 'separator' => true],
             'licence'  => ['title' => __('Licence', 'assetmatch'), 'icon' => 'ti ti-key', 'url' => $web . '/front/config.form.php'],

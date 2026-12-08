@@ -8,6 +8,28 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.2.0]
+
+### Added
+
+- Handover and return forms (PDF) of the equipment of a person: items ticked
+  one by one, date, remarks, signatures; logo, name, address, colour, titles,
+  texts and footer set by entity (Configuration > Handover forms, with a
+  preview); the PDF can be kept in the documents of the user, and a return
+  can remove the user of the items given back.
+- Naming rules by type of asset, written with variables ({LASTNAME},
+  {Firstname}, {F}, {LOGIN}, {LOCATION}, {N}, {*}, French aliases {NOM}...):
+  rule "Name not following the naming rule", rename in one click when the
+  expected name is a single one and free.
+- Equipment to recover (Follow-up): people who left or whose accounts are
+  all closed, with what is still in their name; "Recovered" removes the user
+  and sets the status chosen; printable checklist.
+- Links with the other plugins, read only and each optional
+  (Configuration > Integrations): accounts of the person (AccessLife) and
+  rule "Accounts closed, equipment still assigned"; services (Annuaire);
+  place on the plan (PlaceMap); compliance of the computers (DeskPolicy).
+- Assets open to reservations (GLPI, ResaPlanner) are treated as shared.
+
 ## [0.1.0]
 
 ### Added

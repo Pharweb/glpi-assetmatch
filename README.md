@@ -15,14 +15,23 @@ one click after a confirmation.
   with their anomalies.
 - **Assets**: the assigned user next to the user seen by the agent, the
   location, the status and the last inventory.
-- **Anomalies**: 11 rules (real user different from the assigned one, asset
+- **Anomalies**: 13 rules (real user different from the assigned one, asset
   without a user, equipment of a person who left, location different from
   the user's, SIM card without a line, line without a SIM card, line and
   phone in the names of two people, SIM card in no device, silent asset,
-  several assets of the same type, same serial number on several forms).
+  several assets of the same type, same serial number on several forms,
+  name not following the naming rule, accounts closed with equipment still
+  assigned).
   Each one can be corrected (GLPI rights checked, history of the item kept),
   ignored while the situation stays the same, set as an exception for good,
   or turned into a ticket; one by one or on a selection.
+- **Naming rules** by type, with variables (`{LASTNAME}`, `PC-{LASTNAME}-{N}`…),
+  rename in one click.
+- **Handover and return forms** (PDF) to sign, with the logo, texts and
+  signatures of each entity, kept in the documents of the user.
+- **Equipment to recover**: checklist of the people who left, printable.
+- **Links with the other PharWeb plugins** (AccessLife, Annuaire, PlaceMap,
+  DeskPolicy, reservations), read only, each one optional.
 - **Follow-up**: journal of the actions with the values before and after,
   closed anomalies, exceptions.
 - **In the forms of GLPI**: tab **Reconciliation** on the users, computers,

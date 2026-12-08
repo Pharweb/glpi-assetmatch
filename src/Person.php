@@ -206,6 +206,21 @@ final class Person
                 ];
             }
         }
+        // Links with the other plugins: place on the plan, compliance, reservations.
+        foreach ($assets as $type => &$list) {
+            $ids   = array_column($list, 'id');
+            $plans = Integrations::planLinks($type, $ids);
+            $pool  = Integrations::reservable($type, $ids);
+            $comp  = $type === 'Computer' ? Integrations::compliance($ids) : [];
+            foreach ($list as &$a) {
+                $a['plan_url']   = $plans[$a['id']] ?? '';
+                $a['reservable'] = isset($pool[$a['id']]);
+                $a['compliance'] = $comp[$a['id']] ?? null;
+            }
+            unset($a);
+        }
+        unset($list);
+
         $phones = $mine['Phone'] ?? [];
         $sims   = [];
         $lineIds = [];
@@ -281,6 +296,8 @@ final class Person
             'present'   => $data->userPresent($id),
             'location'  => $data->locationName((int) $u['locations_id']),
             'groups'    => $groups,
+            'services'  => Integrations::services($id),
+            'accounts'  => Integrations::on('accesslife') ? (Integrations::accounts([$id])[$id] ?? []) : null,
             'user_url'  => Data::formUrl('User', $id),
             'computers' => $assets['Computer'] ?? [],
             'phones'    => $assets['Phone'] ?? [],

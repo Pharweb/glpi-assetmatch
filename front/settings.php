@@ -30,8 +30,10 @@
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Assetmatch\Compat;
 use GlpiPlugin\Assetmatch\Data;
+use GlpiPlugin\Assetmatch\Integrations;
 use GlpiPlugin\Assetmatch\Licence;
 use GlpiPlugin\Assetmatch\Menu;
+use GlpiPlugin\Assetmatch\Naming;
 use GlpiPlugin\Assetmatch\Rules;
 use GlpiPlugin\Assetmatch\Settings;
 
@@ -73,5 +75,9 @@ TemplateRenderer::getInstance()->display('@assetmatch/settings.html.twig', [
     'states'      => Data::states(),
     'types'       => ['Computer' => __('Computers', 'assetmatch'), 'Phone' => __('Phones', 'assetmatch')],
     'action'      => $web . '/front/settings.php',
+    'variables'   => Naming::variables(),
+    'aliases'     => array_combine(array_keys(Naming::variables()), array_map([Naming::class, 'alias'], array_keys(Naming::variables()))),
+    'integrations_on'   => array_values(array_filter(array_keys(Integrations::all()), [Integrations::class, 'on'])),
+    'integration_names' => array_map(static fn ($i) => $i['name'], Integrations::all()),
 ]);
 Menu::footer();

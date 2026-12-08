@@ -50,6 +50,7 @@ final class Fix
             'location_mismatch' => (int) ($d['user_location'] ?? 0) > 0,
             'sim_line_user'     => (int) ($d['phone_user'] ?? 0) > 0,
             'silent'            => (int) $s['state_silent'] > 0,
+            'naming'            => !empty($d['exact']),
             default             => false,
         };
     }
@@ -57,7 +58,7 @@ final class Fix
     /**
      * Changes to make on the item.
      *
-     * @return array<string, int>|string fields, or an error
+     * @return array<string, int|string>|string fields, or an error
      */
     private static function changes(array $a, array $d, Data $data): array|string
     {
@@ -94,6 +95,17 @@ final class Fix
                 }
 
                 return ['users_id' => $u];
+            case 'naming':
+                if (empty($d['exact']) || trim((string) ($d['expected'] ?? '')) === '') {
+                    return __('The expected name is not a single one: rename the asset by hand.', 'assetmatch');
+                }
+
+                // A name already given to another asset of the same type is not used twice.
+                if (countElementsInTable(getTableForItemType((string) $a['itemtype']), ['name' => (string) $d['expected'], 'is_deleted' => 0, 'is_template' => 0, 'id' => ['!=', (int) $a['items_id']]]) > 0) {
+                    return sprintf(__('The name “%s” is already used by another asset of this type: add {N} to the rule, or rename by hand.', 'assetmatch'), (string) $d['expected']);
+                }
+
+                return ['name' => (string) $d['expected']];
             case 'silent':
                 if ((int) $s['state_silent'] <= 0) {
                     return __('Choose first the status for silent assets in the configuration.', 'assetmatch');
@@ -136,7 +148,7 @@ final class Fix
         }
         $before = [];
         foreach ($changes as $field => $value) {
-            $before[$field] = (int) ($item->fields[$field] ?? 0);
+            $before[$field] = \is_string($value) ? (string) ($item->fields[$field] ?? '') : (int) ($item->fields[$field] ?? 0);
         }
         if (!$item->update(['id' => (int) $a['items_id']] + $changes)) {
             return __('GLPI refused the change.', 'assetmatch');

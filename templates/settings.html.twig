@@ -61,7 +61,7 @@
                {% for k, r in rules %}
                   <tr>
                      <td><label class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" name="rule_on[{{ k }}]" value="1" {{ s.rules[k].on ? 'checked' : '' }} aria-label="{{ r.label }}"></label></td>
-                     <td><div class="fw-bold">{{ r.label }}</div><div class="small text-secondary">{{ r.reason }}</div></td>
+                     <td><div class="fw-bold">{{ r.label }}{% if r.requires is defined %} <span class="badge {{ r.requires in integrations_on ? 'bg-azure-lt' : 'bg-secondary-lt' }}">{{ __('With %s', 'assetmatch')|format(integration_names[r.requires]) }}</span>{% endif %}</div><div class="small text-secondary">{{ r.reason }}</div></td>
                      <td class="small">{{ r.objects }}</td>
                      <td>
                         <select name="rule_severity[{{ k }}]" class="form-select form-select-sm" aria-label="{{ __('Severity', 'assetmatch') }} : {{ r.label }}">
@@ -141,6 +141,44 @@
    </div>
 
    <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-forms me-2" aria-hidden="true"></i>{{ __('Naming rules', 'assetmatch') }}</h3></div>
+      <div class="card-body">
+         <p class="text-secondary">{{ __('The name each asset should have, written with variables. An asset whose name does not follow the rule of its type becomes an anomaly “Name not following the naming rule”; when the expected name is a single one, it can be renamed in one click.', 'assetmatch') }}</p>
+         <div class="row g-4">
+            <div class="col-xl-7">
+               <div class="table-responsive">
+                  <table class="table table-vcenter mb-2 am-naming">
+                     <thead><tr><th class="w-1">{{ __('Active', 'assetmatch') }}</th><th style="width: 11rem">{{ __('Type', 'assetmatch') }}</th><th>{{ __('Pattern', 'assetmatch') }}</th><th>{{ __('Example', 'assetmatch') }}</th></tr></thead>
+                     <tbody>
+                        {% set rows = s.naming|merge([{'itemtype': 'Computer', 'pattern': '', 'on': true}, {'itemtype': 'Phone', 'pattern': '', 'on': true}]) %}
+                        {% for r in rows %}
+                           <tr>
+                              <td><label class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" name="naming_on[{{ loop.index0 }}]" value="1" {{ r.on ? 'checked' : '' }} aria-label="{{ __('Active', 'assetmatch') }}"></label></td>
+                              <td><select name="naming_type[{{ loop.index0 }}]" class="form-select form-select-sm" aria-label="{{ __('Type', 'assetmatch') }}">{% for k, l in types %}<option value="{{ k }}" {{ r.itemtype == k ? 'selected' : '' }}>{{ l }}</option>{% endfor %}</select></td>
+                              <td><input type="text" name="naming_pattern[{{ loop.index0 }}]" value="{{ r.pattern }}" maxlength="120" class="form-control form-control-sm font-monospace am-pattern" placeholder="{{ __('Empty: no rule', 'assetmatch') }}" aria-label="{{ __('Pattern', 'assetmatch') }}"></td>
+                              <td class="small text-nowrap"><code class="am-preview"></code></td>
+                           </tr>
+                        {% endfor %}
+                     </tbody>
+                  </table>
+               </div>
+               <div class="small text-secondary mb-2">{{ __('Example computed for a person named Marie-Hélène Dupont, login mh.dupont, location Accueil. An empty pattern removes the rule; save to get new empty lines.', 'assetmatch') }}</div>
+               <label class="form-check form-switch"><input class="form-check-input" type="checkbox" name="naming_plain" value="1" {{ s.naming_plain ? 'checked' : '' }}><span class="form-check-label">{{ __('Names without accents, spaces turned into hyphens', 'assetmatch') }}</span></label>
+            </div>
+            <div class="col-xl-5">
+               <div class="fw-bold mb-1">{{ __('Variables', 'assetmatch') }}</div>
+               <table class="table table-sm mb-1">
+                  <tbody>
+                     {% for v, d in variables %}<tr><td class="w-1 text-nowrap"><code>{{ v }}</code>{% if aliases[v] is defined and aliases[v] %} <code>{{ aliases[v] }}</code>{% endif %}</td><td class="small">{{ d[0] }}</td></tr>{% endfor %}
+                  </tbody>
+               </table>
+               <div class="small text-secondary">{{ __('French aliases: {NOM}, {Nom}, {nom}, {PRENOM}, {Prenom}, {prenom}, {P}, {p}, {IDENTIFIANT}, {identifiant}, {LIEU}.', 'assetmatch') }}</div>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div class="card mb-3">
       <div class="card-header"><h3 class="card-title"><i class="ti ti-mail me-2" aria-hidden="true"></i>{{ __('Alerts', 'assetmatch') }}</h3></div>
       <div class="card-body">
          <label class="form-label" for="am-alert_email">{{ __('Send the new high anomalies to', 'assetmatch') }}</label>
@@ -156,3 +194,27 @@
       {% endif %}
    </div>
 </form>
+
+<script>
+(() => {
+   // Example of each naming pattern, computed as the plugin does.
+   const plainBox = document.querySelector('input[name=naming_plain]');
+   const sample = { last: 'Dupont', first: 'Marie-Hélène', login: 'mh.dupont', loc: 'Accueil' };
+   const plain = (s) => plainBox && plainBox.checked ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') : s;
+   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+   const alias = { '{NOM}': '{LASTNAME}', '{Nom}': '{Lastname}', '{nom}': '{lastname}', '{PRENOM}': '{FIRSTNAME}', '{Prenom}': '{Firstname}', '{prenom}': '{firstname}', '{P}': '{F}', '{p}': '{f}', '{IDENTIFIANT}': '{LOGIN}', '{identifiant}': '{login}', '{LIEU}': '{LOCATION}' };
+   const render = (pattern) => {
+      const l = plain(sample.last), f = plain(sample.first), g = plain(sample.login), o = plain(sample.loc);
+      const v = { '{LASTNAME}': l.toUpperCase(), '{Lastname}': cap(l), '{lastname}': l.toLowerCase(), '{FIRSTNAME}': f.toUpperCase(), '{Firstname}': cap(f), '{firstname}': f.toLowerCase(),
+         '{F}': f.charAt(0).toUpperCase(), '{f}': f.charAt(0).toLowerCase(), '{LOGIN}': g.toUpperCase(), '{login}': g.toLowerCase(), '{LOCATION}': o.toUpperCase(), '{N}': '12', '{*}': '…' };
+      return pattern.replace(/\{[A-Za-z*]+\}/g, (m) => v[alias[m] || m] ?? m);
+   };
+   const update = () => document.querySelectorAll('.am-naming tbody tr').forEach((tr) => {
+      const p = tr.querySelector('.am-pattern').value.trim();
+      tr.querySelector('.am-preview').textContent = p === '' ? '' : render(p);
+   });
+   document.querySelectorAll('.am-pattern').forEach((i) => i.addEventListener('input', update));
+   if (plainBox) { plainBox.addEventListener('change', update); }
+   update();
+})();
+</script>

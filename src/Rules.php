@@ -1,0 +1,164 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * AssetMatch plugin for GLPI
+ * -------------------------------------------------------------------------
+ *
+ * LICENSE
+ *
+ * This file is part of AssetMatch.
+ *
+ * AssetMatch is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * AssetMatch is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ * -------------------------------------------------------------------------
+ * @copyright Copyright (C) 2026 AssetMatch contributors
+ * @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ * -------------------------------------------------------------------------
+ */
+
+namespace GlpiPlugin\Assetmatch;
+
+/**
+ * Rules of the reconciliation: what each one detects, why it matters, how
+ * to solve it, its default severity and the correction it offers.
+ */
+final class Rules
+{
+    public const LOW    = 1;
+    public const MEDIUM = 2;
+    public const HIGH   = 3;
+
+    /**
+     * @return array<string, array{label: string, reason: string, solution: string, severity: int, objects: string, fix: string, delay?: bool}>
+     */
+    public static function all(): array
+    {
+        return [
+            'user_mismatch' => [
+                'label'    => __('Real user different from the assigned one', 'assetmatch'),
+                'reason'   => __('The inventory agent sees another person logged on than the user assigned in GLPI, for longer than the threshold.', 'assetmatch'),
+                'solution' => __('Assign the asset to the person who really uses it, or set an exception if it is shared.', 'assetmatch'),
+                'severity' => self::MEDIUM,
+                'objects'  => __('Computers, phones', 'assetmatch'),
+                'fix'      => __('Assign to the detected user', 'assetmatch'),
+                'delay'    => true,
+            ],
+            'no_user' => [
+                'label'    => __('Asset in use without a user', 'assetmatch'),
+                'reason'   => __('An asset in an active status has no user in GLPI: nobody is accountable for it.', 'assetmatch'),
+                'solution' => __('Assign it to the detected user, or to the person who has it.', 'assetmatch'),
+                'severity' => self::MEDIUM,
+                'objects'  => __('Computers, phones', 'assetmatch'),
+                'fix'      => __('Assign to the detected user', 'assetmatch'),
+            ],
+            'departed' => [
+                'label'    => __('Equipment of a person who left', 'assetmatch'),
+                'reason'   => __('The user of the item is disabled or deleted in GLPI, but the item is still in their name.', 'assetmatch'),
+                'solution' => __('Get the equipment back, then remove the assignment and set the status chosen for equipment to recover.', 'assetmatch'),
+                'severity' => self::HIGH,
+                'objects'  => __('Computers, phones, SIM cards, lines', 'assetmatch'),
+                'fix'      => __('Remove the assignment (status “to recover”)', 'assetmatch'),
+            ],
+            'location_mismatch' => [
+                'label'    => __('Location different from the user’s', 'assetmatch'),
+                'reason'   => __('The asset is in another location than the one of its user.', 'assetmatch'),
+                'solution' => __('Check where the asset is, then align the location of the asset or of the user.', 'assetmatch'),
+                'severity' => self::LOW,
+                'objects'  => __('Computers, phones', 'assetmatch'),
+                'fix'      => __('Give the asset the location of its user', 'assetmatch'),
+            ],
+            'sim_no_line' => [
+                'label'    => __('SIM card without a line', 'assetmatch'),
+                'reason'   => __('A SIM card placed in a device is not linked to any line: the number and the operator are unknown.', 'assetmatch'),
+                'solution' => __('Link the SIM card to its line in the components of the device.', 'assetmatch'),
+                'severity' => self::MEDIUM,
+                'objects'  => __('SIM cards', 'assetmatch'),
+                'fix'      => '',
+            ],
+            'line_no_sim' => [
+                'label'    => __('Line without a SIM card', 'assetmatch'),
+                'reason'   => __('No SIM card is linked to this line: it may be unused but still paid for.', 'assetmatch'),
+                'solution' => __('Link the line to its SIM card, or end the line with the operator.', 'assetmatch'),
+                'severity' => self::MEDIUM,
+                'objects'  => __('Lines', 'assetmatch'),
+                'fix'      => '',
+            ],
+            'sim_line_user' => [
+                'label'    => __('Line and phone in the names of two people', 'assetmatch'),
+                'reason'   => __('The SIM card of a phone is linked to a line whose user is not the user of the phone.', 'assetmatch'),
+                'solution' => __('Align the user of the line on the user of the phone, or move the SIM card.', 'assetmatch'),
+                'severity' => self::HIGH,
+                'objects'  => __('Lines', 'assetmatch'),
+                'fix'      => __('Give the line the user of the phone', 'assetmatch'),
+            ],
+            'sim_no_device' => [
+                'label'    => __('SIM card with a line but in no device', 'assetmatch'),
+                'reason'   => __('A SIM card linked to a line is placed in no device: it may be lost or forgotten in a drawer.', 'assetmatch'),
+                'solution' => __('Find the SIM card and place it in its device in GLPI.', 'assetmatch'),
+                'severity' => self::LOW,
+                'objects'  => __('SIM cards', 'assetmatch'),
+                'fix'      => '',
+            ],
+            'silent' => [
+                'label'    => __('Silent asset', 'assetmatch'),
+                'reason'   => __('An asset sent by the inventory agent has not been inventoried for longer than the threshold: it may be off, lost or out of use.', 'assetmatch'),
+                'solution' => __('Check the asset and its agent, or set the status chosen for silent assets.', 'assetmatch'),
+                'severity' => self::MEDIUM,
+                'objects'  => __('Computers, phones', 'assetmatch'),
+                'fix'      => __('Set the status chosen for silent assets', 'assetmatch'),
+            ],
+            'multiple' => [
+                'label'    => __('Several assets of the same type', 'assetmatch'),
+                'reason'   => __('A person has more assets of one type than the number allowed.', 'assetmatch'),
+                'solution' => __('Get back the asset that is no longer used, or set an exception for this person.', 'assetmatch'),
+                'severity' => self::LOW,
+                'objects'  => __('People', 'assetmatch'),
+                'fix'      => '',
+            ],
+            'duplicate_serial' => [
+                'label'    => __('Same serial number on several forms', 'assetmatch'),
+                'reason'   => __('Several forms of the same type have the same serial number: the asset is probably counted twice.', 'assetmatch'),
+                'solution' => __('Merge or delete the duplicate form in GLPI.', 'assetmatch'),
+                'severity' => self::HIGH,
+                'objects'  => __('Computers, phones', 'assetmatch'),
+                'fix'      => '',
+            ],
+        ];
+    }
+
+    /** @return array{label: string, reason: string, solution: string, severity: int, objects: string, fix: string, delay?: bool}|null */
+    public static function get(string $key): ?array
+    {
+        return self::all()[$key] ?? null;
+    }
+
+    /** @return array<int, string> */
+    public static function severities(): array
+    {
+        return [
+            self::LOW    => __('Low', 'assetmatch'),
+            self::MEDIUM => __('Medium', 'assetmatch'),
+            self::HIGH   => __('High', 'assetmatch'),
+        ];
+    }
+
+    public static function severityColor(int $s): string
+    {
+        return match ($s) {
+            self::HIGH   => 'red',
+            self::MEDIUM => 'orange',
+            default      => 'azure',
+        };
+    }
+}

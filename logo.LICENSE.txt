@@ -1,0 +1,6 @@
+logo.png
+========
+
+The plugin logo is an original design by PharWeb (https://www.pharweb.fr/),
+(c) PharWeb. It is part of the common visual identity of PharWeb software,
+plugins and extensions.

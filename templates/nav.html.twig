@@ -1,0 +1,52 @@
+{#
+ # -------------------------------------------------------------------------
+ # AssetMatch plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of AssetMatch.
+ #
+ # AssetMatch is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # AssetMatch is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @copyright Copyright (C) 2026 AssetMatch contributors
+ # @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ # -------------------------------------------------------------------------
+ #}
+
+{# Navigation of the plugin: one tab per section, the selected one tinted
+   with its color (same component as in the other plugins); on the
+   configuration, its tabs on the tinted band. #}
+{% set accent = sections[current].color ?? 'primary' %}
+<nav class="card mb-3 am-nav" style="position: relative; z-index: 1025; --am-accent: var(--tblr-{{ accent }})" aria-label="{{ __('Asset reconciliation', 'assetmatch') }}">
+   <ul class="nav nav-tabs am-nav-main px-2 pt-2">
+      {% for key, s in sections %}
+         {% set on = key == current %}
+         <li class="nav-item {{ s.right ? 'ms-auto' : '' }}">
+            <a class="nav-link {{ on ? 'active' : '' }}" href="{{ s.url }}"{% if on %} aria-current="page"{% endif %}{% if s.right %} title="{{ s.title }}"{% endif %}>
+               {% if s.right %}<i class="{{ s.icon }} me-xxl-2" aria-hidden="true"></i><span class="d-none d-xxl-inline">{{ s.title }}</span><span class="visually-hidden d-xxl-none">{{ s.title }}</span>{% else %}<i class="{{ s.icon }} me-2"></i>{{ s.title }}{% endif %}
+            </a>
+         </li>
+      {% endfor %}
+   </ul>
+   {% if subs is not empty %}
+      <div class="am-nav-sub d-flex flex-wrap align-items-center px-3">
+         {% for key, t in subs %}
+            {% set active = key == sub %}
+            {% if t.separator ?? false %}<span class="vr mx-2 my-2" aria-hidden="true"></span>{% endif %}
+            <a href="{{ t.url }}" class="am-subtab {{ active ? 'active' : '' }}"{% if active %} aria-current="page"{% endif %}><i class="{{ t.icon }} me-1"></i>{{ t.title }}</a>
+         {% endfor %}
+      </div>
+   {% endif %}
+</nav>

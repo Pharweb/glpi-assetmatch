@@ -1,0 +1,98 @@
+{#
+ # -------------------------------------------------------------------------
+ # AssetMatch plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of AssetMatch.
+ #
+ # AssetMatch is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # AssetMatch is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @copyright Copyright (C) 2026 AssetMatch contributors
+ # @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ # -------------------------------------------------------------------------
+ #}
+
+{# People: what each person has and uses. #}
+{% import '@assetmatch/macros.html.twig' as m %}
+
+<div class="card mb-3">
+   <form method="get" action="{{ action }}" class="card-body">
+      <div class="row g-2 align-items-end">
+         <div class="col-md-4">
+            <label class="form-label" for="am-q">{{ __('Search', 'assetmatch') }}</label>
+            <input type="search" id="am-q" name="q" value="{{ f.q }}" class="form-control" placeholder="{{ __('Name or login', 'assetmatch') }}">
+         </div>
+         <div class="col-md-3">
+            <label class="form-label" for="am-only">{{ __('Show', 'assetmatch') }}</label>
+            <select id="am-only" name="only" class="form-select">
+               {% for k, l in {'': __('Everyone', 'assetmatch'), 'anomalies': __('With anomalies', 'assetmatch'), 'departed': __('Left, with equipment', 'assetmatch'), 'equipped': __('With equipment', 'assetmatch'), 'none': __('Without equipment', 'assetmatch')} %}
+                  <option value="{{ k }}" {{ f.only == k ? 'selected' : '' }}>{{ l }}</option>
+               {% endfor %}
+            </select>
+         </div>
+         <div class="col-md-3">
+            <label class="form-label" for="dropdown_location_amloc">{{ __('Location of the person', 'assetmatch') }}</label>
+            {{ location|raw }}
+         </div>
+         <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary flex-grow-1"><i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filter', 'assetmatch') }}</button>
+            <a href="{{ action }}" class="btn btn-outline-secondary" title="{{ __('Clear the filters', 'assetmatch') }}"><i class="ti ti-x" aria-hidden="true"></i><span class="visually-hidden">{{ __('Clear the filters', 'assetmatch') }}</span></a>
+         </div>
+      </div>
+   </form>
+</div>
+
+<div class="card">
+   <div class="card-header">
+      <h3 class="card-title"><i class="ti ti-users me-2" aria-hidden="true"></i>{{ __('People', 'assetmatch') }}</h3>
+      <span class="badge bg-secondary-lt ms-2">{{ total }}</span>
+   </div>
+   {% if rows is empty %}
+      <div class="empty"><p class="empty-title">{{ __('Nobody matches these filters.', 'assetmatch') }}</p></div>
+   {% else %}
+      <div class="table-responsive">
+         <table class="table card-table table-vcenter mb-0">
+            <thead><tr>
+               <th>{{ __('Person', 'assetmatch') }}</th>
+               <th>{{ __('Location', 'assetmatch') }}</th>
+               <th class="text-center" title="{{ __('Computers', 'assetmatch') }}"><i class="ti ti-device-laptop" aria-hidden="true"></i><span class="visually-hidden">{{ __('Computers', 'assetmatch') }}</span></th>
+               <th class="text-center" title="{{ __('Phones', 'assetmatch') }}"><i class="ti ti-device-mobile" aria-hidden="true"></i><span class="visually-hidden">{{ __('Phones', 'assetmatch') }}</span></th>
+               <th class="text-center" title="{{ __('SIM cards', 'assetmatch') }}"><i class="ti ti-device-sim" aria-hidden="true"></i><span class="visually-hidden">{{ __('SIM cards', 'assetmatch') }}</span></th>
+               <th class="text-center" title="{{ __('Lines', 'assetmatch') }}"><i class="ti ti-phone" aria-hidden="true"></i><span class="visually-hidden">{{ __('Lines', 'assetmatch') }}</span></th>
+               <th class="text-end">{{ __('Anomalies', 'assetmatch') }}</th>
+            </tr></thead>
+            <tbody>
+               {% for r in rows %}
+                  <tr>
+                     <td>
+                        <a href="{{ r.url }}" class="fw-bold">{{ r.name }}</a>
+                        <div class="small text-secondary">{{ r.login }}{% if not r.present %} · <span class="text-danger">{{ __('Left (disabled or deleted)', 'assetmatch') }}</span>{% endif %}</div>
+                     </td>
+                     <td class="small">{{ r.location }}</td>
+                     <td class="text-center">{{ r.computers ?: '' }}</td>
+                     <td class="text-center">{{ r.phones ?: '' }}</td>
+                     <td class="text-center">{{ r.sims ?: '' }}</td>
+                     <td class="text-center">{{ r.lines ?: '' }}</td>
+                     <td class="text-end">{% if r.anomalies %}<span class="badge bg-{{ r.sev_color }}-lt">{{ r.anomalies }}</span>{% endif %}</td>
+                  </tr>
+               {% endfor %}
+            </tbody>
+         </table>
+      </div>
+      <div class="card-footer small text-secondary">{{ __('Counts include the assets assigned to the person and those where the agent sees them logged on.', 'assetmatch') }}</div>
+   {% endif %}
+</div>
+{{ m.pager(page, pages, action, f) }}

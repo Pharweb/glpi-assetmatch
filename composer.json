@@ -1,0 +1,16 @@
+{
+    "name": "assetmatch/glpi-assetmatch",
+    "description": "GLPI plugin to reconcile the assets with the people, the locations, the SIM cards and the lines.",
+    "type": "glpi-plugin",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "php": ">=8.2"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "8.2.99"
+        },
+        "sort-packages": true
+    }
+}

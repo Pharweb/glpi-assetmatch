@@ -1,0 +1,104 @@
+{#
+ # -------------------------------------------------------------------------
+ # AssetMatch plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of AssetMatch.
+ #
+ # AssetMatch is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # AssetMatch is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @copyright Copyright (C) 2026 AssetMatch contributors
+ # @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ # -------------------------------------------------------------------------
+ #}
+
+{# Follow-up: journal of the actions, closed anomalies, exceptions. #}
+{% set tabs = {'actions': [__('Actions', 'assetmatch'), 'ti ti-list-check'], 'closed': [__('Corrected or resolved', 'assetmatch'), 'ti ti-circle-check'], 'exceptions': [__('Exceptions', 'assetmatch'), 'ti ti-shield-off']} %}
+<ul class="nav nav-pills mb-3">
+   {% for k, t in tabs %}
+      <li class="nav-item"><a class="nav-link {{ tab == k ? 'active' : '' }}" href="{{ action }}?tab={{ k }}"{% if tab == k %} aria-current="page"{% endif %}><i class="{{ t[1] }} me-1" aria-hidden="true"></i>{{ t[0] }}</a></li>
+   {% endfor %}
+</ul>
+
+<div class="card">
+   {% if tab == 'actions' %}
+      {% if actions is empty %}
+         <div class="empty"><p class="empty-title">{{ __('No action yet.', 'assetmatch') }}</p><p class="empty-subtitle text-secondary">{{ __('Corrections, anomalies set aside and tickets created appear here.', 'assetmatch') }}</p></div>
+      {% else %}
+         <div class="table-responsive">
+            <table class="table card-table table-vcenter mb-0">
+               <thead><tr><th>{{ __('Date', 'assetmatch') }}</th><th>{{ __('Action', 'assetmatch') }}</th><th>{{ __('Anomaly', 'assetmatch') }}</th><th>{{ __('Item', 'assetmatch') }}</th><th>{{ __('Change', 'assetmatch') }}</th><th>{{ __('By', 'assetmatch') }}</th></tr></thead>
+               <tbody>
+                  {% for r in actions %}
+                     <tr>
+                        <td class="small text-nowrap">{{ r.when }}</td>
+                        <td><span class="badge bg-secondary-lt">{{ r.what }}</span></td>
+                        <td>{{ r.label }}{% if r.comment %}<div class="small text-secondary fst-italic">{{ r.comment }}</div>{% endif %}</td>
+                        <td><i class="{{ r.type_icon }} me-1 text-secondary" title="{{ r.type_name }}" aria-hidden="true"></i>{% if r.item_url %}<a href="{{ r.item_url }}">{{ r.item_name }}</a>{% else %}{{ r.item_name }}{% endif %}</td>
+                        <td class="small">{{ r.change }}</td>
+                        <td class="small">{{ r.by }}</td>
+                     </tr>
+                  {% endfor %}
+               </tbody>
+            </table>
+         </div>
+      {% endif %}
+   {% elseif tab == 'closed' %}
+      {% if closed is empty %}
+         <div class="empty"><p class="empty-title">{{ __('No anomaly closed yet.', 'assetmatch') }}</p></div>
+      {% else %}
+         <div class="table-responsive">
+            <table class="table card-table table-vcenter mb-0">
+               <thead><tr><th>{{ __('Anomaly', 'assetmatch') }}</th><th>{{ __('Item', 'assetmatch') }}</th><th>{{ __('Person', 'assetmatch') }}</th><th>{{ __('State', 'assetmatch') }}</th><th>{{ __('Found', 'assetmatch') }}</th><th>{{ __('Closed', 'assetmatch') }}</th></tr></thead>
+               <tbody>
+                  {% for a in closed %}
+                     <tr>
+                        <td>{{ a.label }}</td>
+                        <td><i class="{{ a.type_icon }} me-1 text-secondary" title="{{ a.type_name }}" aria-hidden="true"></i>{% if a.item_url %}<a href="{{ a.item_url }}">{{ a.item_name }}</a>{% else %}{{ a.item_name }}{% endif %}</td>
+                        <td>{{ a.user_name }}</td>
+                        <td><span class="badge {{ a.state == 'fixed' ? 'bg-green-lt' : 'bg-secondary-lt' }}">{{ a.state_name }}</span></td>
+                        <td class="small text-nowrap">{{ a.first }}</td>
+                        <td class="small text-nowrap">{{ a.end }}</td>
+                     </tr>
+                  {% endfor %}
+               </tbody>
+            </table>
+         </div>
+         <div class="card-footer small text-secondary">{{ __('“Corrected”: changed from the plugin. “Resolved”: no longer found by the analysis.', 'assetmatch') }}</div>
+      {% endif %}
+   {% else %}
+      {% if exceptions is empty %}
+         <div class="empty"><p class="empty-title">{{ __('No exception.', 'assetmatch') }}</p><p class="empty-subtitle text-secondary">{{ __('An exception sets a rule aside for good on one item (a shared computer, a person allowed two phones).', 'assetmatch') }}</p></div>
+      {% else %}
+         <div class="table-responsive">
+            <table class="table card-table table-vcenter mb-0">
+               <thead><tr><th>{{ __('Rule', 'assetmatch') }}</th><th>{{ __('Item', 'assetmatch') }}</th><th>{{ __('Reason', 'assetmatch') }}</th><th>{{ __('By', 'assetmatch') }}</th><th class="w-1"><span class="visually-hidden">{{ __('Actions', 'assetmatch') }}</span></th></tr></thead>
+               <tbody>
+                  {% for r in exceptions %}
+                     <tr>
+                        <td>{{ r.label }}</td>
+                        <td><i class="{{ r.type_icon }} me-1 text-secondary" title="{{ r.type_name }}" aria-hidden="true"></i>{% if r.item_url %}<a href="{{ r.item_url }}">{{ r.item_name }}</a>{% else %}{{ r.item_name }}{% endif %}</td>
+                        <td class="small">{{ r.comment }}</td>
+                        <td class="small">{{ r.by }}<br><span class="text-secondary">{{ r.when }}</span></td>
+                        <td>{% if can_edit %}<form method="post" action="{{ action }}"><input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}"><button type="submit" name="remove_exception" value="{{ r.id }}" class="btn btn-sm btn-ghost-danger text-nowrap"><i class="ti ti-trash me-1" aria-hidden="true"></i>{{ __('Remove', 'assetmatch') }}</button></form>{% endif %}</td>
+                     </tr>
+                  {% endfor %}
+               </tbody>
+            </table>
+         </div>
+      {% endif %}
+   {% endif %}
+</div>

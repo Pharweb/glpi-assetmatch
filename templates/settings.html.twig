@@ -1,0 +1,158 @@
+{#
+ # -------------------------------------------------------------------------
+ # AssetMatch plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of AssetMatch.
+ #
+ # AssetMatch is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # AssetMatch is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @copyright Copyright (C) 2026 AssetMatch contributors
+ # @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ # -------------------------------------------------------------------------
+ #}
+
+{# Configuration > Rules and thresholds, for the active entity. #}
+{% macro states(name, list, selected, multiple, empty_label) %}
+   <select name="{{ name }}{{ multiple ? '[]' : '' }}" class="form-select" {{ multiple ? 'multiple size=5' : '' }} id="am-{{ name }}">
+      {% if not multiple %}<option value="0">{{ empty_label }}</option>{% endif %}
+      {% for id, label in list %}
+         <option value="{{ id }}" {{ (multiple ? id in selected : id == selected) ? 'selected' : '' }}>{{ label }}</option>
+      {% endfor %}
+   </select>
+{% endmacro %}
+{% import _self as m %}
+
+<form method="post" action="{{ action }}">
+   <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+
+   <div class="alert {{ own ? 'alert-info' : 'alert-secondary' }} d-flex gap-2 align-items-center">
+      <i class="ti ti-building fs-2" aria-hidden="true"></i>
+      <div class="flex-grow-1">
+         {% if own %}
+            {{ __('Settings of the entity %s. Its sub-entities without their own settings follow them.', 'assetmatch')|format(entity_name) }}
+         {% elseif source_name %}
+            {{ __('The entity %1$s follows the settings of %2$s. Saving gives it its own settings.', 'assetmatch')|format(entity_name, source_name) }}
+         {% else %}
+            {{ __('The entity %s uses the default settings. Saving gives it its own settings.', 'assetmatch')|format(entity_name) }}
+         {% endif %}
+      </div>
+   </div>
+
+   <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-list-check me-2" aria-hidden="true"></i>{{ __('Rules', 'assetmatch') }}</h3></div>
+      <div class="table-responsive">
+         <table class="table card-table table-vcenter mb-0">
+            <thead><tr><th class="w-1">{{ __('Active', 'assetmatch') }}</th><th>{{ __('Rule', 'assetmatch') }}</th><th>{{ __('Checks', 'assetmatch') }}</th><th style="width: 10rem">{{ __('Severity', 'assetmatch') }}</th></tr></thead>
+            <tbody>
+               {% for k, r in rules %}
+                  <tr>
+                     <td><label class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" name="rule_on[{{ k }}]" value="1" {{ s.rules[k].on ? 'checked' : '' }} aria-label="{{ r.label }}"></label></td>
+                     <td><div class="fw-bold">{{ r.label }}</div><div class="small text-secondary">{{ r.reason }}</div></td>
+                     <td class="small">{{ r.objects }}</td>
+                     <td>
+                        <select name="rule_severity[{{ k }}]" class="form-select form-select-sm" aria-label="{{ __('Severity', 'assetmatch') }} : {{ r.label }}">
+                           {% for sv, sl in sevnames %}<option value="{{ sv }}" {{ s.rules[k].severity == sv ? 'selected' : '' }}>{{ sl }}</option>{% endfor %}
+                        </select>
+                     </td>
+                  </tr>
+               {% endfor %}
+            </tbody>
+         </table>
+      </div>
+   </div>
+
+   <div class="row row-cards mb-3">
+      <div class="col-lg-6">
+         <div class="card h-100">
+            <div class="card-header"><h3 class="card-title"><i class="ti ti-adjustments me-2" aria-hidden="true"></i>{{ __('Thresholds', 'assetmatch') }}</h3></div>
+            <div class="card-body">
+               <div class="mb-3">
+                  <span class="form-label">{{ __('Types of assets checked', 'assetmatch') }}</span>
+                  {% for k, l in types %}
+                     <label class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="itemtypes[]" value="{{ k }}" {{ k in s.itemtypes ? 'checked' : '' }}><span class="form-check-label">{{ l }}</span></label>
+                  {% endfor %}
+               </div>
+               <div class="row g-3">
+                  <div class="col-sm-6">
+                     <label class="form-label" for="am-user_days">{{ __('Different real user: alert after (days)', 'assetmatch') }}</label>
+                     <input type="number" min="0" max="365" id="am-user_days" name="user_days" value="{{ s.user_days }}" class="form-control">
+                     <div class="form-hint">{{ __('Until then the anomaly stays under watch. 0: at once.', 'assetmatch') }}</div>
+                  </div>
+                  <div class="col-sm-6">
+                     <label class="form-label" for="am-silent_days">{{ __('Silent asset after (days without inventory)', 'assetmatch') }}</label>
+                     <input type="number" min="1" max="730" id="am-silent_days" name="silent_days" value="{{ s.silent_days }}" class="form-control">
+                  </div>
+                  <div class="col-sm-6">
+                     <label class="form-label" for="am-max_computers">{{ __('Computers allowed per person', 'assetmatch') }}</label>
+                     <input type="number" min="1" max="20" id="am-max_computers" name="max_computers" value="{{ s.max_computers }}" class="form-control">
+                  </div>
+                  <div class="col-sm-6">
+                     <label class="form-label" for="am-max_phones">{{ __('Phones allowed per person', 'assetmatch') }}</label>
+                     <input type="number" min="1" max="20" id="am-max_phones" name="max_phones" value="{{ s.max_phones }}" class="form-control">
+                  </div>
+               </div>
+               <label class="form-check form-switch mt-3"><input class="form-check-input" type="checkbox" name="loc_tolerance" value="1" {{ s.loc_tolerance ? 'checked' : '' }}><span class="form-check-label">{{ __('A sub-location of the user’s location is the same location', 'assetmatch') }}</span></label>
+            </div>
+         </div>
+      </div>
+      <div class="col-lg-6">
+         <div class="card h-100">
+            <div class="card-header"><h3 class="card-title"><i class="ti ti-tags me-2" aria-hidden="true"></i>{{ __('Statuses of GLPI', 'assetmatch') }}</h3></div>
+            <div class="card-body">
+               <div class="row g-3">
+                  <div class="col-sm-6">
+                     <label class="form-label" for="am-states_active">{{ __('Statuses of the assets in use', 'assetmatch') }}</label>
+                     {{ m.states('states_active', states, s.states_active, true, '') }}
+                     <div class="form-hint">{{ __('None selected: every status. Assets in stock or out of use are not expected to have a user.', 'assetmatch') }}</div>
+                  </div>
+                  <div class="col-sm-6">
+                     <label class="form-label" for="am-states_shared">{{ __('Statuses of the shared assets', 'assetmatch') }}</label>
+                     {{ m.states('states_shared', states, s.states_shared, true, '') }}
+                     <div class="form-hint">{{ __('Shared assets are not checked for their user.', 'assetmatch') }}</div>
+                  </div>
+                  <div class="col-sm-6">
+                     <label class="form-label" for="am-state_recover">{{ __('Status of the equipment to recover', 'assetmatch') }}</label>
+                     {{ m.states('state_recover', states, s.state_recover, false, __('Do not change the status', 'assetmatch')) }}
+                     <div class="form-hint">{{ __('Set by the correction of the equipment of a person who left.', 'assetmatch') }}</div>
+                  </div>
+                  <div class="col-sm-6">
+                     <label class="form-label" for="am-state_silent">{{ __('Status of the silent assets', 'assetmatch') }}</label>
+                     {{ m.states('state_silent', states, s.state_silent, false, __('No correction', 'assetmatch')) }}
+                     <div class="form-hint">{{ __('Set by the correction of a silent asset.', 'assetmatch') }}</div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-mail me-2" aria-hidden="true"></i>{{ __('Alerts', 'assetmatch') }}</h3></div>
+      <div class="card-body">
+         <label class="form-label" for="am-alert_email">{{ __('Send the new high anomalies to', 'assetmatch') }}</label>
+         <input type="email" id="am-alert_email" name="alert_email" value="{{ s.alert_email }}" class="form-control" style="max-width: 28rem" placeholder="{{ __('E-mail address', 'assetmatch') }}">
+         <div class="form-hint">{{ __('One message after each analysis that opens high anomalies. Empty: no e-mail. The anomalies always show in GLPI.', 'assetmatch') }}</div>
+      </div>
+   </div>
+
+   <div class="am-savebar d-flex flex-wrap gap-2">
+      <button type="submit" name="save" value="1" class="btn btn-primary"><i class="ti ti-device-floppy me-1" aria-hidden="true"></i>{{ __('Save', 'assetmatch') }}</button>
+      {% if own %}
+         <button type="submit" name="reset" value="1" class="btn btn-outline-secondary" onclick="return confirm({{ __('Remove the settings of this entity? It will follow its parent again.', 'assetmatch')|json_encode|e('html_attr') }});"><i class="ti ti-arrow-back-up me-1" aria-hidden="true"></i>{{ __('Follow the parent again', 'assetmatch') }}</button>
+      {% endif %}
+   </div>
+</form>

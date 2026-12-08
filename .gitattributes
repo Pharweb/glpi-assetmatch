@@ -1,0 +1,7 @@
+# Files left out of the distribution zip (git archive)
+/.github export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
+/tests export-ignore
+/[c]laude export-ignore
+/whatsnew.yml export-ignore

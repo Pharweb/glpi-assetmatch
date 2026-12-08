@@ -1,0 +1,1428 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: AssetMatch 0.1.0\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/Names.php
+#, php-format
+msgid "%1$d asset of type %2$s."
+msgid_plural "%1$d assets of type %2$s."
+msgstr[0] "%1$d asset of type %2$s."
+msgstr[1] "%1$d assets of type %2$s."
+
+#: src/Assets.php src/Names.php src/Person.php
+#, php-format
+msgid "%1$s #%2$d"
+msgstr "%1$s #%2$d"
+
+#: front/anomalies.php
+#, php-format
+msgid "%1$s (%2$d times)"
+msgstr "%1$s (%2$d times)"
+
+#: front/anomalies.php
+#, php-format
+msgid "%d anomaly processed."
+msgid_plural "%d anomalies processed."
+msgstr[0] "%d anomaly processed."
+msgstr[1] "%d anomalies processed."
+
+#: src/Analysis.php
+#, php-format
+msgid "%d new high anomaly"
+msgid_plural "%d new high anomalies"
+msgstr[0] "%d new high anomaly"
+msgstr[1] "%d new high anomalies"
+
+#: templates/access.html.twig
+#, php-format
+msgid "%d person"
+msgid_plural "%d people"
+msgstr[0] "%d person"
+msgstr[1] "%d people"
+
+#: templates/dashboard.html.twig
+msgid "12 months"
+msgstr "12 months"
+
+#: src/Dashboard.php
+msgid "2 to 4 years"
+msgstr "2 to 4 years"
+
+#: templates/dashboard.html.twig
+msgid "30 days"
+msgstr "30 days"
+
+#: src/Dashboard.php
+msgid "4 to 6 years"
+msgstr "4 to 6 years"
+
+#: templates/dashboard.html.twig
+msgid "6 months"
+msgstr "6 months"
+
+#: src/Dashboard.php
+msgid "6 years and more"
+msgstr "6 years and more"
+
+#: templates/access.html.twig
+msgid "A level given here replaces, for this person, the one of their GLPI profile, including to remove an access. “According to the profile” lets the profile decide. It applies to the next page they open. The levels of the profiles are set in Administration › Profiles, “Asset reconciliation” tab."
+msgstr "A level given here replaces, for this person, the one of their GLPI profile, including to remove an access. “According to the profile” lets the profile decide. It applies to the next page they open. The levels of the profiles are set in Administration › Profiles, “Asset reconciliation” tab."
+
+#: src/Licence.php
+msgid "A licence key is needed to use this plugin."
+msgstr "A licence key is needed to use this plugin."
+
+#: src/Rules.php
+msgid "A person has more assets of one type than the number allowed."
+msgstr "A person has more assets of one type than the number allowed."
+
+#: src/Rules.php
+msgid "A SIM card linked to a line is placed in no device: it may be lost or forgotten in a drawer."
+msgstr "A SIM card linked to a line is placed in no device: it may be lost or forgotten in a drawer."
+
+#: src/Rules.php
+msgid "A SIM card placed in a device is not linked to any line: the number and the operator are unknown."
+msgstr "A SIM card placed in a device is not linked to any line: the number and the operator are unknown."
+
+#: templates/settings.html.twig
+msgid "A sub-location of the user’s location is the same location"
+msgstr "A sub-location of the user’s location is the same location"
+
+#: src/Anomaly.php
+msgid "A ticket already exists for this anomaly."
+msgstr "A ticket already exists for this anomaly."
+
+#: front/access.php
+msgid "Access removed: the person follows their GLPI profile again."
+msgstr "Access removed: the person follows their GLPI profile again."
+
+#: front/access.php
+msgid "Access saved. It applies to the next page the person opens."
+msgstr "Access saved. It applies to the next page the person opens."
+
+#: templates/access.html.twig
+msgid "Accesses by GLPI profile"
+msgstr "Accesses by GLPI profile"
+
+#: src/Menu.php templates/access.html.twig
+msgid "Accesses by person"
+msgstr "Accesses by person"
+
+#: templates/access.html.twig
+msgid "According to the profile"
+msgstr "According to the profile"
+
+#: templates/followup.html.twig
+msgid "Action"
+msgstr "Action"
+
+#: templates/access.html.twig templates/anomalies.html.twig templates/followup.html.twig
+msgid "Actions"
+msgstr "Actions"
+
+#: templates/settings.html.twig
+msgid "Active"
+msgstr "Active"
+
+#: templates/dashboard.html.twig
+msgid "Age of the assets"
+msgstr "Age of the assets"
+
+#: templates/settings.html.twig
+msgid "Alerts"
+msgstr "Alerts"
+
+#: src/Rules.php
+msgid "Align the user of the line on the user of the phone, or move the SIM card."
+msgstr "Align the user of the line on the user of the phone, or move the SIM card."
+
+#: src/Anomaly.php templates/anomalies.html.twig templates/assets.html.twig
+msgid "All"
+msgstr "All"
+
+#: templates/assets.html.twig
+msgid "All the assets"
+msgstr "All the assets"
+
+#: templates/person.html.twig
+msgid "All the people"
+msgstr "All the people"
+
+#: templates/anomalies.html.twig
+msgid "All the rules"
+msgstr "All the rules"
+
+#: src/Rules.php
+msgid "An asset in an active status has no user in GLPI: nobody is accountable for it."
+msgstr "An asset in an active status has no user in GLPI: nobody is accountable for it."
+
+#: src/Rules.php
+msgid "An asset sent by the inventory agent has not been inventoried for longer than the threshold: it may be off, lost or out of use."
+msgstr "An asset sent by the inventory agent has not been inventoried for longer than the threshold: it may be off, lost or out of use."
+
+#: templates/followup.html.twig
+msgid "An exception sets a rule aside for good on one item (a shared computer, a person allowed two phones)."
+msgstr "An exception sets a rule aside for good on one item (a shared computer, a person allowed two phones)."
+
+#: front/dashboard.php
+#, php-format
+msgid "Analysis done in %1$s s: %2$d anomalies found, %3$d new."
+msgstr "Analysis done in %1$s s: %2$d anomalies found, %3$d new."
+
+#: src/Analysis.php
+msgid "Analysis of the assets (reconciliation)"
+msgstr "Analysis of the assets (reconciliation)"
+
+#: src/Menu.php templates/anomalies.html.twig templates/assets.html.twig templates/item_tab.html.twig templates/people.html.twig templates/person_body.html.twig
+msgid "Anomalies"
+msgstr "Anomalies"
+
+#: templates/anomalies.html.twig templates/followup.html.twig
+msgid "Anomaly"
+msgstr "Anomaly"
+
+#: src/Anomaly.php src/Fix.php
+msgid "Anomaly not found."
+msgstr "Anomaly not found."
+
+#: templates/anomalies.html.twig
+msgid "Apply the correction of each selected anomaly in GLPI? Anomalies without a correction are left as they are."
+msgstr "Apply the correction of each selected anomaly in GLPI? Anomalies without a correction are left as they are."
+
+#: templates/macros.html.twig
+msgid "Apply this correction in GLPI?"
+msgstr "Apply this correction in GLPI?"
+
+#: templates/assets.html.twig
+msgid "Asset"
+msgstr "Asset"
+
+#: src/Rules.php
+msgid "Asset in use without a user"
+msgstr "Asset in use without a user"
+
+#: src/Menu.php src/Profile.php templates/access.html.twig templates/nav.html.twig
+msgid "Asset reconciliation"
+msgstr "Asset reconciliation"
+
+#: src/Names.php
+#, php-format
+msgid "Asset: %1$s — user: %2$s."
+msgstr "Asset: %1$s — user: %2$s."
+
+#: src/Menu.php templates/assets.html.twig templates/dashboard.html.twig
+msgid "Assets"
+msgstr "Assets"
+
+#: templates/dashboard.html.twig
+msgid "Assets by location"
+msgstr "Assets by location"
+
+#: templates/dashboard.html.twig
+msgid "Assets checked"
+msgstr "Assets checked"
+
+#: src/Rules.php
+msgid "Assign it to the detected user, or to the person who has it."
+msgstr "Assign it to the detected user, or to the person who has it."
+
+#: src/Rules.php
+msgid "Assign the asset to the person who really uses it, or set an exception if it is shared."
+msgstr "Assign the asset to the person who really uses it, or set an exception if it is shared."
+
+#: src/Rules.php
+msgid "Assign to the detected user"
+msgstr "Assign to the detected user"
+
+#: templates/person_body.html.twig
+msgid "Assigned"
+msgstr "Assigned"
+
+#: templates/person_body.html.twig
+msgid "Assigned and used"
+msgstr "Assigned and used"
+
+#: src/Names.php
+#, php-format
+msgid "Assigned to %1$s, used by %2$s (session %3$s)."
+msgstr "Assigned to %1$s, used by %2$s (session %3$s)."
+
+#: templates/person_body.html.twig
+#, php-format
+msgid "Assigned to %s"
+msgstr "Assigned to %s"
+
+#: templates/assets.html.twig templates/item_tab.html.twig
+msgid "Assigned user"
+msgstr "Assigned user"
+
+#: templates/followup.html.twig
+msgid "By"
+msgstr "By"
+
+#: templates/dashboard.html.twig
+msgid "By entity"
+msgstr "By entity"
+
+#: templates/followup.html.twig
+msgid "Change"
+msgstr "Change"
+
+#: src/Licence.php
+msgid "Check of the licence key"
+msgstr "Check of the licence key"
+
+#: src/Rules.php
+msgid "Check the asset and its agent, or set the status chosen for silent assets."
+msgstr "Check the asset and its agent, or set the status chosen for silent assets."
+
+#: src/Rules.php
+msgid "Check where the asset is, then align the location of the asset or of the user."
+msgstr "Check where the asset is, then align the location of the asset or of the user."
+
+#: templates/settings.html.twig
+msgid "Checks"
+msgstr "Checks"
+
+#: src/UserAccess.php
+msgid "Choose a person."
+msgstr "Choose a person."
+
+#: src/Fix.php
+msgid "Choose first the status for silent assets in the configuration."
+msgstr "Choose first the status for silent assets in the configuration."
+
+#: templates/anomalies.html.twig templates/assets.html.twig templates/people.html.twig
+msgid "Clear the filters"
+msgstr "Clear the filters"
+
+#: templates/followup.html.twig
+msgid "Closed"
+msgstr "Closed"
+
+#: templates/anomalies.html.twig
+#, php-format
+msgid "Closed %s"
+msgstr "Closed %s"
+
+#: templates/dashboard.html.twig
+msgid "Complete"
+msgstr "Complete"
+
+#: templates/dashboard.html.twig
+msgid "Complete assets"
+msgstr "Complete assets"
+
+#: src/Data.php
+msgid "Computer"
+msgstr "Computer"
+
+#: front/settings.php templates/assets.html.twig templates/people.html.twig templates/person_body.html.twig
+msgid "Computers"
+msgstr "Computers"
+
+#: templates/settings.html.twig
+msgid "Computers allowed per person"
+msgstr "Computers allowed per person"
+
+#: src/Rules.php
+msgid "Computers, phones"
+msgstr "Computers, phones"
+
+#: src/Rules.php
+msgid "Computers, phones, SIM cards, lines"
+msgstr "Computers, phones, SIM cards, lines"
+
+#: templates/dashboard.html.twig
+#, php-format
+msgid "Computers: %1$d, phones: %2$d"
+msgstr "Computers: %1$d, phones: %2$d"
+
+#: src/Menu.php
+msgid "Configuration"
+msgstr "Configuration"
+
+#: templates/anomalies.html.twig templates/macros.html.twig
+msgid "Correct"
+msgstr "Correct"
+
+#: src/Anomaly.php
+msgid "Corrected"
+msgstr "Corrected"
+
+#: src/Anomaly.php templates/followup.html.twig
+msgid "Corrected or resolved"
+msgstr "Corrected or resolved"
+
+#: templates/followup.html.twig
+msgid "Corrections, anomalies set aside and tickets created appear here."
+msgstr "Corrections, anomalies set aside and tickets created appear here."
+
+#: templates/people.html.twig
+msgid "Counts include the assets assigned to the person and those where the agent sees them logged on."
+msgstr "Counts include the assets assigned to the person and those where the agent sees them logged on."
+
+#: templates/macros.html.twig
+msgid "Create a ticket"
+msgstr "Create a ticket"
+
+#: src/Menu.php
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: templates/followup.html.twig
+msgid "Date"
+msgstr "Date"
+
+#: src/Names.php
+#, php-format
+msgid "Detected user: %s."
+msgstr "Detected user: %s."
+
+#: templates/settings.html.twig
+msgid "Different real user: alert after (days)"
+msgstr "Different real user: alert after (days)"
+
+#: templates/assets.html.twig
+msgid "Differs from the assigned user"
+msgstr "Differs from the assigned user"
+
+#: templates/access.html.twig
+msgid "Disabled account"
+msgstr "Disabled account"
+
+#: templates/settings.html.twig
+msgid "Do not change the status"
+msgstr "Do not change the status"
+
+#: templates/settings.html.twig
+msgid "E-mail address"
+msgstr "E-mail address"
+
+#: templates/dashboard.html.twig
+msgid "Entity"
+msgstr "Entity"
+
+#: src/Rules.php
+msgid "Equipment of a person who left"
+msgstr "Equipment of a person who left"
+
+#: templates/dashboard.html.twig
+msgid "Equipment to recover"
+msgstr "Equipment to recover"
+
+#: templates/people.html.twig
+msgid "Everyone"
+msgstr "Everyone"
+
+#: templates/access.html.twig
+msgid "Everyone using these profiles has these levels, except where a level is given by person above."
+msgstr "Everyone using these profiles has these levels, except where a level is given by person above."
+
+#: templates/dashboard.html.twig
+msgid "Evolution"
+msgstr "Evolution"
+
+#: src/Anomaly.php templates/anomalies.html.twig
+msgid "Exception"
+msgstr "Exception"
+
+#: templates/macros.html.twig
+msgid "Exception for good on this item"
+msgstr "Exception for good on this item"
+
+#: src/Anomaly.php
+msgid "Exception not found."
+msgstr "Exception not found."
+
+#: front/followup.php
+msgid "Exception removed: the rule applies again at the next analysis."
+msgstr "Exception removed: the rule applies again at the next analysis."
+
+#: templates/followup.html.twig
+msgid "Exceptions"
+msgstr "Exceptions"
+
+#: templates/anomalies.html.twig templates/assets.html.twig templates/people.html.twig
+msgid "Filter"
+msgstr "Filter"
+
+#: src/Rules.php
+msgid "Find the SIM card and place it in its device in GLPI."
+msgstr "Find the SIM card and place it in its device in GLPI."
+
+#: templates/settings.html.twig
+msgid "Follow the parent again"
+msgstr "Follow the parent again"
+
+#: src/Menu.php
+msgid "Follow-up"
+msgstr "Follow-up"
+
+#: templates/followup.html.twig
+msgid "Found"
+msgstr "Found"
+
+#: templates/dashboard.html.twig
+msgid "From the purchase date, else the date in service, else the creation of the form."
+msgstr "From the purchase date, else the date in service, else the creation of the form."
+
+#: src/Rules.php
+msgid "Get back the asset that is no longer used, or set an exception for this person."
+msgstr "Get back the asset that is no longer used, or set an exception for this person."
+
+#: src/Rules.php
+msgid "Get the equipment back, then remove the assignment and set the status chosen for equipment to recover."
+msgstr "Get the equipment back, then remove the assignment and set the status chosen for equipment to recover."
+
+#: templates/access.html.twig
+msgid "Give an access"
+msgstr "Give an access"
+
+#: src/Rules.php
+msgid "Give the asset the location of its user"
+msgstr "Give the asset the location of its user"
+
+#: src/Rules.php
+msgid "Give the line the user of the phone"
+msgstr "Give the line the user of the phone"
+
+#: src/Anomaly.php
+msgid "Give the reason."
+msgstr "Give the reason."
+
+#: templates/access.html.twig
+msgid "Given by"
+msgstr "Given by"
+
+#: src/Fix.php
+msgid "GLPI refused the change."
+msgstr "GLPI refused the change."
+
+#: templates/access.html.twig
+#, php-format
+msgid "GLPI right: %s"
+msgstr "GLPI right: %s"
+
+#: src/Licence.php
+#, php-format
+msgid "GLPI: %s. Free the key from your account on the shop to move it."
+msgstr "GLPI: %s. Free the key from your account on the shop to move it."
+
+#: src/Guide.php src/Menu.php
+msgid "Guide"
+msgstr "Guide"
+
+#: src/Rules.php
+msgid "High"
+msgstr "High"
+
+#: templates/anomalies.html.twig
+msgid "Ignore"
+msgstr "Ignore"
+
+#: templates/macros.html.twig
+msgid "Ignore while the situation stays the same"
+msgstr "Ignore while the situation stays the same"
+
+#: src/Anomaly.php
+msgid "Ignored"
+msgstr "Ignored"
+
+#: templates/person_body.html.twig
+msgid "In"
+msgstr "In"
+
+#: templates/access.html.twig
+msgid "in addition: correct, ignore or set aside the anomalies, create tickets, run the analysis, configure, and manage these accesses."
+msgstr "in addition: correct, ignore or set aside the anomalies, create tickets, run the analysis, configure, and manage these accesses."
+
+#: templates/person_body.html.twig
+msgid "In no device"
+msgstr "In no device"
+
+#: templates/person_body.html.twig
+msgid "In nobody’s name"
+msgstr "In nobody’s name"
+
+#: templates/person_body.html.twig
+#, php-format
+msgid "In the name of %s"
+msgstr "In the name of %s"
+
+#: src/Names.php
+#, php-format
+msgid "In the name of %s, disabled or deleted."
+msgstr "In the name of %s, disabled or deleted."
+
+#: templates/person_body.html.twig
+msgid "In their name"
+msgstr "In their name"
+
+#: templates/person_body.html.twig
+#, php-format
+msgid "Inventory: %s"
+msgstr "Inventory: %s"
+
+#: templates/anomalies.html.twig templates/followup.html.twig
+msgid "Item"
+msgstr "Item"
+
+#: src/Licence.php
+msgid "Key not checked yet."
+msgstr "Key not checked yet."
+
+#: src/Licence.php
+msgid "Key revoked."
+msgstr "Key revoked."
+
+#: src/Guide.php
+msgid "Language of the guide"
+msgstr "Language of the guide"
+
+#: templates/dashboard.html.twig
+#, php-format
+msgid "Last analysis: %s"
+msgstr "Last analysis: %s"
+
+#: src/Licence.php
+#, php-format
+msgid "Last check: %s."
+msgstr "Last check: %s."
+
+#: templates/assets.html.twig
+msgid "Last inventory"
+msgstr "Last inventory"
+
+#: src/Names.php
+#, php-format
+msgid "Last inventory: %s."
+msgstr "Last inventory: %s."
+
+#: templates/assets.html.twig
+msgid "left"
+msgstr "left"
+
+#: templates/people.html.twig templates/person_body.html.twig
+msgid "Left (disabled or deleted)"
+msgstr "Left (disabled or deleted)"
+
+#: templates/people.html.twig
+msgid "Left, with equipment"
+msgstr "Left, with equipment"
+
+#: templates/access.html.twig
+msgid "Level"
+msgstr "Level"
+
+#: src/Licence.php src/Menu.php
+msgid "Licence"
+msgstr "Licence"
+
+#: src/Licence.php
+msgid "Licence active for this GLPI."
+msgstr "Licence active for this GLPI."
+
+#: src/Licence.php
+msgid "Licence expired: the plugin keeps working; updates and support need a renewal."
+msgstr "Licence expired: the plugin keeps working; updates and support need a renewal."
+
+#: src/Licence.php
+msgid "Licence key"
+msgstr "Licence key"
+
+#: src/Data.php
+msgid "Line"
+msgstr "Line"
+
+#: src/Rules.php
+msgid "Line and phone in the names of two people"
+msgstr "Line and phone in the names of two people"
+
+#: src/Rules.php
+msgid "Line without a SIM card"
+msgstr "Line without a SIM card"
+
+#: src/Names.php
+#, php-format
+msgid "Line: %1$s — phone: %2$s."
+msgstr "Line: %1$s — phone: %2$s."
+
+#: src/Rules.php templates/people.html.twig templates/person_body.html.twig
+msgid "Lines"
+msgstr "Lines"
+
+#: src/Rules.php
+msgid "Link the line to its SIM card, or end the line with the operator."
+msgstr "Link the line to its SIM card, or end the line with the operator."
+
+#: src/Rules.php
+msgid "Link the SIM card to its line in the components of the device."
+msgstr "Link the SIM card to its line in the components of the device."
+
+#: templates/assets.html.twig templates/people.html.twig
+msgid "Location"
+msgstr "Location"
+
+#: src/Rules.php
+msgid "Location different from the user’s"
+msgstr "Location different from the user’s"
+
+#: templates/people.html.twig
+msgid "Location of the person"
+msgstr "Location of the person"
+
+#: src/Names.php
+#, php-format
+msgid "Location: %1$s → %2$s"
+msgstr "Location: %1$s → %2$s"
+
+#: src/Rules.php
+msgid "Low"
+msgstr "Low"
+
+#: templates/access.html.twig
+msgid "Managing these accesses requires write access to the plugin, or the right to change the GLPI profiles or the configuration. Nobody can give a level higher than their own (except those who change the profiles), and nobody can remove their own management of the accesses."
+msgstr "Managing these accesses requires write access to the plugin, or the right to change the GLPI profiles or the configuration. Nobody can give a level higher than their own (except those who change the profiles), and nobody can remove their own management of the accesses."
+
+#: templates/assets.html.twig
+msgid "Manual"
+msgstr "Manual"
+
+#: src/Rules.php
+msgid "Medium"
+msgstr "Medium"
+
+#: src/Rules.php
+msgid "Merge or delete the duplicate form in GLPI."
+msgstr "Merge or delete the duplicate form in GLPI."
+
+#: templates/people.html.twig
+msgid "Name or login"
+msgstr "Name or login"
+
+#: templates/assets.html.twig
+msgid "Name, serial number, user, session"
+msgstr "Name, serial number, user, session"
+
+#: templates/access.html.twig
+msgid "No access"
+msgstr "No access"
+
+#: templates/access.html.twig
+msgid "No access given by person"
+msgstr "No access given by person"
+
+#: templates/followup.html.twig
+msgid "No action yet."
+msgstr "No action yet."
+
+#: templates/dashboard.html.twig
+msgid "No analysis yet: run the first one to fill the dashboard."
+msgstr "No analysis yet: run the first one to fill the dashboard."
+
+#: templates/followup.html.twig
+msgid "No anomaly closed yet."
+msgstr "No anomaly closed yet."
+
+#: templates/anomalies.html.twig
+msgid "No anomaly matches these filters."
+msgstr "No anomaly matches these filters."
+
+#: templates/assets.html.twig
+msgid "No asset matches these filters."
+msgstr "No asset matches these filters."
+
+#: templates/dashboard.html.twig
+msgid "No asset."
+msgstr "No asset."
+
+#: templates/person_body.html.twig
+msgid "No computer."
+msgstr "No computer."
+
+#: templates/settings.html.twig
+msgid "No correction"
+msgstr "No correction"
+
+#: src/Fix.php
+msgid "No correction for this rule."
+msgstr "No correction for this rule."
+
+#: src/Guide.php
+msgid "No documentation found."
+msgstr "No documentation found."
+
+#: templates/followup.html.twig
+msgid "No exception."
+msgstr "No exception."
+
+#: templates/assets.html.twig
+msgid "No GLPI user matches this session"
+msgstr "No GLPI user matches this session"
+
+#: templates/dashboard.html.twig
+msgid "No inventory for longer than the threshold"
+msgstr "No inventory for longer than the threshold"
+
+#: src/Licence.php
+msgid "No key typed: the plugin does not work until a key is typed."
+msgstr "No key typed: the plugin does not work until a key is typed."
+
+#: templates/person_body.html.twig
+msgid "No line"
+msgstr "No line"
+
+#: templates/person_body.html.twig
+msgid "No line."
+msgstr "No line."
+
+#: templates/item_tab.html.twig
+msgid "no matching GLPI user"
+msgstr "no matching GLPI user"
+
+#: templates/dashboard.html.twig
+msgid "No open anomaly."
+msgstr "No open anomaly."
+
+#: templates/person_body.html.twig
+msgid "No phone."
+msgstr "No phone."
+
+#: templates/access.html.twig
+msgid "No profile opens the plugin."
+msgstr "No profile opens the plugin."
+
+#: src/Names.php
+msgid "No session seen by the agent."
+msgstr "No session seen by the agent."
+
+#: src/Rules.php
+msgid "No SIM card is linked to this line: it may be unused but still paid for."
+msgstr "No SIM card is linked to this line: it may be unused but still paid for."
+
+#: templates/person_body.html.twig
+msgid "No SIM card."
+msgstr "No SIM card."
+
+#: templates/people.html.twig
+msgid "Nobody matches these filters."
+msgstr "Nobody matches these filters."
+
+#: templates/settings.html.twig
+msgid "None selected: every status. Assets in stock or out of use are not expected to have a user."
+msgstr "None selected: every status. Assets in stock or out of use are not expected to have a user."
+
+#: templates/item_tab.html.twig
+msgid "Nothing to report at the last analysis."
+msgstr "Nothing to report at the last analysis."
+
+#: templates/person_body.html.twig
+msgid "Nothing to report."
+msgstr "Nothing to report."
+
+#: templates/settings.html.twig
+msgid "One message after each analysis that opens high anomalies. Empty: no e-mail. The anomalies always show in GLPI."
+msgstr "One message after each analysis that opens high anomalies. Empty: no e-mail. The anomalies always show in GLPI."
+
+#: src/Anomaly.php
+msgid "Only an ignored anomaly or an exception can be opened again."
+msgstr "Only an ignored anomaly or an exception can be opened again."
+
+#: src/Anomaly.php
+msgid "Only an open anomaly can be ignored."
+msgstr "Only an open anomaly can be ignored."
+
+#: templates/access.html.twig
+msgid "Only the GLPI profiles give access to the plugin."
+msgstr "Only the GLPI profiles give access to the plugin."
+
+#: src/Anomaly.php
+msgid "Open"
+msgstr "Open"
+
+#: templates/macros.html.twig
+msgid "Open again"
+msgstr "Open again"
+
+#: templates/dashboard.html.twig
+msgid "Open anomalies"
+msgstr "Open anomalies"
+
+#: templates/dashboard.html.twig
+msgid "Open anomalies by rule"
+msgstr "Open anomalies by rule"
+
+#: src/Licence.php
+msgid "Open the configuration"
+msgstr "Open the configuration"
+
+#: src/Anomaly.php
+msgid "Opened again"
+msgstr "Opened again"
+
+#: templates/macros.html.twig
+msgid "Pages"
+msgstr "Pages"
+
+#: src/Guide.php
+msgid "Pages of the guide"
+msgstr "Pages of the guide"
+
+#: src/Menu.php src/Rules.php templates/people.html.twig
+msgid "People"
+msgstr "People"
+
+#: templates/dashboard.html.twig
+msgid "Period"
+msgstr "Period"
+
+#: src/Anomaly.php src/Data.php templates/access.html.twig templates/anomalies.html.twig templates/followup.html.twig templates/people.html.twig
+msgid "Person"
+msgstr "Person"
+
+#: front/person.php
+msgid "Person not found in the active entities."
+msgstr "Person not found in the active entities."
+
+#: src/Data.php
+msgid "Phone"
+msgstr "Phone"
+
+#: front/settings.php templates/assets.html.twig templates/people.html.twig templates/person_body.html.twig
+msgid "Phones"
+msgstr "Phones"
+
+#: templates/settings.html.twig
+msgid "Phones allowed per person"
+msgstr "Phones allowed per person"
+
+#: templates/access.html.twig
+msgid "Read"
+msgstr "Read"
+
+#: src/Rules.php
+msgid "Real user different from the assigned one"
+msgstr "Real user different from the assigned one"
+
+#: templates/anomalies.html.twig templates/followup.html.twig templates/macros.html.twig
+msgid "Reason"
+msgstr "Reason"
+
+#: templates/anomalies.html.twig
+msgid "Reason (to set aside)"
+msgstr "Reason (to set aside)"
+
+#: src/Tab.php
+msgid "Reconciliation"
+msgstr "Reconciliation"
+
+#: templates/followup.html.twig
+msgid "Remove"
+msgstr "Remove"
+
+#: templates/access.html.twig
+#, php-format
+msgid "Remove the access given to %s"
+msgstr "Remove the access given to %s"
+
+#: templates/access.html.twig
+msgid "Remove the access given to this person"
+msgstr "Remove the access given to this person"
+
+#: src/Rules.php
+msgid "Remove the assignment (status “to recover”)"
+msgstr "Remove the assignment (status “to recover”)"
+
+#: templates/settings.html.twig
+msgid "Remove the settings of this entity? It will follow its parent again."
+msgstr "Remove the settings of this entity? It will follow its parent again."
+
+#: src/Anomaly.php
+msgid "Resolved"
+msgstr "Resolved"
+
+#: templates/anomalies.html.twig templates/followup.html.twig templates/settings.html.twig
+msgid "Rule"
+msgstr "Rule"
+
+#: templates/settings.html.twig
+msgid "Rules"
+msgstr "Rules"
+
+#: src/Menu.php
+msgid "Rules and thresholds"
+msgstr "Rules and thresholds"
+
+#: templates/dashboard.html.twig
+msgid "Run the analysis now"
+msgstr "Run the analysis now"
+
+#: src/Rules.php
+msgid "Same serial number on several forms"
+msgstr "Same serial number on several forms"
+
+#: templates/access.html.twig templates/settings.html.twig
+msgid "Save"
+msgstr "Save"
+
+#: src/Licence.php
+msgid "Save and check"
+msgstr "Save and check"
+
+#: templates/access.html.twig
+#, php-format
+msgid "Save the access of %s"
+msgstr "Save the access of %s"
+
+#: templates/assets.html.twig templates/people.html.twig
+msgid "Search"
+msgstr "Search"
+
+#: templates/access.html.twig
+msgid "see the dashboard, the people, the assets, the anomalies, the follow-up and the tabs on the forms."
+msgstr "see the dashboard, the people, the assets, the anomalies, the follow-up and the tabs on the forms."
+
+#: templates/assets.html.twig templates/item_tab.html.twig
+msgid "Seen by the agent"
+msgstr "Seen by the agent"
+
+#: templates/anomalies.html.twig
+msgid "Select"
+msgstr "Select"
+
+#: templates/anomalies.html.twig
+msgid "Select all"
+msgstr "Select all"
+
+#: front/anomalies.php
+msgid "Select at least one anomaly."
+msgstr "Select at least one anomaly."
+
+#: templates/settings.html.twig
+msgid "Send the new high anomalies to"
+msgstr "Send the new high anomalies to"
+
+#: src/Names.php
+#, php-format
+msgid "Serial number %1$s on %2$d form."
+msgid_plural "Serial number %1$s on %2$d forms."
+msgstr[0] "Serial number %1$s on %2$d form."
+msgstr[1] "Serial number %1$s on %2$d forms."
+
+#: src/Names.php
+#, php-format
+msgid "Session seen: %s (no matching GLPI user)."
+msgstr "Session seen: %s (no matching GLPI user)."
+
+#: templates/macros.html.twig
+msgid "Set aside"
+msgstr "Set aside"
+
+#: templates/settings.html.twig
+msgid "Set by the correction of a silent asset."
+msgstr "Set by the correction of a silent asset."
+
+#: templates/settings.html.twig
+msgid "Set by the correction of the equipment of a person who left."
+msgstr "Set by the correction of the equipment of a person who left."
+
+#: src/Rules.php
+msgid "Set the status chosen for silent assets"
+msgstr "Set the status chosen for silent assets"
+
+#: templates/settings.html.twig
+#, php-format
+msgid "Settings of the entity %s. Its sub-entities without their own settings follow them."
+msgstr "Settings of the entity %s. Its sub-entities without their own settings follow them."
+
+#: front/settings.php
+msgid "Settings saved. They apply from the next analysis."
+msgstr "Settings saved. They apply from the next analysis."
+
+#: src/Rules.php
+msgid "Several assets of the same type"
+msgstr "Several assets of the same type"
+
+#: src/Rules.php
+msgid "Several forms of the same type have the same serial number: the asset is probably counted twice."
+msgstr "Several forms of the same type have the same serial number: the asset is probably counted twice."
+
+#: templates/anomalies.html.twig templates/settings.html.twig
+msgid "Severity"
+msgstr "Severity"
+
+#: templates/settings.html.twig
+msgid "Shared assets are not checked for their user."
+msgstr "Shared assets are not checked for their user."
+
+#: templates/assets.html.twig templates/people.html.twig
+msgid "Show"
+msgstr "Show"
+
+#: templates/assets.html.twig
+msgid "Silent"
+msgstr "Silent"
+
+#: src/Rules.php
+msgid "Silent asset"
+msgstr "Silent asset"
+
+#: templates/settings.html.twig
+msgid "Silent asset after (days without inventory)"
+msgstr "Silent asset after (days without inventory)"
+
+#: templates/dashboard.html.twig
+msgid "Silent assets"
+msgstr "Silent assets"
+
+#: src/Names.php src/Person.php
+#, php-format
+msgid "SIM #%d"
+msgstr "SIM #%d"
+
+#: src/Names.php
+#, php-format
+msgid "SIM %s"
+msgstr "SIM %s"
+
+#: src/Data.php
+msgid "SIM card"
+msgstr "SIM card"
+
+#: src/Rules.php
+msgid "SIM card with a line but in no device"
+msgstr "SIM card with a line but in no device"
+
+#: src/Rules.php
+msgid "SIM card without a line"
+msgstr "SIM card without a line"
+
+#: src/Rules.php templates/people.html.twig templates/person_body.html.twig
+msgid "SIM cards"
+msgstr "SIM cards"
+
+#: templates/dashboard.html.twig
+#, php-format
+msgid "SIM cards: %1$d, lines: %2$d"
+msgstr "SIM cards: %1$d, lines: %2$d"
+
+#: templates/anomalies.html.twig
+msgid "Since"
+msgstr "Since"
+
+#: src/Anomaly.php
+msgid "Solution"
+msgstr "Solution"
+
+#: templates/anomalies.html.twig templates/followup.html.twig
+msgid "State"
+msgstr "State"
+
+#: templates/assets.html.twig
+msgid "Status"
+msgstr "Status"
+
+#: templates/settings.html.twig
+msgid "Status of the equipment to recover"
+msgstr "Status of the equipment to recover"
+
+#: templates/settings.html.twig
+msgid "Status of the silent assets"
+msgstr "Status of the silent assets"
+
+#: src/Names.php
+#, php-format
+msgid "Status: %1$s → %2$s"
+msgstr "Status: %1$s → %2$s"
+
+#: templates/settings.html.twig
+msgid "Statuses of GLPI"
+msgstr "Statuses of GLPI"
+
+#: templates/settings.html.twig
+msgid "Statuses of the assets in use"
+msgstr "Statuses of the assets in use"
+
+#: templates/settings.html.twig
+msgid "Statuses of the shared assets"
+msgstr "Statuses of the shared assets"
+
+#: templates/dashboard.html.twig
+msgid "Still in the name of people who left"
+msgstr "Still in the name of people who left"
+
+#: src/Settings.php
+msgid "The address of the alerts is not valid."
+msgstr "The address of the alerts is not valid."
+
+#: templates/anomalies.html.twig
+msgid "The analysis runs every night; it can also be run from the dashboard."
+msgstr "The analysis runs every night; it can also be run from the dashboard."
+
+#: src/Licence.php
+msgid "The answer of the licence server is not signed or not valid."
+msgstr "The answer of the licence server is not signed or not valid."
+
+#: src/Rules.php
+msgid "The asset is in another location than the one of its user."
+msgstr "The asset is in another location than the one of its user."
+
+#: src/Fix.php
+msgid "The detected user is no longer active."
+msgstr "The detected user is no longer active."
+
+#: templates/settings.html.twig
+#, php-format
+msgid "The entity %1$s follows the settings of %2$s. Saving gives it its own settings."
+msgstr "The entity %1$s follows the settings of %2$s. Saving gives it its own settings."
+
+#: templates/settings.html.twig
+#, php-format
+msgid "The entity %s uses the default settings. Saving gives it its own settings."
+msgstr "The entity %s uses the default settings. Saving gives it its own settings."
+
+#: templates/dashboard.html.twig
+msgid "The graph fills in with the daily analyses."
+msgstr "The graph fills in with the daily analyses."
+
+#: src/Rules.php
+msgid "The inventory agent sees another person logged on than the user assigned in GLPI, for longer than the threshold."
+msgstr "The inventory agent sees another person logged on than the user assigned in GLPI, for longer than the threshold."
+
+#: src/Fix.php
+msgid "The item no longer exists."
+msgstr "The item no longer exists."
+
+#: src/Licence.php
+#, php-format
+msgid "The key is checked with the licence server of PharWeb, with the address of this GLPI (%s), once a day and when it is saved."
+msgstr "The key is checked with the licence server of PharWeb, with the address of this GLPI (%s), once a day and when it is saved."
+
+#: src/Licence.php
+msgid "The licence server did not answer."
+msgstr "The licence server did not answer."
+
+#: src/Licence.php
+#, php-format
+msgid "The licence server did not answer: the plugin keeps working until %s."
+msgstr "The licence server did not answer: the plugin keeps working until %s."
+
+#: src/Licence.php
+#, php-format
+msgid "The licence server has not answered for more than %d days: the plugin is stopped until the next successful check."
+msgstr "The licence server has not answered for more than %d days: the plugin is stopped until the next successful check."
+
+#: src/Rules.php
+msgid "The SIM card of a phone is linked to a line whose user is not the user of the phone."
+msgstr "The SIM card of a phone is linked to a line whose user is not the user of the phone."
+
+#: src/Anomaly.php
+msgid "The ticket could not be created."
+msgstr "The ticket could not be created."
+
+#: src/Fix.php
+msgid "The user no longer has a location."
+msgstr "The user no longer has a location."
+
+#: src/Rules.php
+msgid "The user of the item is disabled or deleted in GLPI, but the item is still in their name."
+msgstr "The user of the item is disabled or deleted in GLPI, but the item is still in their name."
+
+#: src/Fix.php
+msgid "The user of the phone is no longer active."
+msgstr "The user of the phone is no longer active."
+
+#: src/Anomaly.php src/Fix.php
+msgid "This anomaly is already closed."
+msgstr "This anomaly is already closed."
+
+#: front/settings.php
+msgid "This entity follows again the settings of its parent."
+msgstr "This entity follows again the settings of its parent."
+
+#: src/Licence.php
+msgid "This key is already used by another GLPI."
+msgstr "This key is already used by another GLPI."
+
+#: src/Licence.php
+msgid "This licence is not confirmed by the licence server for this GLPI: check it again with \"Save and check\"."
+msgstr "This licence is not confirmed by the licence server for this GLPI: check it again with \"Save and check\"."
+
+#: src/Tab.php
+msgid "This person has no equipment in the active entities."
+msgstr "This person has no equipment in the active entities."
+
+#: src/UserAccess.php
+msgid "This person is not a user of the active entities."
+msgstr "This person is not a user of the active entities."
+
+#: templates/settings.html.twig
+msgid "Thresholds"
+msgstr "Thresholds"
+
+#: src/Names.php
+#, php-format
+msgid "Ticket #%d"
+msgstr "Ticket #%d"
+
+#: front/anomalies.php
+#, php-format
+msgid "Ticket %s created."
+msgstr "Ticket %s created."
+
+#: src/Anomaly.php
+msgid "Ticket created"
+msgstr "Ticket created"
+
+#: templates/anomalies.html.twig templates/assets.html.twig
+msgid "Type"
+msgstr "Type"
+
+#: src/Licence.php
+msgid "Type the key received with your order in the configuration of the plugin."
+msgstr "Type the key received with your order in the configuration of the plugin."
+
+#: templates/settings.html.twig
+msgid "Types of assets checked"
+msgstr "Types of assets checked"
+
+#: src/Dashboard.php
+msgid "Under 2 years"
+msgstr "Under 2 years"
+
+#: src/Anomaly.php
+msgid "Under watch"
+msgstr "Under watch"
+
+#: templates/dashboard.html.twig
+#, php-format
+msgid "Under watch: %d more"
+msgstr "Under watch: %d more"
+
+#: src/Dashboard.php
+msgid "Unknown"
+msgstr "Unknown"
+
+#: front/anomalies.php
+msgid "Unknown action."
+msgstr "Unknown action."
+
+#: src/Licence.php
+msgid "Unknown key: check what was typed."
+msgstr "Unknown key: check what was typed."
+
+#: src/UserAccess.php
+msgid "Unknown level."
+msgstr "Unknown level."
+
+#: templates/settings.html.twig
+msgid "Until then the anomaly stays under watch. 0: at once."
+msgstr "Until then the anomaly stays under watch. 0: at once."
+
+#: src/Licence.php
+#, php-format
+msgid "Updates and support until %s."
+msgstr "Updates and support until %s."
+
+#: templates/person_body.html.twig
+#, php-format
+msgid "Used by %s"
+msgstr "Used by %s"
+
+#: templates/assets.html.twig
+msgid "Used by someone else than the assigned user"
+msgstr "Used by someone else than the assigned user"
+
+#: templates/person_body.html.twig
+msgid "Used, not assigned"
+msgstr "Used, not assigned"
+
+#: src/Data.php src/UserAccess.php
+#, php-format
+msgid "User #%d"
+msgstr "User #%d"
+
+#: templates/person_body.html.twig
+msgid "User form"
+msgstr "User form"
+
+#: templates/dashboard.html.twig
+msgid "User, location and serial number consistent, no anomaly"
+msgstr "User, location and serial number consistent, no anomaly"
+
+#: src/Names.php
+#, php-format
+msgid "User: %1$s → %2$s"
+msgstr "User: %1$s → %2$s"
+
+#: templates/dashboard.html.twig
+msgid "Warranties ending"
+msgstr "Warranties ending"
+
+#: templates/access.html.twig
+msgid "What each level allows"
+msgstr "What each level allows"
+
+#: src/Anomaly.php
+msgid "Why"
+msgstr "Why"
+
+#: templates/assets.html.twig templates/people.html.twig
+msgid "With anomalies"
+msgstr "With anomalies"
+
+#: templates/people.html.twig
+msgid "With equipment"
+msgstr "With equipment"
+
+#: templates/anomalies.html.twig
+msgid "With the selection:"
+msgstr "With the selection:"
+
+#: templates/dashboard.html.twig
+msgid "Within 90 days"
+msgstr "Within 90 days"
+
+#: templates/assets.html.twig
+msgid "Without a user"
+msgstr "Without a user"
+
+#: templates/people.html.twig
+msgid "Without equipment"
+msgstr "Without equipment"
+
+#: src/Dashboard.php
+msgid "Without location"
+msgstr "Without location"
+
+#: templates/access.html.twig
+msgid "Write"
+msgstr "Write"
+
+#: src/Fix.php
+msgid "You cannot change this item in GLPI."
+msgstr "You cannot change this item in GLPI."
+
+#: src/Anomaly.php
+msgid "You cannot create tickets."
+msgstr "You cannot create tickets."
+
+#: src/UserAccess.php
+msgid "You cannot give more than your own access."
+msgstr "You cannot give more than your own access."
+
+#: src/UserAccess.php
+msgid "You cannot remove your own write access: you could no longer manage the accesses."
+msgstr "You cannot remove your own write access: you could no longer manage the accesses."
+
+#: templates/followup.html.twig
+msgid "“Corrected”: changed from the plugin. “Resolved”: no longer found by the analysis."
+msgstr "“Corrected”: changed from the plugin. “Resolved”: no longer found by the analysis."
+

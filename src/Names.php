@@ -1,0 +1,137 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * AssetMatch plugin for GLPI
+ * -------------------------------------------------------------------------
+ *
+ * LICENSE
+ *
+ * This file is part of AssetMatch.
+ *
+ * AssetMatch is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * AssetMatch is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ * -------------------------------------------------------------------------
+ * @copyright Copyright (C) 2026 AssetMatch contributors
+ * @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ * -------------------------------------------------------------------------
+ */
+
+namespace GlpiPlugin\Assetmatch;
+
+/**
+ * Names and links of the items listed on a page, read in one query per
+ * type; texts that explain an anomaly or a change.
+ */
+final class Names
+{
+    /** @var array<string, array<int, string>> */
+    private array $names = [];
+
+    /**
+     * @param list<array<string, mixed>> $rows rows with itemtype and items_id
+     */
+    public static function load(array $rows): self
+    {
+        global $DB;
+
+        $self = new self();
+        $ids  = [];
+        foreach ($rows as $r) {
+            $ids[(string) $r['itemtype']][(int) $r['items_id']] = true;
+        }
+        foreach ($ids as $type => $list) {
+            $list = array_keys($list);
+            switch ($type) {
+                case 'Computer':
+                case 'Phone':
+                    foreach ($DB->request(['SELECT' => ['id', 'name', 'serial'], 'FROM' => getTableForItemType($type), 'WHERE' => ['id' => $list]]) as $r) {
+                        $self->names[$type][(int) $r['id']] = trim((string) $r['name']) !== '' ? (string) $r['name'] : sprintf(__('%1$s #%2$d', 'assetmatch'), Data::typeName($type), (int) $r['id']);
+                    }
+                    break;
+                case 'Line':
+                    foreach ($DB->request(['SELECT' => ['id', 'name', 'caller_num'], 'FROM' => 'glpi_lines', 'WHERE' => ['id' => $list]]) as $r) {
+                        $self->names[$type][(int) $r['id']] = trim((string) $r['name'] . ((string) $r['caller_num'] !== '' && (string) $r['caller_num'] !== (string) $r['name'] ? ' (' . $r['caller_num'] . ')' : ''));
+                    }
+                    break;
+                case 'Item_DeviceSimcard':
+                    foreach ($DB->request(['SELECT' => ['id', 'serial'], 'FROM' => 'glpi_items_devicesimcards', 'WHERE' => ['id' => $list]]) as $r) {
+                        $self->names[$type][(int) $r['id']] = (string) $r['serial'] !== '' ? sprintf(__('SIM %s', 'assetmatch'), $r['serial']) : sprintf(__('SIM #%d', 'assetmatch'), (int) $r['id']);
+                    }
+                    break;
+                case 'User':
+                    $data = new Data();
+                    foreach ($list as $id) {
+                        $self->names[$type][$id] = $data->userName($id);
+                    }
+                    break;
+            }
+        }
+
+        return $self;
+    }
+
+    public function name(string $itemtype, int $id): string
+    {
+        return $this->names[$itemtype][$id] ?? sprintf(__('%1$s #%2$d', 'assetmatch'), Data::typeName($itemtype), $id);
+    }
+
+    public function url(string $itemtype, int $id): string
+    {
+        if ($itemtype === 'User') {
+            return Compat\Glpi::webDir() . '/front/person.php?id=' . $id;
+        }
+
+        return Data::formUrl($itemtype, $id);
+    }
+
+    /** What the analysis saw, in one sentence. */
+    public static function detail(string $rule, array $d, Data $data): string
+    {
+        $user = static fn ($id): string => $data->userName((int) $id);
+
+        return match ($rule) {
+            'user_mismatch'     => sprintf(__('Assigned to %1$s, used by %2$s (session %3$s).', 'assetmatch'), $user($d['user'] ?? 0), $user($d['detected'] ?? 0), (string) ($d['contact'] ?? '')),
+            'no_user'           => (int) ($d['detected'] ?? 0) > 0
+                ? sprintf(__('Detected user: %s.', 'assetmatch'), $user($d['detected']))
+                : ((string) ($d['contact'] ?? '') !== '' ? sprintf(__('Session seen: %s (no matching GLPI user).', 'assetmatch'), (string) $d['contact']) : __('No session seen by the agent.', 'assetmatch')),
+            'departed'          => sprintf(__('In the name of %s, disabled or deleted.', 'assetmatch'), $user($d['user'] ?? 0)),
+            'location_mismatch' => sprintf(__('Asset: %1$s — user: %2$s.', 'assetmatch'), $data->locationName((int) ($d['asset_location'] ?? 0)), $data->locationName((int) ($d['user_location'] ?? 0))),
+            'sim_line_user'     => sprintf(__('Line: %1$s — phone: %2$s.', 'assetmatch'), $user($d['line_user'] ?? 0), $user($d['phone_user'] ?? 0)),
+            'silent'            => sprintf(__('Last inventory: %s.', 'assetmatch'), \Html::convDateTime((string) ($d['seen'] ?? ''))),
+            'multiple'          => sprintf(_n('%1$d asset of type %2$s.', '%1$d assets of type %2$s.', \count($d['ids'] ?? []), 'assetmatch'), \count($d['ids'] ?? []), Data::typeName((string) ($d['type'] ?? ''))),
+            'duplicate_serial'  => sprintf(_n('Serial number %1$s on %2$d form.', 'Serial number %1$s on %2$d forms.', \count($d['ids'] ?? []), 'assetmatch'), (string) ($d['serial'] ?? ''), \count($d['ids'] ?? [])),
+            default             => '',
+        };
+    }
+
+    /** Change made by a correction, in words. */
+    public static function change(string $before, string $after, Data $data): string
+    {
+        $b = json_decode($before, true) ?: [];
+        $a = json_decode($after, true) ?: [];
+        $parts = [];
+        foreach ($a as $field => $value) {
+            $old = $b[$field] ?? null;
+            $parts[] = match ($field) {
+                'users_id'     => sprintf(__('User: %1$s → %2$s', 'assetmatch'), $old ? $data->userName((int) $old) : '—', $value ? $data->userName((int) $value) : '—'),
+                'locations_id' => sprintf(__('Location: %1$s → %2$s', 'assetmatch'), $old ? $data->locationName((int) $old) : '—', $value ? $data->locationName((int) $value) : '—'),
+                'states_id'    => sprintf(__('Status: %1$s → %2$s', 'assetmatch'), $old ? Data::stateName((int) $old) : '—', $value ? Data::stateName((int) $value) : '—'),
+                'tickets_id'   => sprintf(__('Ticket #%d', 'assetmatch'), (int) $value),
+                default        => $field,
+            };
+        }
+
+        return implode(' · ', $parts);
+    }
+}

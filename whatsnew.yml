@@ -1,0 +1,19 @@
+# Public release notes, shown on www.pharweb.fr ("What's new" page of the
+# product). One entry per version, newest first, written with each version:
+# a short summary of what changes for the user, in French and English.
+# Sections (all optional): new, improved, fixed, security.
+# The release workflow checks this file and publishes it as JSON
+# (changelogs/glpi-assetmatch.json). The full technical history stays in
+# CHANGELOG.md.
+
+- version: 0.1.0
+  date: 2026-12-08
+  new:
+    fr:
+      - "Recoupement du parc : qui utilise vraiment quel ordinateur, téléphone, carte SIM et ligne, dans quel lieu, et si GLPI dit la même chose."
+      - "11 règles d’anomalies (utilisateur réel différent, matériel sans utilisateur, matériel d’une personne partie, carte SIM sans ligne, matériel muet, numéro de série en double…), corrigées en un clic après confirmation."
+      - "Tableau de bord avec compteurs, évolution et répartitions ; fiche par personne ; onglet Recoupement sur les fiches GLPI ; réglages par entité."
+    en:
+      - "Asset reconciliation: who really uses which computer, phone, SIM card and line, in which location, and whether GLPI says the same."
+      - "11 anomaly rules (different real user, asset without a user, equipment of a person who left, SIM card without a line, silent asset, duplicate serial number…), corrected in one click after a confirmation."
+      - "Dashboard with counters, evolution and distributions; page per person; Reconciliation tab on the GLPI forms; settings by entity."

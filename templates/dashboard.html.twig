@@ -1,0 +1,192 @@
+{#
+ # -------------------------------------------------------------------------
+ # AssetMatch plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of AssetMatch.
+ #
+ # AssetMatch is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # AssetMatch is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @copyright Copyright (C) 2026 AssetMatch contributors
+ # @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ # -------------------------------------------------------------------------
+ #}
+
+{# Dashboard: tiles, evolution, distributions. #}
+{% import '@assetmatch/macros.html.twig' as m %}
+
+{% macro chart(c, label, color) %}
+   {% if c.empty %}
+      <div class="text-secondary small py-4 text-center">{{ __('The graph fills in with the daily analyses.', 'assetmatch') }}</div>
+   {% else %}
+      <svg viewBox="0 0 {{ c.w }} {{ c.h }}" class="am-chart" role="img" aria-label="{{ label }}" style="--am-c: var(--tblr-{{ color }})">
+         {% for t in c.yticks %}
+            <line x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ t.y }}" y2="{{ t.y }}" class="am-grid"/>
+            <text x="{{ c.left - 6 }}" y="{{ t.y + 4 }}" text-anchor="end" class="am-tick">{{ t.label }}</text>
+         {% endfor %}
+         {% for t in c.xticks %}
+            <text x="{{ t.x }}" y="{{ c.h - 8 }}" text-anchor="middle" class="am-tick">{{ t.label }}</text>
+         {% endfor %}
+         <path d="{{ c.area }}" class="am-area"/>
+         <path d="{{ c.path }}" class="am-line"/>
+         {% for d in c.dots %}
+            <circle cx="{{ d.x }}" cy="{{ d.y }}" r="3" class="am-dot"><title>{{ d.d }} : {{ d.v }}</title></circle>
+         {% endfor %}
+         <circle cx="{{ c.last.x }}" cy="{{ c.last.y }}" r="5" class="am-dot am-dot-last"><title>{{ c.last.d }} : {{ c.last.v }}</title></circle>
+      </svg>
+   {% endif %}
+{% endmacro %}
+{% import _self as ch %}
+
+{% macro bars(rows, color, url) %}
+   {% set max = rows|map(r => r.n)|reduce((a, b) => max(a, b), 1) %}
+   <div class="am-bars">
+      {% for r in rows %}
+         <div class="am-bar-row">
+            <div class="am-bar-label">{% if url and r.rule is defined %}<a href="{{ url }}?rule={{ r.rule }}">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %}</div>
+            <div class="am-bar-n">{{ r.n }}</div>
+            <div class="am-bar-track" aria-hidden="true"><span class="am-bar" style="width: {{ (100 * r.n / max)|round(1) }}%; background: var(--tblr-{{ color }})"></span></div>
+         </div>
+      {% endfor %}
+   </div>
+{% endmacro %}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+   <div class="text-secondary small me-auto">
+      {% if d.last_run %}{{ __('Last analysis: %s', 'assetmatch')|format(d.last_run) }}{% else %}{{ __('No analysis yet: run the first one to fill the dashboard.', 'assetmatch') }}{% endif %}
+   </div>
+   {% if can_edit %}
+      <form method="post" action="{{ web }}/front/dashboard.php">{{ m.csrf() }}<button type="submit" name="run" value="1" class="btn btn-primary"><i class="ti ti-refresh me-1" aria-hidden="true"></i>{{ __('Run the analysis now', 'assetmatch') }}</button></form>
+   {% endif %}
+</div>
+
+<div class="row row-cards mb-3 am-tiles">
+   <div class="col-6 col-md-4 col-xl-2">
+      <div class="card card-sm h-100"><div class="card-body">
+         <div class="text-secondary">{{ __('Assets checked', 'assetmatch') }}</div>
+         <div class="h1 m-0">{{ d.total }}</div>
+         <div class="small text-secondary">{{ __('Computers: %1$d, phones: %2$d', 'assetmatch')|format(d.assets.Computer, d.assets.Phone) }}</div>
+         <div class="small text-secondary">{{ __('SIM cards: %1$d, lines: %2$d', 'assetmatch')|format(d.sims, d.lines) }}</div>
+      </div></div>
+   </div>
+   <div class="col-6 col-md-4 col-xl-2">
+      <div class="card card-sm h-100"><div class="card-body">
+         <div class="text-secondary">{{ __('Complete assets', 'assetmatch') }}</div>
+         <div class="h1 m-0">{{ d.complete is null ? '—' : d.complete ~ ' %' }}</div>
+         <div class="small text-secondary">{{ __('User, location and serial number consistent, no anomaly', 'assetmatch') }}</div>
+      </div></div>
+   </div>
+   <div class="col-6 col-md-4 col-xl-2">
+      <a class="card card-sm card-link h-100" href="{{ web }}/front/anomalies.php"><div class="card-body">
+         <div class="text-secondary">{{ __('Open anomalies', 'assetmatch') }}</div>
+         <div class="h1 m-0">{{ d.open }}</div>
+         <div class="small">
+            <span class="badge bg-red-lt">{{ d.sev[3] }} {{ sevnames[3]|lower }}</span>
+            <span class="badge bg-orange-lt">{{ d.sev[2] }} {{ sevnames[2]|lower }}</span>
+            <span class="badge bg-azure-lt">{{ d.sev[1] }} {{ sevnames[1]|lower }}</span>
+         </div>
+         {% if d.watch > 0 %}<div class="small text-secondary mt-1">{{ __('Under watch: %d more', 'assetmatch')|format(d.watch) }}</div>{% endif %}
+      </div></a>
+   </div>
+   <div class="col-6 col-md-4 col-xl-2">
+      <a class="card card-sm card-link h-100" href="{{ web }}/front/anomalies.php?rule=departed"><div class="card-body">
+         <div class="text-secondary">{{ __('Equipment to recover', 'assetmatch') }}</div>
+         <div class="h1 m-0 {{ d.recover > 0 ? 'text-red' : '' }}">{{ d.recover }}</div>
+         <div class="small text-secondary">{{ __('Still in the name of people who left', 'assetmatch') }}</div>
+      </div></a>
+   </div>
+   <div class="col-6 col-md-4 col-xl-2">
+      <a class="card card-sm card-link h-100" href="{{ web }}/front/assets.php?only=silent"><div class="card-body">
+         <div class="text-secondary">{{ __('Silent assets', 'assetmatch') }}</div>
+         <div class="h1 m-0">{{ d.silent }}</div>
+         <div class="small text-secondary">{{ __('No inventory for longer than the threshold', 'assetmatch') }}</div>
+      </div></a>
+   </div>
+   <div class="col-6 col-md-4 col-xl-2">
+      <div class="card card-sm h-100"><div class="card-body">
+         <div class="text-secondary">{{ __('Warranties ending', 'assetmatch') }}</div>
+         <div class="h1 m-0">{{ d.warranty }}</div>
+         <div class="small text-secondary">{{ __('Within 90 days', 'assetmatch') }}</div>
+      </div></div>
+   </div>
+</div>
+
+<div class="card mb-3">
+   <div class="card-header">
+      <h3 class="card-title"><i class="ti ti-chart-line me-2" aria-hidden="true"></i>{{ __('Evolution', 'assetmatch') }}</h3>
+      <div class="card-actions btn-group" role="group" aria-label="{{ __('Period', 'assetmatch') }}">
+         {% for n, l in {30: __('30 days', 'assetmatch'), 182: __('6 months', 'assetmatch'), 365: __('12 months', 'assetmatch')} %}
+            <a href="{{ web }}/front/dashboard.php?days={{ n }}" class="btn btn-sm {{ n == days ? 'btn-primary' : 'btn-outline-secondary' }}"{% if n == days %} aria-current="true"{% endif %}>{{ l }}</a>
+         {% endfor %}
+      </div>
+   </div>
+   <div class="card-body">
+      <div class="row g-4">
+         <div class="col-lg-6">
+            <div class="fw-bold mb-1">{{ __('Open anomalies', 'assetmatch') }}</div>
+            {{ ch.chart(d.chart_open, __('Open anomalies', 'assetmatch'), 'orange') }}
+         </div>
+         <div class="col-lg-6">
+            <div class="fw-bold mb-1">{{ __('Complete assets', 'assetmatch') }}</div>
+            {{ ch.chart(d.chart_complete, __('Complete assets', 'assetmatch'), 'green') }}
+         </div>
+      </div>
+   </div>
+</div>
+
+<div class="row row-cards mb-3">
+   <div class="col-lg-4">
+      <div class="card h-100">
+         <div class="card-header"><h3 class="card-title"><i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>{{ __('Open anomalies by rule', 'assetmatch') }}</h3></div>
+         <div class="card-body">
+            {% if d.rules is empty %}<div class="text-secondary">{{ __('No open anomaly.', 'assetmatch') }}</div>{% else %}{{ ch.bars(d.rules, 'orange', web ~ '/front/anomalies.php') }}{% endif %}
+         </div>
+      </div>
+   </div>
+   <div class="col-lg-4">
+      <div class="card h-100">
+         <div class="card-header"><h3 class="card-title"><i class="ti ti-map-pin me-2" aria-hidden="true"></i>{{ __('Assets by location', 'assetmatch') }}</h3></div>
+         <div class="card-body">
+            {% if d.locations is empty %}<div class="text-secondary">{{ __('No asset.', 'assetmatch') }}</div>{% else %}{{ ch.bars(d.locations, 'azure', '') }}{% endif %}
+         </div>
+      </div>
+   </div>
+   <div class="col-lg-4">
+      <div class="card h-100">
+         <div class="card-header"><h3 class="card-title"><i class="ti ti-calendar-time me-2" aria-hidden="true"></i>{{ __('Age of the assets', 'assetmatch') }}</h3></div>
+         <div class="card-body">
+            {% if d.ages is empty %}<div class="text-secondary">{{ __('No asset.', 'assetmatch') }}</div>{% else %}{{ ch.bars(d.ages, 'teal', '') }}{% endif %}
+            <div class="small text-secondary mt-2">{{ __('From the purchase date, else the date in service, else the creation of the form.', 'assetmatch') }}</div>
+         </div>
+      </div>
+   </div>
+</div>
+
+{% if d.entities is not empty %}
+   <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-building me-2" aria-hidden="true"></i>{{ __('By entity', 'assetmatch') }}</h3></div>
+      <div class="table-responsive">
+         <table class="table card-table table-vcenter mb-0">
+            <thead><tr><th>{{ __('Entity', 'assetmatch') }}</th><th class="text-end">{{ __('Assets', 'assetmatch') }}</th><th class="text-end">{{ __('Complete', 'assetmatch') }}</th><th class="text-end">{{ __('Open anomalies', 'assetmatch') }}</th><th class="text-end">{{ sevnames[3] }}</th></tr></thead>
+            <tbody>
+               {% for e in d.entities %}
+                  <tr><td>{{ e.name }}</td><td class="text-end">{{ e.assets }}</td><td class="text-end">{{ e.complete }} %</td><td class="text-end">{{ e.open }}</td><td class="text-end">{% if e.high > 0 %}<span class="badge bg-red-lt">{{ e.high }}</span>{% else %}0{% endif %}</td></tr>
+               {% endfor %}
+            </tbody>
+         </table>
+      </div>
+   </div>
+{% endif %}

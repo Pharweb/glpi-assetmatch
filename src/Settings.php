@@ -1,0 +1,232 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * AssetMatch plugin for GLPI
+ * -------------------------------------------------------------------------
+ *
+ * LICENSE
+ *
+ * This file is part of AssetMatch.
+ *
+ * AssetMatch is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * AssetMatch is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ * -------------------------------------------------------------------------
+ * @copyright Copyright (C) 2026 AssetMatch contributors
+ * @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ * -------------------------------------------------------------------------
+ */
+
+namespace GlpiPlugin\Assetmatch;
+
+use Session;
+
+/**
+ * Settings of the reconciliation, by entity (each customer): an entity
+ * without its own settings follows the nearest parent that has some, then
+ * the default values.
+ */
+final class Settings
+{
+    public const TABLE = 'glpi_plugin_assetmatch_settings';
+
+    /** Types of assets the plugin can check. */
+    public const ASSET_TYPES = ['Computer', 'Phone'];
+
+    /** @var array<int, array<string, mixed>> */
+    private static array $cache = [];
+
+    /** @return array<string, mixed> */
+    public static function defaults(): array
+    {
+        $rules = [];
+        foreach (Rules::all() as $key => $r) {
+            $rules[$key] = ['on' => true, 'severity' => $r['severity']];
+        }
+
+        return [
+            'rules'          => $rules,
+            'itemtypes'      => self::ASSET_TYPES,
+            'user_days'      => 30,
+            'silent_days'    => 30,
+            'max_computers'  => 1,
+            'max_phones'     => 1,
+            'states_active'  => [],
+            'states_shared'  => [],
+            'state_recover'  => 0,
+            'state_silent'   => 0,
+            'loc_tolerance'  => true,
+            'alert_email'    => '',
+        ];
+    }
+
+    /**
+     * Settings written for an entity (null: none, it follows its parent).
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function own(int $entities_id): ?array
+    {
+        global $DB;
+
+        $row = $DB->request(['FROM' => self::TABLE, 'WHERE' => ['entities_id' => $entities_id], 'LIMIT' => 1])->current();
+        if (!$row) {
+            return null;
+        }
+        $v = json_decode((string) $row['value'], true);
+
+        return \is_array($v) ? $v : null;
+    }
+
+    /** Entity whose settings apply to this one (itself, a parent, or -1 for the defaults). */
+    public static function source(int $entities_id): int
+    {
+        global $DB;
+
+        $chain = array_merge([$entities_id], array_reverse(array_values(getAncestorsOf('glpi_entities', $entities_id))));
+        $have  = [];
+        foreach ($DB->request(['SELECT' => 'entities_id', 'FROM' => self::TABLE, 'WHERE' => ['entities_id' => $chain]]) as $row) {
+            $have[(int) $row['entities_id']] = true;
+        }
+        foreach ($chain as $id) {
+            if (isset($have[(int) $id])) {
+                return (int) $id;
+            }
+        }
+
+        return -1;
+    }
+
+    /** @return array<string, mixed> settings that apply to an entity */
+    public static function get(int $entities_id): array
+    {
+        if (isset(self::$cache[$entities_id])) {
+            return self::$cache[$entities_id];
+        }
+        $src  = self::source($entities_id);
+        $own  = $src >= 0 ? (self::own($src) ?? []) : [];
+
+        return self::$cache[$entities_id] = self::merge(self::defaults(), $own);
+    }
+
+    /**
+     * @param array<string, mixed> $base
+     * @param array<string, mixed> $over
+     * @return array<string, mixed>
+     */
+    private static function merge(array $base, array $over): array
+    {
+        foreach ($base as $k => $v) {
+            if (!array_key_exists($k, $over)) {
+                continue;
+            }
+            if ($k === 'rules' && \is_array($over[$k])) {
+                foreach ($v as $rule => $conf) {
+                    $o = $over[$k][$rule] ?? null;
+                    if (\is_array($o)) {
+                        $base[$k][$rule] = [
+                            'on'       => (bool) ($o['on'] ?? $conf['on']),
+                            'severity' => max(1, min(3, (int) ($o['severity'] ?? $conf['severity']))),
+                        ];
+                    }
+                }
+                continue;
+            }
+            $base[$k] = match (true) {
+                \is_bool($v)  => (bool) $over[$k],
+                \is_int($v)   => (int) $over[$k],
+                \is_array($v) => array_values(array_filter((array) $over[$k], static fn ($x) => $x !== '' && $x !== null)),
+                default       => (string) $over[$k],
+            };
+        }
+        $base['itemtypes'] = array_values(array_intersect(self::ASSET_TYPES, (array) $base['itemtypes']));
+        $base['states_active'] = array_map('intval', (array) $base['states_active']);
+        $base['states_shared'] = array_map('intval', (array) $base['states_shared']);
+        $base['user_days']     = max(0, min(365, (int) $base['user_days']));
+        $base['silent_days']   = max(1, min(730, (int) $base['silent_days']));
+        $base['max_computers'] = max(1, min(20, (int) $base['max_computers']));
+        $base['max_phones']    = max(1, min(20, (int) $base['max_phones']));
+
+        return $base;
+    }
+
+    public static function ruleOn(int $entities_id, string $rule): bool
+    {
+        return (bool) (self::get($entities_id)['rules'][$rule]['on'] ?? false);
+    }
+
+    public static function severity(int $entities_id, string $rule): int
+    {
+        return (int) (self::get($entities_id)['rules'][$rule]['severity'] ?? 2);
+    }
+
+    /**
+     * Saves the settings of an entity from the form.
+     *
+     * @param array<string, mixed> $post
+     * @return string[] errors
+     */
+    public static function save(int $entities_id, array $post): array
+    {
+        global $DB;
+
+        $email = trim((string) ($post['alert_email'] ?? ''));
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return [__('The address of the alerts is not valid.', 'assetmatch')];
+        }
+        $rules = [];
+        foreach (Rules::all() as $key => $r) {
+            $rules[$key] = [
+                'on'       => !empty($post['rule_on'][$key]),
+                'severity' => max(1, min(3, (int) ($post['rule_severity'][$key] ?? $r['severity']))),
+            ];
+        }
+        $ints = static fn ($v): array => array_values(array_unique(array_filter(array_map('intval', (array) $v), static fn (int $i) => $i > 0)));
+        $value = [
+            'rules'         => $rules,
+            'itemtypes'     => array_values(array_intersect(self::ASSET_TYPES, (array) ($post['itemtypes'] ?? []))),
+            'user_days'     => (int) ($post['user_days'] ?? 30),
+            'silent_days'   => (int) ($post['silent_days'] ?? 30),
+            'max_computers' => (int) ($post['max_computers'] ?? 1),
+            'max_phones'    => (int) ($post['max_phones'] ?? 1),
+            'states_active' => $ints($post['states_active'] ?? []),
+            'states_shared' => $ints($post['states_shared'] ?? []),
+            'state_recover' => (int) ($post['state_recover'] ?? 0),
+            'state_silent'  => (int) ($post['state_silent'] ?? 0),
+            'loc_tolerance' => !empty($post['loc_tolerance']),
+            'alert_email'   => $email,
+        ];
+        $DB->updateOrInsert(self::TABLE, [
+            'value'    => json_encode($value, JSON_UNESCAPED_UNICODE),
+            'users_id' => (int) Session::getLoginUserID(),
+            'date_mod' => $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s'),
+        ], ['entities_id' => $entities_id]);
+        self::$cache = [];
+
+        return [];
+    }
+
+    /** The entity follows its parent again. */
+    public static function reset(int $entities_id): void
+    {
+        global $DB;
+
+        $DB->delete(self::TABLE, ['entities_id' => $entities_id]);
+        self::$cache = [];
+    }
+
+    public static function clearCache(): void
+    {
+        self::$cache = [];
+    }
+}

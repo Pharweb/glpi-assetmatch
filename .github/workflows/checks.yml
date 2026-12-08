@@ -1,0 +1,80 @@
+# Checks of each pull request and of the main branch: syntax of the PHP
+# files (PHP 8.2 and 8.4), syntax of the Twig templates, translation files
+# that compile and contain every text of the plugin.
+name: "Checks"
+
+on:
+  pull_request:
+  push:
+    branches:
+      - "main"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: "PHP ${{ matrix.php }}"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.2", "8.4"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer
+          coverage: none
+
+      - name: Syntax of the PHP files
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            php -l "$file" > /dev/null || status=1
+          done < <(find . -name '*.php' -not -path './vendor/*' -print0)
+          exit $status
+
+      - name: Syntax of the Twig templates
+        run: |
+          mkdir -p "$RUNNER_TEMP/twig"
+          composer require --working-dir="$RUNNER_TEMP/twig" --no-interaction --quiet "twig/twig:^3.0"
+          php tools/lint-twig.php "$RUNNER_TEMP/twig/vendor/autoload.php" templates
+
+  locales:
+    name: "Translations"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install gettext
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gettext
+
+      - name: Translation files compile
+        run: |
+          for po in locales/*.po; do
+            msgfmt --check -o /dev/null "$po"
+          done
+
+      - name: Every text has a translation
+        run: php tools/check-locales.php .
+
+  whatsnew:
+    name: "Release notes"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: whatsnew.yml is valid and has the version of setup.php
+        run: |
+          set -euo pipefail
+          python3 -c 'import yaml' 2>/dev/null || pip install -q pyyaml
+          VERSION=$(grep -oP "PLUGIN_ASSETMATCH_VERSION', '\K[^']+" setup.php)
+          python3 .github/scripts/whatsnew.py whatsnew.yml "$VERSION" /tmp/whatsnew.json glpi-assetmatch

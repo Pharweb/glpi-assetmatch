@@ -1,9 +1,9 @@
 #!/bin/bash
 # AssetMatch on SRV-GLPI: first install of the version on main (Git copy of
 # Pharweb/glpi-assetmatch, main), 0.1.0 or later.
-# Database, by the install of the plugin: six new tables
+# Database, by the install of the plugin: new empty tables
 # (glpi_plugin_assetmatch_anomalies, _exceptions, _actions, _snapshots,
-# _settings, _useraccesses, empty), one right added to the profiles
+# _settings, _useraccesses; from 0.3.0 also _mdmconnections, _mdmdevices), one right added to the profiles
 # (plugin_assetmatch, given only to the profiles that can write the
 # configuration), two automatic actions (licence, analysis: every night
 # between 1 am and 6 am) and the settings of the plugin. glpi_plugins,
@@ -107,7 +107,7 @@ N2=$(sudo mariadb -N "$DB" -e "SELECT COUNT(*) FROM glpi_profilerights WHERE nam
 [ "${N:-0}" -gt 0 ] || stop "right plugin_$K missing"
 NC=$(sudo mariadb -N "$DB" -e "SELECT COUNT(*) FROM glpi_crontasks WHERE itemtype LIKE 'GlpiPlugin%Assetmatch%' AND name IN ('licence','analysis')")
 [ "$NC" = 2 ] || stop "automatic actions missing ($NC of 2)"
-echo "   6 tables present; right on $N profiles, given to $N2 of them; 2 automatic actions"
+echo "   tables present; right on $N profiles, given to $N2 of them; 2 automatic actions"
 
 touch "$MARK"
 echo "Install of AssetMatch $V done: type the licence key (Setup > Plugins > AssetMatch), then Assets > Recoupement du parc > Run the analysis now."

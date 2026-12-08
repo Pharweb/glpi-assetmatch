@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.4.0\n"
+"Project-Id-Version: AssetMatch 0.4.1\n"
 "Language: en_GB\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,6 +19,16 @@ msgstr[1] "%1$d assets of type %2$s."
 #, php-format
 msgid "%1$d devices, read on %2$s"
 msgstr "%1$d devices, read on %2$s"
+
+#: templates/dashboard.html.twig
+#, php-format
+msgid "%1$d of %2$d"
+msgstr "%1$d of %2$d"
+
+#: templates/dashboard.html.twig
+#, php-format
+msgid "%1$d of %2$d; see the %3$d others"
+msgstr "%1$d of %2$d; see the %3$d others"
 
 #: src/Assets.php src/Forms.php src/Names.php src/Person.php src/Proposals.php src/Recovery.php
 #, php-format
@@ -114,10 +124,10 @@ msgstr[1] "%d phones"
 
 #: front/proposals.php
 #, php-format
-msgid "%d proposal accepted: the asset is assigned."
-msgid_plural "%d proposals accepted: the assets are assigned."
-msgstr[0] "%d proposal accepted: the asset is assigned."
-msgstr[1] "%d proposals accepted: the assets are assigned."
+msgid "%d proposal accepted: the asset is changed."
+msgid_plural "%d proposals accepted: the assets are changed."
+msgstr[0] "%d proposal accepted: the asset is changed."
+msgstr[1] "%d proposals accepted: the assets are changed."
 
 #: front/proposals.php
 #, php-format
@@ -142,10 +152,10 @@ msgstr[1] "%d proposals turned down."
 
 #: templates/dashboard.html.twig
 #, php-format
-msgid "%d reconciliation proposal to check: a user found from the clues of the inventory."
-msgid_plural "%d reconciliation proposals to check: users found from the clues of the inventory."
-msgstr[0] "%d reconciliation proposal to check: a user found from the clues of the inventory."
-msgstr[1] "%d reconciliation proposals to check: users found from the clues of the inventory."
+msgid "%d reconciliation proposal to check: a user or a location found from the clues of GLPI."
+msgid_plural "%d reconciliation proposals to check: users and locations found from the clues of GLPI."
+msgstr[0] "%d reconciliation proposal to check: a user or a location found from the clues of GLPI."
+msgstr[1] "%d reconciliation proposals to check: users and locations found from the clues of GLPI."
 
 #: src/Names.php
 #, php-format
@@ -154,7 +164,21 @@ msgid_plural "%d SIM cards"
 msgstr[0] "%d SIM card"
 msgstr[1] "%d SIM cards"
 
-#: templates/settings.html.twig
+#: front/people.php
+#, php-format
+msgid "%s is marked as a shared account: no longer proposed, several assets allowed (from the next analysis)."
+msgstr "%s is marked as a shared account: no longer proposed, several assets allowed (from the next analysis)."
+
+#: front/people.php
+#, php-format
+msgid "%s is no longer a shared account."
+msgstr "%s is no longer a shared account."
+
+#: templates/assets.html.twig
+msgid "(Without a location)"
+msgstr "(Without a location)"
+
+#: templates/assets.html.twig templates/settings.html.twig
 msgid "(Without a status)"
 msgstr "(Without a status)"
 
@@ -215,6 +239,10 @@ msgid "A phone in use, in an entity covered by an MDM, is not managed in it: it 
 msgstr "A phone in use, in an entity covered by an MDM, is not managed in it: it escapes the remote management."
 
 #: templates/proposals.html.twig
+msgid "A proposal appears when an asset in use has no location and its user has one."
+msgstr "A proposal appears when an asset in use has no location and its user has one."
+
+#: templates/proposals.html.twig
 msgid "A proposal appears when an asset in use has no user, or a user who left, and a clue points to one person."
 msgstr "A proposal appears when an asset in use has no user, or a user who left, and a clue points to one person."
 
@@ -234,9 +262,13 @@ msgstr "A sub-location of the user’s location is the same location"
 msgid "A ticket already exists for this anomaly."
 msgstr "A ticket already exists for this anomaly."
 
-#: templates/proposals.html.twig
+#: templates/person_body.html.twig templates/proposals.html.twig
 msgid "Accept"
 msgstr "Accept"
+
+#: templates/proposals.html.twig
+msgid "Accepting gives the asset the location of its user in GLPI. Nothing changes until you accept."
+msgstr "Accepting gives the asset the location of its user in GLPI. Nothing changes until you accept."
 
 #: front/access.php
 msgid "Access removed: the person follows their GLPI profile again."
@@ -282,7 +314,7 @@ msgstr "Accounts of each person (Microsoft 365, Google Workspace, servers, Keycl
 msgid "Action"
 msgstr "Action"
 
-#: templates/access.html.twig templates/anomalies.html.twig templates/followup.html.twig templates/proposals.html.twig
+#: templates/access.html.twig templates/anomalies.html.twig templates/followup.html.twig templates/people.html.twig templates/proposals.html.twig
 msgid "Actions"
 msgstr "Actions"
 
@@ -351,6 +383,10 @@ msgstr "All the rules"
 msgid "Also covers the sub-entities"
 msgstr "Also covers the sub-entities"
 
+#: templates/proposals.html.twig
+msgid "Also give the asset the location of the person"
+msgstr "Also give the asset the location of the person"
+
 #: src/Rules.php
 msgid "An asset in an active status has no user in GLPI: nobody is accountable for it."
 msgstr "An asset in an active status has no user in GLPI: nobody is accountable for it."
@@ -380,7 +416,7 @@ msgstr "Analysis done in %1$s s: %2$d anomalies found, %3$d new."
 msgid "Analysis of the assets (reconciliation)"
 msgstr "Analysis of the assets (reconciliation)"
 
-#: src/Menu.php templates/anomalies.html.twig templates/assets.html.twig templates/item_tab.html.twig templates/people.html.twig templates/person_body.html.twig
+#: front/export.php src/Menu.php templates/anomalies.html.twig templates/assets.html.twig templates/item_tab.html.twig templates/people.html.twig templates/person_body.html.twig
 msgid "Anomalies"
 msgstr "Anomalies"
 
@@ -392,7 +428,7 @@ msgstr "Anomalies on assets"
 msgid "Anomalies on people"
 msgstr "Anomalies on people"
 
-#: templates/anomalies.html.twig templates/followup.html.twig
+#: front/export.php templates/anomalies.html.twig templates/followup.html.twig
 msgid "Anomaly"
 msgstr "Anomaly"
 
@@ -412,13 +448,17 @@ msgstr "Apply the correction of each selected anomaly in GLPI? Anomalies without
 msgid "Apply this correction in GLPI?"
 msgstr "Apply this correction in GLPI?"
 
-#: templates/assets.html.twig templates/proposals.html.twig
+#: front/export.php templates/assets.html.twig templates/proposals.html.twig
 msgid "Asset"
 msgstr "Asset"
 
 #: src/Rules.php
 msgid "Asset in use without a user"
 msgstr "Asset in use without a user"
+
+#: src/Proposals.php
+msgid "Asset named after the last name"
+msgstr "Asset named after the last name"
 
 #: src/Menu.php src/Profile.php templates/access.html.twig templates/nav.html.twig
 msgid "Asset reconciliation"
@@ -456,6 +496,10 @@ msgstr "Assets in use without a user, or still in the name of a person who left"
 #: src/Integrations.php
 msgid "Assets open to reservations, shown as shared: they are not expected to have a user."
 msgstr "Assets open to reservations, shown as shared: they are not expected to have a user."
+
+#: templates/proposals.html.twig
+msgid "Assets without a location whose user has one"
+msgstr "Assets without a location whose user has one"
 
 #: templates/proposals.html.twig
 #, php-format
@@ -496,7 +540,7 @@ msgstr "Assigned to %1$s, used by %2$s (session %3$s)."
 msgid "Assigned to %s"
 msgstr "Assigned to %s"
 
-#: templates/assets.html.twig templates/item_tab.html.twig
+#: front/export.php templates/assets.html.twig templates/item_tab.html.twig
 msgid "Assigned user"
 msgstr "Assigned user"
 
@@ -564,6 +608,10 @@ msgstr "Choose the statuses of the assets in use"
 msgid "Clear the filters"
 msgstr "Clear the filters"
 
+#: templates/dashboard.html.twig
+msgid "Click a line to see the assets that miss it."
+msgstr "Click a line to see the assets that miss it."
+
 #: templates/mdm.html.twig
 msgid "Client ID of the API client"
 msgstr "Client ID of the API client"
@@ -573,7 +621,7 @@ msgstr "Client ID of the API client"
 msgid "Close second guess: %s"
 msgstr "Close second guess: %s"
 
-#: templates/followup.html.twig
+#: front/export.php templates/followup.html.twig
 msgid "Closed"
 msgstr "Closed"
 
@@ -582,7 +630,7 @@ msgstr "Closed"
 msgid "Closed %s"
 msgstr "Closed %s"
 
-#: templates/proposals.html.twig
+#: front/export.php templates/proposals.html.twig
 msgid "Clues"
 msgstr "Clues"
 
@@ -590,7 +638,7 @@ msgstr "Clues"
 msgid "Colour"
 msgstr "Colour"
 
-#: templates/dashboard.html.twig
+#: templates/assets.html.twig templates/dashboard.html.twig
 msgid "Complete"
 msgstr "Complete"
 
@@ -639,11 +687,11 @@ msgstr "Computers: %1$d, phones: %2$d"
 msgid "Condition / remarks"
 msgstr "Condition / remarks"
 
-#: templates/proposals.html.twig
+#: front/export.php templates/proposals.html.twig
 msgid "Confidence"
 msgstr "Confidence"
 
-#: templates/proposals.html.twig
+#: templates/person_body.html.twig templates/proposals.html.twig
 #, php-format
 msgid "Confidence: %s"
 msgstr "Confidence: %s"
@@ -670,6 +718,11 @@ msgid "Connection working: %d device."
 msgid_plural "Connection working: %d devices."
 msgstr[0] "Connection working: %d device."
 msgstr[1] "Connection working: %d devices."
+
+#: templates/proposals.html.twig
+#, php-format
+msgid "Contradicting clue: %s"
+msgstr "Contradicting clue: %s"
 
 #: templates/anomalies.html.twig templates/macros.html.twig
 msgid "Correct"
@@ -735,6 +788,10 @@ msgstr "Delete"
 msgid "Delete this connection and the devices read from it? Nothing is changed in the MDM nor in GLPI."
 msgstr "Delete this connection and the devices read from it? Nothing is changed in the MDM nor in GLPI."
 
+#: front/export.php
+msgid "Detail"
+msgstr "Detail"
+
 #: src/Names.php
 #, php-format
 msgid "Detected user: %s."
@@ -781,6 +838,10 @@ msgid "Do not change the status"
 msgstr "Do not change the status"
 
 #: templates/proposals.html.twig
+msgid "Do not propose this location again for this asset"
+msgstr "Do not propose this location again for this asset"
+
+#: templates/proposals.html.twig
 msgid "Do not propose this person again for this asset"
 msgstr "Do not propose this person again for this asset"
 
@@ -808,9 +869,14 @@ msgstr "Enabled"
 msgid "Enrol the phone in the MDM, or check its IMEI and serial number in GLPI."
 msgstr "Enrol the phone in the MDM, or check its IMEI and serial number in GLPI."
 
-#: templates/dashboard.html.twig
+#: front/export.php templates/assets.html.twig templates/dashboard.html.twig templates/people.html.twig
 msgid "Entity"
 msgstr "Entity"
+
+#: front/proposals.php
+#, php-format
+msgid "Equipment handed over to %s: %s"
+msgstr "Equipment handed over to %s: %s"
 
 #: src/Forms.php
 msgid "Equipment handover form"
@@ -871,6 +937,10 @@ msgstr "Exception removed: the rule applies again at the next analysis."
 #: templates/followup.html.twig
 msgid "Exceptions"
 msgstr "Exceptions"
+
+#: templates/anomalies.html.twig templates/assets.html.twig templates/proposals.html.twig
+msgid "Export (CSV)"
+msgstr "Export (CSV)"
 
 #: templates/mdm.html.twig
 msgid "Export the list of the devices from your MDM as CSV (separator ; or ,), then import it below once the connection is saved. The columns are found by their names: IMEI, serial number, model, user (login or e-mail), phone number, last contact. Import a new file to update."
@@ -985,6 +1055,11 @@ msgstr "Get the equipment back with the checklist of the follow-up, or disable t
 msgid "Get the equipment back, then remove the assignment and set the status chosen for equipment to recover."
 msgstr "Get the equipment back, then remove the assignment and set the status chosen for equipment to recover."
 
+#: templates/proposals.html.twig
+#, php-format
+msgid "Give %1$s the location %2$s"
+msgstr "Give %1$s the location %2$s"
+
 #: src/Mdm.php
 msgid "Give a name to the connection."
 msgstr "Give a name to the connection."
@@ -992,6 +1067,10 @@ msgstr "Give a name to the connection."
 #: templates/access.html.twig
 msgid "Give an access"
 msgstr "Give an access"
+
+#: templates/proposals.html.twig
+msgid "Give each selected asset the location of its user in GLPI?"
+msgstr "Give each selected asset the location of its user in GLPI?"
 
 #: src/Rules.php
 msgid "Give the asset the location of its user"
@@ -1110,6 +1189,11 @@ msgstr "In the name of %s"
 msgid "In the name of %s, disabled or deleted."
 msgstr "In the name of %s, disabled or deleted."
 
+#: templates/person_body.html.twig
+#, php-format
+msgid "In the name of %s, who left"
+msgstr "In the name of %s, who left"
+
 #: templates/proposals.html.twig
 msgid "In the name of a person who left"
 msgstr "In the name of a person who left"
@@ -1142,13 +1226,21 @@ msgstr "Integrations saved. They apply from the next analysis."
 msgid "Inventoried by FusionInventory"
 msgstr "Inventoried by FusionInventory"
 
-#: templates/assets.html.twig templates/item_tab.html.twig
+#: src/Dashboard.php
+msgid "Inventoried recently"
+msgstr "Inventoried recently"
+
+#: front/export.php templates/assets.html.twig templates/item_tab.html.twig templates/person_body.html.twig
 msgid "Inventory agent"
 msgstr "Inventory agent"
 
-#: src/Rules.php
+#: src/Rules.php templates/assets.html.twig
 msgid "Inventory agent out of date"
 msgstr "Inventory agent out of date"
+
+#: src/Dashboard.php
+msgid "Inventory agent up to date"
+msgstr "Inventory agent up to date"
 
 #: templates/settings.html.twig
 msgid "Inventory agents and sessions"
@@ -1163,7 +1255,7 @@ msgstr "Inventory no."
 msgid "Inventory: %s"
 msgstr "Inventory: %s"
 
-#: src/Forms.php templates/anomalies.html.twig templates/followup.html.twig templates/form.html.twig
+#: front/export.php src/Forms.php templates/anomalies.html.twig templates/followup.html.twig templates/form.html.twig
 msgid "Item"
 msgstr "Item"
 
@@ -1227,7 +1319,7 @@ msgstr "last contact %s"
 msgid "Last error"
 msgstr "Last error"
 
-#: templates/assets.html.twig
+#: front/export.php templates/assets.html.twig templates/proposals.html.twig
 msgid "Last inventory"
 msgstr "Last inventory"
 
@@ -1261,7 +1353,7 @@ msgstr "Last name, first letter in capital"
 msgid "Last reading"
 msgstr "Last reading"
 
-#: templates/assets.html.twig templates/proposals.html.twig
+#: front/export.php templates/assets.html.twig templates/proposals.html.twig
 msgid "left"
 msgstr "left"
 
@@ -1326,13 +1418,18 @@ msgstr "Link the SIM card to its line in the components of the device."
 msgid "Link to the place of each asset on the plan of its location."
 msgstr "Link to the place of each asset on the plan of its location."
 
-#: src/Forms.php templates/assets.html.twig templates/people.html.twig
+#: front/export.php src/Forms.php templates/assets.html.twig templates/people.html.twig
 msgid "Location"
 msgstr "Location"
 
 #: src/Rules.php
 msgid "Location different from the user’s"
 msgstr "Location different from the user’s"
+
+#: src/Names.php
+#, php-format
+msgid "Location not proposed again: %s"
+msgstr "Location not proposed again: %s"
 
 #: templates/people.html.twig
 msgid "Location of the person"
@@ -1342,6 +1439,10 @@ msgstr "Location of the person"
 #, php-format
 msgid "Location: %1$s → %2$s"
 msgstr "Location: %1$s → %2$s"
+
+#: templates/proposals.html.twig
+msgid "Locations to set"
+msgstr "Locations to set"
 
 #: src/Naming.php
 msgid "Login in capitals"
@@ -1387,6 +1488,10 @@ msgstr "Managing these accesses requires write access to the plugin, or the righ
 #: templates/assets.html.twig
 msgid "Manual"
 msgstr "Manual"
+
+#: templates/people.html.twig templates/person_body.html.twig
+msgid "Mark as shared"
+msgstr "Mark as shared"
 
 #: templates/followup.html.twig
 msgid "Mark every item of this person as recovered? Their user is removed in GLPI."
@@ -1551,6 +1656,10 @@ msgstr "No equipment."
 msgid "No exception."
 msgstr "No exception."
 
+#: templates/people.html.twig
+msgid "No first name, a generic name or the name of an entity: probably not a person."
+msgstr "No first name, a generic name or the name of an entity: probably not a person."
+
 #: templates/assets.html.twig templates/mdm.html.twig
 msgid "No GLPI user matches this session"
 msgstr "No GLPI user matches this session"
@@ -1623,7 +1732,7 @@ msgstr "No SIM card is linked to this line: it may be unused but still paid for.
 msgid "No SIM card."
 msgstr "No SIM card."
 
-#: templates/assets.html.twig
+#: front/export.php templates/assets.html.twig
 msgid "No status"
 msgstr "No status"
 
@@ -1632,7 +1741,7 @@ msgstr "No status"
 msgid "No token from Knox Manage (HTTP %1$d). %2$s"
 msgstr "No token from Knox Manage (HTTP %1$d). %2$s"
 
-#: templates/proposals.html.twig
+#: front/export.php templates/person_body.html.twig templates/proposals.html.twig
 msgid "No user"
 msgstr "No user"
 
@@ -1648,6 +1757,10 @@ msgstr "None is chosen: every asset counts as in use, even in stock or out of us
 msgid "None selected: every status. Assets in stock or out of use are not expected to have a user. Ctrl+click to choose several."
 msgstr "None selected: every status. Assets in stock or out of use are not expected to have a user. Ctrl+click to choose several."
 
+#: templates/people.html.twig templates/person_body.html.twig
+msgid "Not a person: no longer proposed, several assets allowed"
+msgstr "Not a person: no longer proposed, several assets allowed"
+
 #: templates/macros.html.twig
 msgid "Not compliant"
 msgstr "Not compliant"
@@ -1655,6 +1768,10 @@ msgstr "Not compliant"
 #: templates/integrations.html.twig
 msgid "Not installed"
 msgstr "Not installed"
+
+#: templates/people.html.twig templates/person_body.html.twig
+msgid "Not shared"
+msgstr "Not shared"
 
 #: templates/followup.html.twig
 msgid "Nothing to recover."
@@ -1671,6 +1788,10 @@ msgstr "Nothing to report."
 #: src/Mdm.php
 msgid "Number"
 msgstr "Number"
+
+#: templates/proposals.html.twig
+msgid "Old clue"
+msgstr "Old clue"
 
 #: templates/macros.html.twig
 msgid "On the plan"
@@ -1736,6 +1857,10 @@ msgstr "Other address"
 msgid "Other agent"
 msgstr "Other agent"
 
+#: front/export.php
+msgid "Other guess"
+msgstr "Other guess"
+
 #: templates/person_body.html.twig
 msgid "Page of the person"
 msgstr "Page of the person"
@@ -1772,7 +1897,7 @@ msgstr "People who left (disabled or deleted in GLPI) or whose accounts are all 
 msgid "Period"
 msgstr "Period"
 
-#: src/Anomaly.php src/Data.php src/Forms.php templates/access.html.twig templates/anomalies.html.twig templates/followup.html.twig templates/people.html.twig
+#: front/export.php src/Anomaly.php src/Data.php src/Forms.php templates/access.html.twig templates/anomalies.html.twig templates/followup.html.twig templates/people.html.twig
 msgid "Person"
 msgstr "Person"
 
@@ -1826,6 +1951,22 @@ msgstr "Preview the return form"
 msgid "Print the checklist"
 msgstr "Print the checklist"
 
+#: front/proposals.php
+msgid "print the handover form"
+msgstr "print the handover form"
+
+#: templates/people.html.twig
+msgid "Probably shared"
+msgstr "Probably shared"
+
+#: templates/people.html.twig
+msgid "Probably shared accounts"
+msgstr "Probably shared accounts"
+
+#: templates/person_body.html.twig
+msgid "Probably theirs"
+msgstr "Probably theirs"
+
 #: src/Anomaly.php
 msgid "Proposal accepted"
 msgstr "Proposal accepted"
@@ -1838,9 +1979,17 @@ msgstr "Proposal turned down"
 msgid "Proposals"
 msgstr "Proposals"
 
-#: templates/proposals.html.twig
+#: front/export.php templates/proposals.html.twig
+msgid "Proposed location"
+msgstr "Proposed location"
+
+#: front/export.php templates/proposals.html.twig
 msgid "Proposed person"
 msgstr "Proposed person"
+
+#: templates/assets.html.twig templates/dashboard.html.twig
+msgid "Quality of the data"
+msgstr "Quality of the data"
 
 #: templates/access.html.twig
 msgid "Read"
@@ -1882,6 +2031,10 @@ msgstr "Reconciliation"
 #: src/Anomaly.php
 msgid "Reconciliation proposal"
 msgstr "Reconciliation proposal"
+
+#: templates/person_body.html.twig
+msgid "Reconciliation proposals: assets without a user, or in the name of a person who left, that the clues give to this person."
+msgstr "Reconciliation proposals: assets without a user, or in the name of a person who left, that the clues give to this person."
 
 #: src/Anomaly.php templates/followup.html.twig
 msgid "Recovered"
@@ -1998,6 +2151,10 @@ msgstr "Save and check"
 msgid "Save the access of %s"
 msgstr "Save the access of %s"
 
+#: front/export.php
+msgid "Score"
+msgstr "Score"
+
 #: templates/proposals.html.twig
 #, php-format
 msgid "Score %d"
@@ -2019,7 +2176,7 @@ msgstr "see the dashboard, the people, the assets, the anomalies, the follow-up 
 msgid "See the proposals"
 msgstr "See the proposals"
 
-#: templates/assets.html.twig templates/item_tab.html.twig
+#: front/export.php templates/assets.html.twig templates/item_tab.html.twig
 msgid "Seen by the agent"
 msgstr "Seen by the agent"
 
@@ -2043,7 +2200,7 @@ msgstr "Select at least one proposal."
 msgid "Send the new high anomalies to"
 msgstr "Send the new high anomalies to"
 
-#: src/Forms.php templates/form.html.twig templates/mdm.html.twig
+#: front/export.php src/Forms.php templates/form.html.twig templates/mdm.html.twig
 msgid "Serial number"
 msgstr "Serial number"
 
@@ -2070,6 +2227,10 @@ msgstr "Server (region)"
 #: src/Integrations.php
 msgid "Services of each person on their page."
 msgstr "Services of each person on their page."
+
+#: front/export.php
+msgid "Session"
+msgstr "Session"
 
 #: src/Proposals.php
 msgid "Session in the name of the person"
@@ -2142,9 +2303,17 @@ msgstr "Several assets of the same type"
 msgid "Several forms of the same type have the same serial number: the asset is probably counted twice."
 msgstr "Several forms of the same type have the same serial number: the asset is probably counted twice."
 
-#: templates/anomalies.html.twig templates/settings.html.twig
+#: front/export.php templates/anomalies.html.twig templates/settings.html.twig
 msgid "Severity"
 msgstr "Severity"
+
+#: templates/people.html.twig templates/person_body.html.twig
+msgid "Shared account"
+msgstr "Shared account"
+
+#: templates/people.html.twig
+msgid "Shared accounts"
+msgstr "Shared accounts"
 
 #: templates/settings.html.twig
 msgid "Shared assets are not checked for their user."
@@ -2213,7 +2382,7 @@ msgstr "SIM cards"
 msgid "SIM cards: %1$d, lines: %2$d"
 msgstr "SIM cards: %1$d, lines: %2$d"
 
-#: templates/anomalies.html.twig
+#: front/export.php templates/anomalies.html.twig
 msgid "Since"
 msgstr "Since"
 
@@ -2221,15 +2390,15 @@ msgstr "Since"
 msgid "Situation"
 msgstr "Situation"
 
-#: src/Anomaly.php
+#: front/export.php src/Anomaly.php
 msgid "Solution"
 msgstr "Solution"
 
-#: templates/anomalies.html.twig templates/followup.html.twig
+#: front/export.php templates/anomalies.html.twig templates/followup.html.twig
 msgid "State"
 msgstr "State"
 
-#: templates/assets.html.twig
+#: front/export.php templates/assets.html.twig
 msgid "Status"
 msgstr "Status"
 
@@ -2307,6 +2476,10 @@ msgstr "The anomalies on people (several assets, accounts closed) count in the e
 msgid "The answer of the licence server is not signed or not valid."
 msgstr "The answer of the licence server is not signed or not valid."
 
+#: src/Proposals.php
+msgid "The asset has a location since the proposal: run the analysis again."
+msgstr "The asset has a location since the proposal: run the analysis again."
+
 #: src/Rules.php
 msgid "The asset has no status in GLPI: nothing says whether it is in use, in stock or out of use."
 msgstr "The asset has no status in GLPI: nothing says whether it is in use, in stock or out of use."
@@ -2363,6 +2536,10 @@ msgstr "The item no longer exists."
 msgid "The key is checked with the licence server of PharWeb, with the address of this GLPI (%s), once a day and when it is saved."
 msgstr "The key is checked with the licence server of PharWeb, with the address of this GLPI (%s), once a day and when it is saved."
 
+#: templates/proposals.html.twig
+msgid "The last inventory is older than the threshold of silent assets: the clue may be out of date."
+msgstr "The last inventory is older than the threshold of silent assets: the clue may be out of date."
+
 #: src/Licence.php
 msgid "The licence server did not answer."
 msgstr "The licence server did not answer."
@@ -2411,6 +2588,10 @@ msgid "The person"
 msgstr "The person"
 
 #: src/Proposals.php
+msgid "The proposed location no longer exists."
+msgstr "The proposed location no longer exists."
+
+#: src/Proposals.php
 msgid "The proposed person is no longer active."
 msgstr "The proposed person is no longer active."
 
@@ -2441,6 +2622,10 @@ msgstr "The user of the item is disabled or deleted in GLPI, but the item is sti
 #: src/Fix.php
 msgid "The user of the phone is no longer active."
 msgstr "The user of the phone is no longer active."
+
+#: templates/people.html.twig templates/person_body.html.twig
+msgid "This account is a person: check it again"
+msgstr "This account is a person: check it again"
 
 #: src/Anomaly.php src/Fix.php
 msgid "This anomaly is already closed."
@@ -2496,15 +2681,15 @@ msgstr "Title of the return form"
 msgid "To recover"
 msgstr "To recover"
 
-#: templates/proposals.html.twig
+#: front/export.php templates/proposals.html.twig
 msgid "Today"
 msgstr "Today"
 
-#: templates/proposals.html.twig
+#: templates/person_body.html.twig templates/proposals.html.twig
 msgid "Turn down"
 msgstr "Turn down"
 
-#: src/Forms.php templates/anomalies.html.twig templates/assets.html.twig templates/proposals.html.twig templates/settings.html.twig
+#: front/export.php src/Forms.php templates/anomalies.html.twig templates/assets.html.twig templates/proposals.html.twig templates/settings.html.twig
 msgid "Type"
 msgstr "Type"
 
@@ -2588,6 +2773,10 @@ msgstr "Used by the analysis"
 msgid "Used, not assigned"
 msgstr "Used, not assigned"
 
+#: front/export.php templates/proposals.html.twig
+msgid "User"
+msgstr "User"
+
 #: src/Data.php src/UserAccess.php
 #, php-format
 msgid "User #%d"
@@ -2615,6 +2804,10 @@ msgstr "User, location and serial number consistent, no anomaly"
 msgid "User: %1$s → %2$s"
 msgstr "User: %1$s → %2$s"
 
+#: templates/proposals.html.twig
+msgid "Users to assign"
+msgstr "Users to assign"
+
 #: templates/settings.html.twig
 msgid "Variables"
 msgstr "Variables"
@@ -2640,6 +2833,22 @@ msgstr "Why"
 msgid "With %s"
 msgstr "With %s"
 
+#: src/Dashboard.php
+msgid "With a location"
+msgstr "With a location"
+
+#: src/Dashboard.php
+msgid "With a status"
+msgstr "With a status"
+
+#: src/Dashboard.php
+msgid "With a usable serial number"
+msgstr "With a usable serial number"
+
+#: src/Dashboard.php
+msgid "With a user"
+msgstr "With a user"
+
 #: templates/assets.html.twig templates/people.html.twig
 msgid "With anomalies"
 msgstr "With anomalies"
@@ -2657,8 +2866,16 @@ msgid "Within 90 days"
 msgstr "Within 90 days"
 
 #: templates/assets.html.twig
+msgid "Without a location"
+msgstr "Without a location"
+
+#: templates/assets.html.twig
 msgid "Without a status"
 msgstr "Without a status"
+
+#: templates/assets.html.twig
+msgid "Without a usable serial number"
+msgstr "Without a usable serial number"
 
 #: templates/assets.html.twig templates/proposals.html.twig
 msgid "Without a user"

@@ -8,11 +8,11 @@ The plugin changes nothing in GLPI without a click from an administrator and a c
 
 | Page | What it shows |
 | --- | --- |
-| Dashboard | Assets checked, share of complete assets, open anomalies by severity, equipment to recover, silent assets, warranties ending within 90 days; evolution over 30 days, 6 months or 12 months; distribution by rule, location and age; by entity, the anomalies on assets and those on people. A banner reminds you to choose the statuses of the assets in use until it is done, another one shows the reconciliation proposals to check. |
+| Dashboard | Assets checked, share of complete assets, open anomalies by severity, equipment to recover, silent assets, warranties ending within 90 days; evolution over 30 days, 6 months or 12 months; distribution by rule, location and age; quality of the data (share of the assets with a user, a location, a usable serial number, a status, a recent inventory, an agent up to date, each line opening the list of the assets concerned); by entity, the anomalies on assets and those on people. The tiles, the locations and the entities open the filtered list in one click. A banner reminds you to choose the statuses of the assets in use until it is done, another one shows the reconciliation proposals to check. |
 | People | For each person: computers, phones, SIM cards, lines and anomalies. The page of a person separates the assets **assigned** to them from those where the agent sees them **logged on**. |
-| Assets | All the computers and phones with the assigned user, the user seen by the agent, the location, the status, the last inventory and the inventory agent (GLPI Agent or FusionInventory, with its version). Filters: without a user, used by someone else, with anomalies, silent, inventoried by FusionInventory, session on a generic account, without a status. |
+| Assets | All the computers and phones with the assigned user, the user seen by the agent, the location, the status, the last inventory and the inventory agent (GLPI Agent or FusionInventory, with its version). Filters: anomalies (without a user, used by someone else, silent, generic session), quality of the data (complete, without a location, without a usable serial number, without a status, agent out of date, FusionInventory), entity, location, status. Sorting by column. |
 | Anomalies | List with filters (state, rule, severity, type) and the actions. |
-| Proposals | For the assets in use without a user, or still in the name of a person who left, the person who most probably has them, with the clues found. To accept or turn down. |
+| Proposals | Two tabs: users to assign (assets without a user or in the name of a person who left, with the person who most probably has them and the clues found) and locations to set (assets without a location whose user has one). To accept or turn down. |
 | Follow-up | Journal of the actions (who, when, before and after), corrected or resolved anomalies, exceptions. |
 | Configuration | Rules and thresholds by entity, accesses by person, this guide, licence. |
 
@@ -85,18 +85,30 @@ The Proposals page looks, for each asset in use without a user or still in the n
 | Session seen by the agent, by login or e-mail | 60 |
 | User of the phone in the MDM | 55 |
 | Session in the name of the person | 45 |
-| Last name in the name of the asset (a single active person has this name) | 30 |
+| Asset named exactly after the last name (a single person has this name) | 40 |
+| Last name in the name of the asset (a single person has this name) | 30 |
 | Former user in the history of the asset | 20 |
 | Same location as the asset (on top of another clue) | 10 |
 | No other asset of this type (on top of another clue) | 10 |
 
-A proposal shows from 30 points. The confidence is high from 70, medium from 45, low below, or when a second person comes within 10 points (it is then shown).
+A proposal shows from 30 points. The confidence is high from 70, medium from 45, low below. It is also low when a second person comes within 10 points, or when a clue points to another person (“Contradicting clue”, with the clue concerned). When the last inventory is older than the threshold of silent assets, the confidence stays at most “medium” and a badge “Old clue” shows it.
 
-- **Accept** assigns the asset to the person in GLPI (rights checked, history of the item kept) and closes the anomalies “without a user”, “person who left” and “real user different” of this asset.
+Never proposed: people who left, accounts marked as shared, and accounts whose last name is also the name of an entity (for example “Accueil” + name of the client).
+
+- **Accept** assigns the asset to the person in GLPI (rights checked, history of the item kept) and closes the anomalies “without a user”, “person who left” and “real user different” of this asset. With the switch “Also give the asset the location of the person”, the asset gets the location of the person at the same time. After an acceptance, a link leads to the handover form of the person.
+- The tab **Locations to set** proposes, for the assets without a location, the location of their user.
 - **Turn down**: this person is no longer proposed for this asset. A link at the bottom of the page makes the proposals turned down again.
 - The check boxes accept or turn down several proposals at once. Each decision is written in Follow-up › Actions.
 
-Nothing changes in GLPI until a proposal is accepted.
+Nothing changes in GLPI until a proposal is accepted. The page of a person also shows the proposals about them, with the same buttons.
+
+## Shared accounts
+
+Some GLPI accounts are not people (ANIMATION, ATELIER, Accueil…, unions, administrator). On the People page, the filter “Probably shared accounts” lists the accounts without a first name, with a generic name or the name of an entity; “Mark as shared” (also on the page of the person) takes them out of the proposals and of the rule “Several assets of the same type”. “Not shared” cancels it.
+
+## Export
+
+The pages Assets, Anomalies and Proposals export to CSV (semicolon separator, UTF-8), with the filters in use.
 
 ## Equipment to recover
 

@@ -8,6 +8,41 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.4.1]
+
+### Added
+
+- Proposals of a location (tab "Locations to set"): assets without a
+  location whose user has one.
+- When accepting a proposal of a person, switch "Also give the asset the
+  location of the person"; after an acceptance, link to the handover form.
+- Shared accounts: "Mark as shared" on the People page and the page of a
+  person, filters "Shared accounts" and "Probably shared accounts" (no first
+  name, generic name, name of an entity). Kept in glpi_configs
+  (plugin:assetmatch, shared_users). Left out of the proposals and of the
+  rule "Several assets of the same type".
+- Dashboard: card "Quality of the data" (user, location, usable serial
+  number, status, recent inventory, agent up to date), each line opening the
+  list; tiles, locations and entities open the filtered list.
+- Assets: filters entity, location (with "without a location"), status
+  (with "without a status"), complete, without a location, without a usable
+  serial number, agent out of date; sorting by column.
+- People: sorting by column, entity column.
+- Page of a person: proposals that give them an asset, inventory agent of
+  the computers.
+- CSV export of the assets, the anomalies and the proposals, with the
+  filters in use.
+
+### Changed
+
+- Proposals: accounts whose last name is the name of an entity are no
+  longer proposed; an asset named exactly after the last name counts 40
+  points (30 when the name only contains it); a clue from an inventory older
+  than the threshold of silent assets caps the confidence at medium (badge
+  "Old clue"); a clue pointing to another person makes it low and is shown
+  ("Contradicting clue").
+- Table glpi_plugin_assetmatch_rejections: column `kind` (user or location).
+
 ## [0.4.0]
 
 ### Added

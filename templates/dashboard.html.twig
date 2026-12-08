@@ -56,7 +56,7 @@
    <div class="am-bars">
       {% for r in rows %}
          <div class="am-bar-row">
-            <div class="am-bar-label">{% if url and r.rule is defined %}<a href="{{ url }}?rule={{ r.rule }}">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %}</div>
+            <div class="am-bar-label">{% if url and r.rule is defined %}<a href="{{ url }}?rule={{ r.rule }}">{{ r.label }}</a>{% elseif r.url is defined %}<a href="{{ r.url }}">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %}</div>
             <div class="am-bar-n">{{ r.n }}</div>
             <div class="am-bar-track" aria-hidden="true"><span class="am-bar" style="width: {{ (100 * r.n / max)|round(1) }}%; background: var(--tblr-{{ color }})"></span></div>
          </div>
@@ -86,26 +86,26 @@
 {% if d.proposals > 0 %}
    <div class="alert alert-info d-flex flex-wrap gap-2 align-items-center">
       <i class="ti ti-wand fs-2" aria-hidden="true"></i>
-      <div class="flex-grow-1">{{ _n('%d reconciliation proposal to check: a user found from the clues of the inventory.', '%d reconciliation proposals to check: users found from the clues of the inventory.', d.proposals, 'assetmatch')|format(d.proposals) }}</div>
+      <div class="flex-grow-1">{{ _n('%d reconciliation proposal to check: a user or a location found from the clues of GLPI.', '%d reconciliation proposals to check: users and locations found from the clues of GLPI.', d.proposals, 'assetmatch')|format(d.proposals) }}</div>
       <a href="{{ web }}/front/proposals.php" class="btn btn-primary"><i class="ti ti-checklist me-1" aria-hidden="true"></i>{{ __('See the proposals', 'assetmatch') }}</a>
    </div>
 {% endif %}
 
 <div class="row row-cards mb-3 am-tiles">
    <div class="col-6 col-md-4 col-xl-2">
-      <div class="card card-sm h-100"><div class="card-body">
+      <a class="card card-sm card-link h-100" href="{{ web }}/front/assets.php"><div class="card-body">
          <div class="text-secondary">{{ __('Assets checked', 'assetmatch') }}</div>
          <div class="h1 m-0">{{ d.total }}</div>
          <div class="small text-secondary">{{ __('Computers: %1$d, phones: %2$d', 'assetmatch')|format(d.assets.Computer, d.assets.Phone) }}</div>
          <div class="small text-secondary">{{ __('SIM cards: %1$d, lines: %2$d', 'assetmatch')|format(d.sims, d.lines) }}</div>
-      </div></div>
+      </div></a>
    </div>
    <div class="col-6 col-md-4 col-xl-2">
-      <div class="card card-sm h-100"><div class="card-body">
+      <a class="card card-sm card-link h-100" href="{{ web }}/front/assets.php?only=complete"><div class="card-body">
          <div class="text-secondary">{{ __('Complete assets', 'assetmatch') }}</div>
          <div class="h1 m-0">{{ d.complete is null ? '—' : d.complete ~ ' %' }}</div>
          <div class="small text-secondary">{{ __('User, location and serial number consistent, no anomaly', 'assetmatch') }}</div>
-      </div></div>
+      </div></a>
    </div>
    <div class="col-6 col-md-4 col-xl-2">
       <a class="card card-sm card-link h-100" href="{{ web }}/front/anomalies.php"><div class="card-body">
@@ -141,6 +141,29 @@
       </div></div>
    </div>
 </div>
+
+{% if d.quality is not empty %}
+   <div class="card mb-3 am-quality">
+      <div class="card-header">
+         <h3 class="card-title"><i class="ti ti-checkup-list me-2" aria-hidden="true"></i>{{ __('Quality of the data', 'assetmatch') }}</h3>
+         <span class="small text-secondary ms-auto">{{ __('Click a line to see the assets that miss it.', 'assetmatch') }}</span>
+      </div>
+      <div class="card-body">
+         <div class="row g-3">
+            {% for r in d.quality %}
+               <div class="col-sm-6 col-xl-4">
+                  <a class="am-bar-row" href="{{ r.url }}" title="{{ __('%1$d of %2$d; see the %3$d others', 'assetmatch')|format(r.n, r.of, r.miss) }}">
+                     <div class="am-bar-label">{{ r.label }}</div>
+                     <div class="am-bar-n fw-bold text-{{ r.color }}">{{ r.pct }} %</div>
+                     <div class="am-bar-track" aria-hidden="true"><span class="am-bar" style="width: {{ r.pct }}%; background: var(--tblr-{{ r.color }})"></span></div>
+                     <div class="small text-secondary">{{ __('%1$d of %2$d', 'assetmatch')|format(r.n, r.of) }}</div>
+                  </a>
+               </div>
+            {% endfor %}
+         </div>
+      </div>
+   </div>
+{% endif %}
 
 <div class="card mb-3">
    <div class="card-header">
@@ -201,7 +224,7 @@
             <thead><tr><th>{{ __('Entity', 'assetmatch') }}</th><th class="text-end">{{ __('Assets', 'assetmatch') }}</th><th class="text-end">{{ __('Complete', 'assetmatch') }}</th><th class="text-end">{{ __('Anomalies on assets', 'assetmatch') }}</th><th class="text-end">{{ __('Anomalies on people', 'assetmatch') }}</th><th class="text-end">{{ sevnames[3] }}</th></tr></thead>
             <tbody>
                {% for e in d.entities %}
-                  <tr><td>{{ e.name }}</td><td class="text-end">{{ e.assets }}</td><td class="text-end">{{ e.assets > 0 ? e.complete ~ ' %' : '—' }}</td><td class="text-end">{{ e.open_assets }}</td><td class="text-end">{{ e.open_people }}</td><td class="text-end">{% if e.high > 0 %}<span class="badge bg-red-lt">{{ e.high }}</span>{% else %}0{% endif %}</td></tr>
+                  <tr><td><a href="{{ e.url }}">{{ e.name }}</a></td><td class="text-end">{{ e.assets }}</td><td class="text-end">{{ e.assets > 0 ? e.complete ~ ' %' : '—' }}</td><td class="text-end">{{ e.open_assets }}</td><td class="text-end">{{ e.open_people }}</td><td class="text-end">{% if e.high > 0 %}<span class="badge bg-red-lt">{{ e.high }}</span>{% else %}0{% endif %}</td></tr>
                {% endfor %}
             </tbody>
          </table>

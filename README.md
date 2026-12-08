@@ -32,7 +32,13 @@ one click after a confirmation.
   still in the name of a person who left, the person who most probably has
   it, from the clues found in GLPI (session seen by the agent, by login or
   by name, MDM, name of the asset, history, location), with a level of
-  confidence; accepted or turned down one by one or on a selection.
+  confidence, old or contradicting clues shown; accepted or turned down one
+  by one or on a selection; locations to set for the assets without one.
+- **Quality of the data** on the dashboard (user, location, serial number,
+  status, recent inventory, agent up to date), each line opening the list.
+- **Shared accounts** (ANIMATION, ATELIER, Accueil...) marked in one click,
+  left out of the proposals and of the rule on several assets.
+- **CSV export** of the assets, the anomalies and the proposals.
 - **MDM**: Samsung Knox Manage (Open API, read only) or a CSV exported from
   any MDM; devices matched with the phones of GLPI by IMEI or serial number,
   phone form created in one click.

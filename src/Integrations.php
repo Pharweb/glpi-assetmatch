@@ -40,7 +40,7 @@ use Plugin;
  */
 final class Integrations
 {
-    private const CONTEXT = 'plugin:assetmatch';
+    public const CONTEXT = 'plugin:assetmatch';
 
     /** @var array<string, bool> */
     private static array $active = [];

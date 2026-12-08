@@ -30,6 +30,7 @@
 
 <div class="card mb-3">
    <form method="get" action="{{ action }}" class="card-body">
+      <input type="hidden" name="sort" value="{{ f.sort }}"><input type="hidden" name="dir" value="{{ f.dir }}">
       <div class="row g-2 align-items-end">
          <div class="col-md-4">
             <label class="form-label" for="am-q">{{ __('Search', 'assetmatch') }}</label>
@@ -38,7 +39,7 @@
          <div class="col-md-3">
             <label class="form-label" for="am-only">{{ __('Show', 'assetmatch') }}</label>
             <select id="am-only" name="only" class="form-select">
-               {% for k, l in {'': __('Everyone', 'assetmatch'), 'anomalies': __('With anomalies', 'assetmatch'), 'departed': __('Left, with equipment', 'assetmatch'), 'equipped': __('With equipment', 'assetmatch'), 'none': __('Without equipment', 'assetmatch')} %}
+               {% for k, l in {'': __('Everyone', 'assetmatch'), 'anomalies': __('With anomalies', 'assetmatch'), 'departed': __('Left, with equipment', 'assetmatch'), 'equipped': __('With equipment', 'assetmatch'), 'none': __('Without equipment', 'assetmatch'), 'shared': __('Shared accounts', 'assetmatch'), 'likely': __('Probably shared accounts', 'assetmatch')} %}
                   <option value="{{ k }}" {{ f.only == k ? 'selected' : '' }}>{{ l }}</option>
                {% endfor %}
             </select>
@@ -66,27 +67,41 @@
       <div class="table-responsive">
          <table class="table card-table table-vcenter mb-0">
             <thead><tr>
-               <th>{{ __('Person', 'assetmatch') }}</th>
-               <th>{{ __('Location', 'assetmatch') }}</th>
-               <th class="text-center" title="{{ __('Computers', 'assetmatch') }}"><i class="ti ti-device-laptop" aria-hidden="true"></i><span class="visually-hidden">{{ __('Computers', 'assetmatch') }}</span></th>
-               <th class="text-center" title="{{ __('Phones', 'assetmatch') }}"><i class="ti ti-device-mobile" aria-hidden="true"></i><span class="visually-hidden">{{ __('Phones', 'assetmatch') }}</span></th>
+               {{ m.sorth(__('Person', 'assetmatch'), 'name', f, action, '') }}
+               {{ m.sorth(__('Location', 'assetmatch'), 'location', f, action, '') }}
+               {% if many_entities %}{{ m.sorth(__('Entity', 'assetmatch'), 'entity', f, action, '') }}{% endif %}
+               {{ m.sorth(__('Computers', 'assetmatch'), 'computers', f, action, 'text-center', 'ti-device-laptop') }}
+               {{ m.sorth(__('Phones', 'assetmatch'), 'phones', f, action, 'text-center', 'ti-device-mobile') }}
                <th class="text-center" title="{{ __('SIM cards', 'assetmatch') }}"><i class="ti ti-device-sim" aria-hidden="true"></i><span class="visually-hidden">{{ __('SIM cards', 'assetmatch') }}</span></th>
                <th class="text-center" title="{{ __('Lines', 'assetmatch') }}"><i class="ti ti-phone" aria-hidden="true"></i><span class="visually-hidden">{{ __('Lines', 'assetmatch') }}</span></th>
-               <th class="text-end">{{ __('Anomalies', 'assetmatch') }}</th>
+               {{ m.sorth(__('Anomalies', 'assetmatch'), 'anomalies', f, action, 'text-end') }}
+               {% if can_edit %}<th class="w-1"><span class="visually-hidden">{{ __('Actions', 'assetmatch') }}</span></th>{% endif %}
             </tr></thead>
             <tbody>
                {% for r in rows %}
                   <tr>
                      <td>
                         <a href="{{ r.url }}" class="fw-bold">{{ r.name }}</a>
+                        {% if r.shared %} <span class="badge bg-purple-lt"><i class="ti ti-users-group me-1" aria-hidden="true"></i>{{ __('Shared account', 'assetmatch') }}</span>{% elseif r.likely %} <span class="badge bg-secondary-lt" title="{{ __('No first name, a generic name or the name of an entity: probably not a person.', 'assetmatch') }}">{{ __('Probably shared', 'assetmatch') }}</span>{% endif %}
                         <div class="small text-secondary">{{ r.login }}{% if not r.present %} · <span class="text-danger">{{ __('Left (disabled or deleted)', 'assetmatch') }}</span>{% endif %}</div>
                      </td>
                      <td class="small">{{ r.location }}</td>
+                     {% if many_entities %}<td class="small">{{ r.entity }}</td>{% endif %}
                      <td class="text-center">{{ r.computers ?: '' }}</td>
                      <td class="text-center">{{ r.phones ?: '' }}</td>
                      <td class="text-center">{{ r.sims ?: '' }}</td>
                      <td class="text-center">{{ r.lines ?: '' }}</td>
                      <td class="text-end">{% if r.anomalies %}<span class="badge bg-{{ r.sev_color }}-lt">{{ r.anomalies }}</span>{% endif %}</td>
+                     {% if can_edit %}
+                        <td class="text-end">
+                           {% if r.likely or r.shared %}
+                              <form method="post" action="{{ action }}" class="m-0">{{ m.csrf() }}<input type="hidden" name="users_id" value="{{ r.id }}"><input type="hidden" name="back" value="{{ back }}">
+                                 <button type="submit" name="shared" value="{{ r.shared ? '0' : '1' }}" class="btn btn-sm {{ r.shared ? 'btn-ghost-secondary' : 'btn-outline-purple' }} text-nowrap" title="{{ r.shared ? __('This account is a person: check it again', 'assetmatch') : __('Not a person: no longer proposed, several assets allowed', 'assetmatch') }}">
+                                    <i class="ti {{ r.shared ? 'ti-user' : 'ti-users-group' }} me-1" aria-hidden="true"></i>{{ r.shared ? __('Not shared', 'assetmatch') : __('Mark as shared', 'assetmatch') }}</button>
+                              </form>
+                           {% endif %}
+                        </td>
+                     {% endif %}
                   </tr>
                {% endfor %}
             </tbody>

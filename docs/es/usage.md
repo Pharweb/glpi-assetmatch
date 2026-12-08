@@ -8,11 +8,11 @@ El plugin no cambia nada en GLPI sin un clic de un administrador y una confirmac
 
 | Página | Qué muestra |
 | --- | --- |
-| Panel | Equipos controlados, porcentaje de equipos completos, anomalías abiertas por gravedad, material por recuperar, equipos mudos, garantías que vencen en 90 días; evolución en 30 días, 6 meses o 12 meses; reparto por regla, lugar y antigüedad; por entidad, las anomalías en equipos y las de personas. Un aviso recuerda elegir los estados de los equipos en servicio mientras no se haya hecho, otro indica las propuestas de conciliación por validar. |
+| Panel | Equipos controlados, porcentaje de equipos completos, anomalías abiertas por gravedad, material por recuperar, equipos mudos, garantías que vencen en 90 días; evolución en 30 días, 6 meses o 12 meses; reparto por regla, lugar y antigüedad; calidad de los datos (parte de los equipos con usuario, ubicación, n.º de serie utilizable, estado, inventario reciente y agente actualizado; cada línea abre la lista de los equipos afectados); por entidad, las anomalías en equipos y las de personas. Los mosaicos, las ubicaciones y las entidades abren la lista filtrada con un clic. Un aviso recuerda elegir los estados de los equipos en servicio mientras no se haya hecho, otro indica las propuestas de conciliación por validar. |
 | Personas | Para cada persona: ordenadores, teléfonos, tarjetas SIM, líneas y anomalías. La ficha de una persona distingue los equipos **asignados** de aquellos en los que el agente la ve **conectada**. |
-| Equipos | Todos los ordenadores y teléfonos con el usuario asignado, el usuario visto por el agente, el lugar, el estado, el último inventario y el agente de inventario (GLPI Agent o FusionInventory, con su versión). Filtros: sin usuario, usado por otra persona, con anomalías, mudo, inventariado por FusionInventory, sesión con una cuenta genérica, sin estado. |
+| Equipos | Todos los ordenadores y teléfonos con el usuario asignado, el usuario visto por el agente, el lugar, el estado, el último inventario y el agente de inventario (GLPI Agent o FusionInventory, con su versión). Filtros: anomalías (sin usuario, usado por otra persona, mudo, sesión genérica), calidad de los datos (completo, sin ubicación, sin n.º de serie utilizable, sin estado, agente obsoleto, FusionInventory), entidad, ubicación, estado. Orden por columna. |
 | Anomalías | Lista con filtros (estado, regla, gravedad, tipo) y las acciones. |
-| Propuestas | Para los equipos en servicio sin usuario, o todavía a nombre de una persona que se fue, la persona que más probablemente los tiene, con los indicios encontrados. Para aceptar o rechazar. |
+| Propuestas | Dos pestañas: usuarios por asignar (equipos sin usuario o a nombre de una persona que se fue, con la persona que más probablemente los tiene y los indicios encontrados) y ubicaciones por asignar (equipos sin ubicación cuyo usuario tiene una). Para aceptar o rechazar. |
 | Seguimiento | Registro de las acciones (quién, cuándo, antes y después), anomalías corregidas o resueltas, excepciones. |
 | Configuración | Reglas y umbrales por entidad, accesos por persona, esta guía, licencia. |
 
@@ -85,18 +85,30 @@ La página Propuestas busca, para cada equipo en servicio sin usuario o todavía
 | Sesión vista por el agente, por usuario o correo | 60 |
 | Usuario del teléfono en el MDM | 55 |
 | Sesión a nombre de la persona | 45 |
-| Apellido en el nombre del equipo (una sola persona activa lleva ese apellido) | 30 |
+| Equipo nombrado exactamente con el apellido (una sola persona lo lleva) | 40 |
+| Apellido en el nombre del equipo (una sola persona lo lleva) | 30 |
 | Usuario anterior en el historial del equipo | 20 |
 | Misma ubicación que el equipo (además de otro indicio) | 10 |
 | Ningún otro equipo de este tipo (además de otro indicio) | 10 |
 
-Una propuesta aparece a partir de 30 puntos. La confianza es alta a partir de 70, media a partir de 45, baja por debajo, o cuando una segunda persona queda a menos de 10 puntos (se indica entonces).
+Una propuesta aparece a partir de 30 puntos. La confianza es alta a partir de 70, media a partir de 45, baja por debajo. También es baja cuando una segunda persona queda a menos de 10 puntos, o cuando un indicio apunta a otra persona («Indicio contradictorio», con el indicio en cuestión). Cuando el último inventario es más antiguo que el umbral de equipos mudos, la confianza no pasa de «media» y una insignia «Indicio antiguo» lo señala.
 
-- **Aceptar** asigna el equipo a la persona en GLPI (derechos comprobados, historial del elemento conservado) y cierra las anomalías «sin usuario», «persona que se fue» y «usuario real distinto» de ese equipo.
+Nunca se proponen: las personas que se fueron, las cuentas marcadas como compartidas y las cuentas cuyo apellido es también el nombre de una entidad (por ejemplo «Accueil» + nombre del cliente).
+
+- **Aceptar** asigna el equipo a la persona en GLPI (derechos comprobados, historial del elemento conservado) y cierra las anomalías «sin usuario», «persona que se fue» y «usuario real distinto» de ese equipo. Con el interruptor «Dar también al equipo la ubicación de la persona», el equipo recibe a la vez la ubicación de la persona. Tras una aceptación, un enlace lleva al acta de entrega de la persona.
+- La pestaña **Ubicaciones por asignar** propone, para los equipos sin ubicación, la ubicación de su usuario.
 - **Rechazar**: esa persona ya no se propone para ese equipo. Un enlace al pie de la página vuelve a hacer las propuestas rechazadas.
 - Las casillas aceptan o rechazan varias propuestas a la vez. Cada decisión queda en Seguimiento › Acciones.
 
-Nada cambia en GLPI mientras no se acepte una propuesta.
+Nada cambia en GLPI mientras no se acepte una propuesta. La ficha de una persona muestra también las propuestas que le conciernen, con los mismos botones.
+
+## Cuentas compartidas
+
+Algunas cuentas de GLPI no son personas (ANIMATION, ATELIER, Accueil…, sindicatos, administrador). En la página Personas, el filtro «Cuentas probablemente compartidas» lista las cuentas sin nombre de pila, con un nombre genérico o el nombre de una entidad; «Marcar como compartida» (también en la ficha de la persona) las saca de las propuestas y de la regla «Varios equipos del mismo tipo». «No compartida» lo anula.
+
+## Exportación
+
+Las páginas Equipos, Anomalías y Propuestas se exportan en CSV (separador punto y coma, UTF-8), con los filtros en uso.
 
 ## Material por recuperar
 

@@ -62,7 +62,9 @@ final class Proposals
         return [
             'session'  => __('Session seen by the agent', 'assetmatch'),
             'session_name' => __('Session in the name of the person', 'assetmatch'),
-            'mdm'      => __('User in the MDM', 'assetmatch'),
+            'session_al' => __('Session on an account of the person (AccessLife)', 'assetmatch'),
+            'frequent' => __('Person seen most often over 30 days', 'assetmatch'),
+            'mdm'      => __('User in the MDM (Knox, Intune...)', 'assetmatch'),
             'name'     => __('Last name in the name of the asset', 'assetmatch'),
             'name_exact' => __('Asset named after the last name', 'assetmatch'),
             'history'  => __('Former user in the history of the asset', 'assetmatch'),
@@ -91,9 +93,9 @@ final class Proposals
     }
 
     /** Clues that point to a person by themselves (not only supporting). */
-    private const PRIMARY = ['session', 'session_name', 'mdm', 'name', 'history'];
+    private const PRIMARY = ['session', 'session_al', 'session_name', 'frequent', 'mdm', 'name', 'history'];
 
-    /** @var array{users: list<array<string, mixed>>, locations: list<array<string, mixed>>}|null */
+    /** @var array<string, list<array<string, mixed>>>|null */
     private static ?array $cache = null;
 
     /**
@@ -101,7 +103,7 @@ final class Proposals
      * user (or with a user who left), and from 0.4.1 a location for the
      * assets without a location whose user has one.
      *
-     * @return array{users: list<array<string, mixed>>, locations: list<array<string, mixed>>}
+     * @return array{users: list<array<string, mixed>>, locations: list<array<string, mixed>>, statuses: list<array<string, mixed>>}
      */
     public static function build(?Data $data = null): array
     {
@@ -148,10 +150,14 @@ final class Proposals
             }
         }
         $mdm = Mdm::match($assets['Phone'])['byPhone'];
+        // 0.5.0: computers of Intune, and their users.
+        $mdmComputers = Mdm::matchComputers($assets['Computer']);
 
         // Assets to look at: in use, not shared.
-        $todo  = [];
-        $noLoc = [];
+        $todo   = [];
+        $noLoc  = [];
+        $status = [];
+        $now    = time();
         foreach ($assets as $type => $rows) {
             $pool = Integrations::reservable($type, array_keys($rows));
             foreach ($rows as $id => $a) {
@@ -160,18 +166,31 @@ final class Proposals
                     continue;
                 }
                 $state = (int) $a['states_id'];
+                $seen  = (string) $a['seen'] !== '' ? strtotime((string) $a['seen']) : 0;
+                // 0.5.0: statuses to set (recent inventory without a status; silent for a year).
+                if ($state === 0 && (int) $a['is_dynamic'] === 1 && $seen >= $now - (int) $s['silent_days'] * DAY_TIMESTAMP && (int) $s['state_nostatus'] > 0) {
+                    $status[$type][(int) $id] = ['state' => (int) $s['state_nostatus'], 'why' => 'recent'];
+                } elseif ((int) $a['is_dynamic'] === 1 && $seen > 0 && $seen < $now - 365 * DAY_TIMESTAMP && (int) $s['state_silent'] > 0 && $state !== (int) $s['state_silent']
+                    && ($state === 0 || $s['states_active'] === [] || \in_array($state, $s['states_active'], true))) {
+                    $status[$type][(int) $id] = ['state' => (int) $s['state_silent'], 'why' => 'silent'];
+                }
                 if (($s['states_active'] !== [] && !\in_array($state, $s['states_active'], true)) || \in_array($state, $s['states_shared'], true) || isset($pool[$id])) {
                     continue;
                 }
+                if ((int) $a['locations_id'] === 0) {
+                    $noLoc[$type][(int) $id] = true;
+                }
                 $user = (int) $a['users_id'];
                 if ($user > 0 && $data->userPresent($user)) {
-                    if ((int) $a['locations_id'] === 0 && (int) ($data->user($user)['locations_id'] ?? 0) > 0 && !Shared::is($user)) {
-                        $noLoc[$type][(int) $id] = true;
-                    }
                     continue;
                 }
                 $todo[$type][(int) $id] = $user > 0 ? 'departed' : 'nouser';
             }
+        }
+        // 0.5.0: the person seen most often over 30 days.
+        $frequent = [];
+        foreach ($todo as $type => $ids) {
+            $frequent[$type] = Sessions::frequent($type, array_keys($ids));
         }
 
         // Former users, from the history of the assets (newest first).
@@ -201,7 +220,6 @@ final class Proposals
             }
         }
 
-        $now = time();
         $out = [];
         foreach ($todo as $type => $ids) {
             foreach ($ids as $id => $situation) {
@@ -217,11 +235,19 @@ final class Proposals
                 // Session of the agent.
                 $res = $data->resolve((string) $a['contact']);
                 if ($res['id'] > 0) {
-                    $clue($res['id'], $res['how'] === 'name' ? 'session_name' : 'session', $res['how'] === 'name' ? 45 : 60, (string) $a['contact']);
+                    $clue($res['id'], match ($res['how']) { 'name' => 'session_name', 'accesslife' => 'session_al', default => 'session' }, $res['how'] === 'name' ? 45 : 60, (string) $a['contact']);
                 }
-                // MDM.
+                // Person seen most often over 30 days (history of the sessions).
+                $fq = $frequent[$type][$id] ?? null;
+                if ($fq !== null && $fq['users_id'] > 0 && $fq['days'] >= 3) {
+                    $clue($fq['users_id'], 'frequent', $fq['days'] >= 10 ? 50 : 30, sprintf(__('%1$d days of %2$d', 'assetmatch'), $fq['days'], $fq['total']));
+                }
+                // MDM (Knox, Intune...).
                 if ($type === 'Phone' && isset($mdm[$id]) && (int) $mdm[$id]['users_id'] > 0) {
                     $clue((int) $mdm[$id]['users_id'], 'mdm', 55);
+                }
+                if ($type === 'Computer' && isset($mdmComputers[$id]) && (int) $mdmComputers[$id]['users_id'] > 0) {
+                    $clue((int) $mdmComputers[$id]['users_id'], 'mdm', 55, (string) $mdmComputers[$id]['user_text']);
                 }
                 // Last name in the name of the asset: 40 when it is the whole name, else 30.
                 $name = Data::norm((string) $a['name']);
@@ -317,17 +343,27 @@ final class Proposals
         $rank = ['high' => 0, 'medium' => 1, 'low' => 2];
         usort($out, static fn ($x, $y) => [$rank[$x['level']], -$x['score'], mb_strtolower($x['name'])] <=> [$rank[$y['level']], -$y['score'], mb_strtolower($y['name'])]);
 
-        // Locations: assets without a location whose user has one.
+        // Locations: assets without a location, from the network of their
+        // address (0.5.0) or else from their user.
         $locs = [];
         foreach ($noLoc as $type => $ids) {
+            $ips = $data->ips($type, array_keys($ids));
             foreach (array_keys($ids) as $id) {
                 $a   = $assets[$type][$id];
+                $s   = Settings::get((int) $a['entities_id']);
                 $uid = (int) $a['users_id'];
-                $lid = (int) ($data->user($uid)['locations_id'] ?? 0);
+                $ulid = $uid > 0 && $data->userPresent($uid) && !Shared::is($uid) ? (int) ($data->user($uid)['locations_id'] ?? 0) : 0;
+                $net = Network::assetLocation($ips[$id] ?? [], $s['networks']);
+                $lid = $net['location'] > 0 ? $net['location'] : $ulid;
                 if ($lid <= 0 || isset($rejected['location:' . $type . ':' . $id . ':' . $lid])) {
                     continue;
                 }
                 $locs[] = [
+                    'source'     => $net['location'] > 0 ? 'network' : 'user',
+                    'ip'         => $net['ip'],
+                    'cidr'       => $net['cidr'],
+                    'other_location' => $net['location'] > 0 && $ulid > 0 && $ulid !== $net['location'] && !$data->locationsRelated($ulid, $net['location']) ? $data->locationName($ulid) : '',
+                    'agree'      => $net['location'] > 0 && $ulid > 0 && ($ulid === $net['location'] || $data->locationsRelated($ulid, $net['location'])),
                     'kind'       => 'location',
                     'itemtype'   => $type,
                     'items_id'   => (int) $id,
@@ -338,8 +374,8 @@ final class Proposals
                     'type_icon'  => Data::typeIcon($type),
                     'serial'     => (string) $a['serial'],
                     'users_id'   => $uid,
-                    'user_name'  => $data->userName($uid),
-                    'user_url'   => Compat\Glpi::webDir() . '/front/person.php?id=' . $uid,
+                    'user_name'  => $uid > 0 ? $data->userName($uid) : '',
+                    'user_url'   => $uid > 0 ? Compat\Glpi::webDir() . '/front/person.php?id=' . $uid : '',
                     'location_id' => $lid,
                     'location_name' => $data->locationName($lid),
                     'seen'       => (string) $a['seen'] !== '' ? \Html::convDate((string) $a['seen']) : '',
@@ -348,7 +384,37 @@ final class Proposals
         }
         usort($locs, static fn ($x, $y) => [mb_strtolower($x['location_name']), mb_strtolower($x['name'])] <=> [mb_strtolower($y['location_name']), mb_strtolower($y['name'])]);
 
-        $result = ['users' => $out, 'locations' => $locs];
+        // 0.5.0: statuses to set.
+        $states = [];
+        foreach ($status as $type => $ids) {
+            foreach ($ids as $id => $st) {
+                $a = $assets[$type][$id];
+                if (isset($rejected['status:' . $type . ':' . $id . ':' . $st['state']])) {
+                    continue;
+                }
+                $states[] = [
+                    'kind'       => 'status',
+                    'itemtype'   => $type,
+                    'items_id'   => (int) $id,
+                    'entities_id' => (int) $a['entities_id'],
+                    'name'       => trim((string) $a['name']) !== '' ? (string) $a['name'] : sprintf(__('%1$s #%2$d', 'assetmatch'), Data::typeName($type), (int) $id),
+                    'url'        => Data::formUrl($type, (int) $id),
+                    'type_name'  => Data::typeName($type),
+                    'type_icon'  => Data::typeIcon($type),
+                    'serial'     => (string) $a['serial'],
+                    'location'   => $data->locationName((int) $a['locations_id']),
+                    'current_state' => (int) $a['states_id'],
+                    'current_state_name' => Data::stateName((int) $a['states_id']),
+                    'state_id'   => $st['state'],
+                    'state_name' => Data::stateName($st['state']),
+                    'why'        => $st['why'],
+                    'seen'       => (string) $a['seen'] !== '' ? \Html::convDate((string) $a['seen']) : '',
+                ];
+            }
+        }
+        usort($states, static fn ($x, $y) => [$x['why'], mb_strtolower($x['name'])] <=> [$y['why'], mb_strtolower($y['name'])]);
+
+        $result = ['users' => $out, 'locations' => $locs, 'statuses' => $states];
         if ($keep) {
             self::$cache = $result;
         }
@@ -361,7 +427,7 @@ final class Proposals
     {
         $b = self::build();
 
-        return \count($b['users']) + \count($b['locations']);
+        return \count($b['users']) + \count($b['locations']) + \count($b['statuses']);
     }
 
     /**
@@ -379,12 +445,12 @@ final class Proposals
      * given their location when asked); the anomalies on its user are
      * closed. '' when done, else the error.
      */
-    public static function accept(string $itemtype, int $id, int $users_id, int $from, ?Data $data = null, bool $withLocation = false): string
+    public static function accept(string $itemtype, int $id, int $users_id, int $from, ?Data $data = null, bool $withLocation = false, bool $auto = false): string
     {
         global $DB;
 
         $data ??= new Data();
-        $item = self::item($itemtype, $id);
+        $item = self::item($itemtype, $id, $auto);
         if (\is_string($item)) {
             return $item;
         }
@@ -411,15 +477,15 @@ final class Proposals
         $DB->update(Anomaly::TABLE, ['state' => 'fixed', 'date_end' => $now, 'users_id_editor' => (int) Session::getLoginUserID()], [
             'itemtype' => $itemtype, 'items_id' => $id, 'rule' => $rules, 'state' => Anomaly::ACTIVE,
         ]);
-        Anomaly::journal(['id' => 0, 'entities_id' => (int) $item->fields['entities_id'], 'rule' => 'proposal', 'itemtype' => $itemtype, 'items_id' => $id], 'proposal', $before, $changes);
+        Anomaly::journal(['id' => 0, 'entities_id' => (int) $item->fields['entities_id'], 'rule' => 'proposal', 'itemtype' => $itemtype, 'items_id' => $id], $auto ? 'proposal_auto' : 'proposal', $before, $changes);
 
         return '';
     }
 
-    /** Accepts a proposal of a location: the asset gets the location of its user. */
-    public static function acceptLocation(string $itemtype, int $id, int $locations_id): string
+    /** Accepts a proposal of a location: the asset gets the location of its network or of its user. */
+    public static function acceptLocation(string $itemtype, int $id, int $locations_id, bool $auto = false): string
     {
-        $item = self::item($itemtype, $id);
+        $item = self::item($itemtype, $id, $auto);
         if (\is_string($item)) {
             return $item;
         }
@@ -432,22 +498,89 @@ final class Proposals
         if (!$item->update(['id' => $id, 'locations_id' => $locations_id])) {
             return __('GLPI refused the change.', 'assetmatch');
         }
-        Anomaly::journal(['id' => 0, 'entities_id' => (int) $item->fields['entities_id'], 'rule' => 'proposal', 'itemtype' => $itemtype, 'items_id' => $id], 'proposal', ['locations_id' => 0], ['locations_id' => $locations_id]);
+        Anomaly::journal(['id' => 0, 'entities_id' => (int) $item->fields['entities_id'], 'rule' => 'proposal', 'itemtype' => $itemtype, 'items_id' => $id], $auto ? 'proposal_auto' : 'proposal', ['locations_id' => 0], ['locations_id' => $locations_id]);
 
         return '';
     }
 
+    /** 0.5.0 - Accepts a proposal of a status. */
+    public static function acceptStatus(string $itemtype, int $id, int $states_id, int $from): string
+    {
+        global $DB;
+
+        $item = self::item($itemtype, $id);
+        if (\is_string($item)) {
+            return $item;
+        }
+        if ((int) $item->fields['states_id'] !== $from) {
+            return __('The status of the asset changed since the proposal: run the analysis again.', 'assetmatch');
+        }
+        if ($states_id <= 0 || countElementsInTable('glpi_states', ['id' => $states_id]) === 0) {
+            return __('The proposed status no longer exists.', 'assetmatch');
+        }
+        if (!$item->update(['id' => $id, 'states_id' => $states_id])) {
+            return __('GLPI refused the change.', 'assetmatch');
+        }
+        $DB->update(Anomaly::TABLE, ['state' => 'fixed', 'date_end' => $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s'), 'users_id_editor' => (int) Session::getLoginUserID()], [
+            'itemtype' => $itemtype, 'items_id' => $id, 'rule' => $from === 0 ? ['no_status'] : ['silent'], 'state' => Anomaly::ACTIVE,
+        ]);
+        Anomaly::journal(['id' => 0, 'entities_id' => (int) $item->fields['entities_id'], 'rule' => 'proposal', 'itemtype' => $itemtype, 'items_id' => $id], 'proposal', ['states_id' => $from], ['states_id' => $states_id]);
+
+        return '';
+    }
+
+    /**
+     * 0.5.0 - Automatic acceptance, after the nightly analysis, in the
+     * entities that ask for it: the proposals of a person with a high
+     * confidence (no old nor contradicting clue) and the proposals of a
+     * location without contradiction. Written in the journal as automatic.
+     *
+     * @return array<int, list<string>> entity => lines of the summary
+     */
+    public static function autoAccept(): array
+    {
+        $data  = new Data();
+        self::$cache = null;
+        $built = self::build($data);
+        $done  = [];
+        foreach ($built['users'] as $p) {
+            $s = Settings::get((int) $p['entities_id']);
+            if (empty($s['auto_users']) || $p['level'] !== 'high' || $p['stale'] || $p['close']) {
+                continue;
+            }
+            // The location of the person only for an asset without a location:
+            // a location already written is never changed automatically.
+            $withLoc = !empty($s['auto_locations']) && (int) ($data->assets($p['itemtype'])[(int) $p['items_id']]['locations_id'] ?? 0) === 0;
+            if (self::accept($p['itemtype'], (int) $p['items_id'], (int) $p['users_id'], (int) $p['current'], $data, $withLoc, true) === '') {
+                $done[(int) $p['entities_id']][] = sprintf(__('%1$s assigned to %2$s', 'assetmatch'), $p['name'], $p['user_name']);
+            }
+        }
+        foreach ($built['locations'] as $p) {
+            $s = Settings::get((int) $p['entities_id']);
+            if (empty($s['auto_locations']) || $p['other_location'] !== '') {
+                continue;
+            }
+            if (self::acceptLocation($p['itemtype'], (int) $p['items_id'], (int) $p['location_id'], true) === '') {
+                $done[(int) $p['entities_id']][] = sprintf(__('%1$s placed in %2$s', 'assetmatch'), $p['name'], $p['location_name']);
+            }
+        }
+        self::$cache = null;
+
+        return $done;
+    }
+
     /** @return \CommonDBTM|string the asset, or the error */
-    private static function item(string $itemtype, int $id): \CommonDBTM|string
+    private static function item(string $itemtype, int $id, bool $auto = false): \CommonDBTM|string
     {
         if (!\in_array($itemtype, Settings::ASSET_TYPES, true)) {
             return __('Unknown action.', 'assetmatch');
         }
         $item = new $itemtype();
-        if (!$item->getFromDB($id) || !Session::haveAccessToEntity((int) $item->fields['entities_id'])) {
+        if (!$item->getFromDB($id) || (!$auto && !Session::haveAccessToEntity((int) $item->fields['entities_id']))) {
             return __('The item no longer exists.', 'assetmatch');
         }
-        if (!$item->can($id, UPDATE)) {
+        // The automatic acceptance (automatic action) runs without a session.
+        if (!$auto && !$item->can($id, UPDATE)) {
             return __('You cannot change this item in GLPI.', 'assetmatch');
         }
 
@@ -459,7 +592,7 @@ final class Proposals
     {
         global $DB;
 
-        if (!\in_array($itemtype, Settings::ASSET_TYPES, true) || $users_id <= 0 || !\in_array($kind, ['user', 'location'], true)) {
+        if (!\in_array($itemtype, Settings::ASSET_TYPES, true) || $users_id <= 0 || !\in_array($kind, ['user', 'location', 'status'], true)) {
             return __('Unknown action.', 'assetmatch');
         }
         $item = new $itemtype();
@@ -471,7 +604,7 @@ final class Proposals
             'users_id_editor' => (int) Session::getLoginUserID(),
             'date_creation'   => $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s'),
         ], ['itemtype' => $itemtype, 'items_id' => $id, 'kind' => $kind, 'users_id' => $users_id]);
-        Anomaly::journal(['id' => 0, 'entities_id' => (int) $item->fields['entities_id'], 'rule' => 'proposal', 'itemtype' => $itemtype, 'items_id' => $id], 'proposal_no', null, [($kind === 'location' ? 'rejected_location' : 'rejected') => $users_id]);
+        Anomaly::journal(['id' => 0, 'entities_id' => (int) $item->fields['entities_id'], 'rule' => 'proposal', 'itemtype' => $itemtype, 'items_id' => $id], 'proposal_no', null, [match ($kind) { 'location' => 'rejected_location', 'status' => 'rejected_status', default => 'rejected' } => $users_id]);
 
         return '';
     }

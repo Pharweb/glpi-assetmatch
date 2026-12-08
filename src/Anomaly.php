@@ -510,6 +510,7 @@ final class Anomaly
             'form_out'  => __('Return form', 'assetmatch'),
             'proposal'    => __('Proposal accepted', 'assetmatch'),
             'proposal_no' => __('Proposal turned down', 'assetmatch'),
+            'proposal_auto' => __('Proposal accepted automatically', 'assetmatch'),
             default     => $action,
         };
     }

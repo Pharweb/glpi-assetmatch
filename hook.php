@@ -33,6 +33,8 @@ use GlpiPlugin\Assetmatch\Licence;
 use GlpiPlugin\Assetmatch\Mdm;
 use GlpiPlugin\Assetmatch\Profile;
 use GlpiPlugin\Assetmatch\Proposals;
+use GlpiPlugin\Assetmatch\Report;
+use GlpiPlugin\Assetmatch\Sessions;
 use GlpiPlugin\Assetmatch\Settings;
 use GlpiPlugin\Assetmatch\Shared;
 use GlpiPlugin\Assetmatch\UserAccess;
@@ -224,6 +226,24 @@ function plugin_assetmatch_install(): bool
             ADD UNIQUE KEY `item_kind_value` (`itemtype`, `items_id`, `kind`, `users_id`)");
     }
 
+    // 0.5.0 - History of the sessions seen by the inventory agent (one line per asset, account and day).
+    $table = Sessions::TABLE;
+    if (!$DB->tableExists($table)) {
+        $DB->doQuery("CREATE TABLE `$table` (
+            `id` int {$key_sign} NOT NULL AUTO_INCREMENT,
+            `entities_id` int {$key_sign} NOT NULL DEFAULT '0',
+            `itemtype` varchar(100) NOT NULL DEFAULT '',
+            `items_id` int {$key_sign} NOT NULL DEFAULT '0',
+            `account` varchar(190) NOT NULL DEFAULT '',
+            `users_id` int {$key_sign} NOT NULL DEFAULT '0',
+            `day` date NOT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `item_account_day` (`itemtype`, `items_id`, `account`, `day`),
+            KEY `users_id` (`users_id`),
+            KEY `day` (`day`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC;");
+    }
+
     // Accesses by person.
     $table = UserAccess::TABLE;
     if (!$DB->tableExists($table)) {
@@ -250,6 +270,7 @@ function plugin_assetmatch_install(): bool
 
     Licence::registerCron();
     Analysis::registerCron();
+    Report::registerCron();
 
     return true;
 }
@@ -262,7 +283,7 @@ function plugin_assetmatch_uninstall(): bool
 {
     global $DB;
 
-    foreach ([Anomaly::TABLE, Anomaly::EXCEPTIONS, Anomaly::ACTIONS, Analysis::SNAPSHOTS, Settings::TABLE, UserAccess::TABLE, Mdm::CONNECTIONS, Mdm::DEVICES, Proposals::REJECTIONS] as $table) {
+    foreach ([Anomaly::TABLE, Anomaly::EXCEPTIONS, Anomaly::ACTIONS, Analysis::SNAPSHOTS, Settings::TABLE, UserAccess::TABLE, Mdm::CONNECTIONS, Mdm::DEVICES, Proposals::REJECTIONS, Sessions::TABLE] as $table) {
         if ($DB->tableExists($table)) {
             $DB->doQuery("DROP TABLE `$table`");
         }
@@ -270,7 +291,7 @@ function plugin_assetmatch_uninstall(): bool
     foreach (Profile::getAllRights() as $right) {
         ProfileRight::deleteProfileRights([$right['field']]);
     }
-    $DB->delete('glpi_crontasks', ['itemtype' => [Licence::class, Analysis::class]]);
+    $DB->delete('glpi_crontasks', ['itemtype' => [Licence::class, Analysis::class, Report::class]]);
     $DB->delete('glpi_configs', ['context' => 'plugin:assetmatch']);
 
     return true;
@@ -283,6 +304,7 @@ function plugin_assetmatch_item_purge(CommonDBTM $item): void
 {
     Anomaly::purgeItem($item::class, (int) $item->getID());
     Proposals::purgeItem($item::class, (int) $item->getID());
+    Sessions::purgeItem($item::class, (int) $item->getID());
     if ($item instanceof User) {
         Shared::purgeUser((int) $item->getID());
     }

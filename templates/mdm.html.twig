@@ -28,6 +28,8 @@
 {# Configuration > MDM. #}
 {% set form = current is not null or new %}
 {% set type = current ? current.type : new %}
+{% set tname = {'knox': 'Samsung Knox Manage', 'intune': 'Microsoft Intune (AccessLife)', 'csv': __('File exported from an MDM', 'assetmatch')} %}
+{% set ticon = {'knox': 'ti-cloud', 'intune': 'ti-brand-windows', 'csv': 'ti-file-spreadsheet'} %}
 
 {% if not form %}
    <div class="alert alert-info d-flex gap-2">
@@ -40,8 +42,8 @@
             <a href="{{ page }}?id={{ c.id }}" class="card card-link h-100">
                <div class="card-body">
                   <div class="d-flex align-items-center gap-2 mb-2">
-                     <span class="avatar bg-indigo-lt"><i class="ti {{ c.type == 'knox' ? 'ti-cloud' : 'ti-file-spreadsheet' }} fs-2" aria-hidden="true"></i></span>
-                     <div class="flex-grow-1"><div class="fw-bold">{{ c.name }}</div><div class="small text-secondary">{{ c.type == 'knox' ? 'Samsung Knox Manage' : __('File exported from an MDM', 'assetmatch') }}</div></div>
+                     <span class="avatar bg-indigo-lt"><i class="ti {{ ticon[c.type] ?? 'ti-cloud' }} fs-2" aria-hidden="true"></i></span>
+                     <div class="flex-grow-1"><div class="fw-bold">{{ c.name }}</div><div class="small text-secondary">{{ tname[c.type] ?? c.type }}</div></div>
                      {% if not c.is_active %}<span class="badge bg-secondary-lt">{{ __('Paused', 'assetmatch') }}</span>{% endif %}
                   </div>
                   {% if c.last_error %}<div class="small text-danger mb-1"><i class="ti ti-alert-circle me-1" aria-hidden="true"></i>{{ c.last_error|length > 140 ? c.last_error|slice(0, 140) ~ '…' : c.last_error }}</div>{% endif %}
@@ -54,6 +56,7 @@
          <div class="card h-100 border-dashed">
             <div class="card-body d-flex flex-column gap-2 justify-content-center">
                <a href="{{ page }}?new=knox" class="btn btn-outline-primary"><i class="ti ti-cloud me-1" aria-hidden="true"></i>{{ __('Add Samsung Knox Manage', 'assetmatch') }}</a>
+               {% if accesslife_connections is not empty %}<a href="{{ page }}?new=intune" class="btn btn-outline-primary"><i class="ti ti-brand-windows me-1" aria-hidden="true"></i>{{ __('Add Microsoft Intune (with AccessLife)', 'assetmatch') }}</a>{% endif %}
                <a href="{{ page }}?new=csv" class="btn btn-outline-secondary"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>{{ __('Add a file exported from an MDM', 'assetmatch') }}</a>
                <div class="small text-secondary text-center">{{ __('The connection belongs to the active entity: %s.', 'assetmatch')|format(entity_name) }}</div>
             </div>
@@ -68,7 +71,7 @@
             <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="id" value="{{ current ? current.id : 0 }}">
             <input type="hidden" name="type" value="{{ type }}">
-            <div class="card-header"><h3 class="card-title"><i class="ti {{ type == 'knox' ? 'ti-cloud' : 'ti-file-spreadsheet' }} me-2" aria-hidden="true"></i>{{ type == 'knox' ? 'Samsung Knox Manage' : __('File exported from an MDM', 'assetmatch') }}</h3></div>
+            <div class="card-header"><h3 class="card-title"><i class="ti {{ ticon[type] ?? 'ti-cloud' }} me-2" aria-hidden="true"></i>{{ tname[type] ?? type }}</h3></div>
             <div class="card-body">
                <div class="mb-3">
                   <label class="form-label" for="am-name">{{ __('Name', 'assetmatch') }}</label>
@@ -98,6 +101,15 @@
                      <input type="password" id="am-secret" name="secret" value="" class="form-control" autocomplete="new-password" placeholder="{{ current and current.secret ? __('Kept: type only to change it', 'assetmatch') : '' }}">
                      <div class="form-hint">{{ __('Kept encrypted with the key of GLPI, never shown again.', 'assetmatch') }}</div>
                   </div>
+               {% elseif type == 'intune' %}
+                  <div class="mb-3">
+                     <label class="form-label" for="am-al">{{ __('Microsoft 365 connection of AccessLife', 'assetmatch') }}</label>
+                     <select id="am-al" name="accesslife" class="form-select" required>
+                        {% for k, l in accesslife_connections %}<option value="{{ k }}" {{ current and current.login == k ~ '' ? 'selected' : '' }}>{{ l }}</option>{% endfor %}
+                     </select>
+                     <div class="form-hint">{{ __('Intune is read with the application of this connection: nothing is stored here. The application needs the permission DeviceManagementManagedDevices.Read.All (Microsoft Graph, application, consent of an administrator).', 'assetmatch') }}</div>
+                  </div>
+                  <p class="text-secondary small">{{ __('Phones are matched by IMEI or serial number, computers by serial number. The user of Intune counts as a clue of the proposals.', 'assetmatch') }}</p>
                {% else %}
                   <p class="text-secondary small">{{ __('Export the list of the devices from your MDM as CSV (separator ; or ,), then import it below once the connection is saved. The columns are found by their names: IMEI, serial number, model, user (login or e-mail), phone number, last contact. Import a new file to update.', 'assetmatch') }}</p>
                {% endif %}
@@ -125,7 +137,7 @@
                   <form method="post" action="{{ page }}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
                      <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
                      <input type="hidden" name="id" value="{{ current.id }}">
-                     {% if current.type == 'knox' %}
+                     {% if current.type != 'csv' %}
                         <button type="submit" name="test" value="1" class="btn btn-outline-secondary"><i class="ti ti-plug-connected me-1" aria-hidden="true"></i>{{ __('Test the connection', 'assetmatch') }}</button>
                         <button type="submit" name="sync" value="1" class="btn btn-outline-primary"><i class="ti ti-refresh me-1" aria-hidden="true"></i>{{ __('Read the devices now', 'assetmatch') }}</button>
                         <div class="small text-secondary w-100">{{ __('Read again every night before the analysis. The test shows the fields sent by your server, to check that IMEI, serial number and user are found.', 'assetmatch') }}</div>

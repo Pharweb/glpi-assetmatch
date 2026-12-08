@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.4.1\n"
+"Project-Id-Version: AssetMatch 0.5.0\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,6 +14,16 @@ msgid "%1$d asset of type %2$s."
 msgid_plural "%1$d assets of type %2$s."
 msgstr[0] "%1$d equipo de tipo %2$s."
 msgstr[1] "%1$d equipos de tipo %2$s."
+
+#: src/Report.php
+#, php-format
+msgid "%1$d assets, %2$d open anomalies (%3$d high), %4$d proposals to check."
+msgstr "%1$d equipos, %2$d anomalías abiertas (%3$d altas), %4$d propuestas por revisar."
+
+#: src/Proposals.php
+#, php-format
+msgid "%1$d days of %2$d"
+msgstr "%1$d días de %2$d"
 
 #: templates/mdm.html.twig
 #, php-format
@@ -39,6 +49,21 @@ msgstr "%1$s n.º %2$d"
 #, php-format
 msgid "%1$s (%2$d times)"
 msgstr "%1$s (%2$d veces)"
+
+#: src/Proposals.php
+#, php-format
+msgid "%1$s assigned to %2$s"
+msgstr "%1$s asignado a %2$s"
+
+#: src/Proposals.php
+#, php-format
+msgid "%1$s placed in %2$s"
+msgstr "%1$s ubicado en %2$s"
+
+#: src/Report.php
+#, php-format
+msgid "%1$s — situation on %2$s"
+msgstr "%1$s — situación a %2$s"
 
 #: src/Names.php
 #, php-format
@@ -122,6 +147,13 @@ msgid_plural "%d phones"
 msgstr[0] "%d teléfono"
 msgstr[1] "%d teléfonos"
 
+#: src/Analysis.php
+#, php-format
+msgid "%d proposal accepted automatically"
+msgid_plural "%d proposals accepted automatically"
+msgstr[0] "%d propuesta aceptada automáticamente"
+msgstr[1] "%d propuestas aceptadas automáticamente"
+
 #: front/proposals.php
 #, php-format
 msgid "%d proposal accepted: the asset is changed."
@@ -152,10 +184,10 @@ msgstr[1] "%d propuestas rechazadas."
 
 #: templates/dashboard.html.twig
 #, php-format
-msgid "%d reconciliation proposal to check: a user or a location found from the clues of GLPI."
-msgid_plural "%d reconciliation proposals to check: users and locations found from the clues of GLPI."
-msgstr[0] "%d propuesta de conciliación por validar: un usuario o una ubicación encontrados a partir de los indicios de GLPI."
-msgstr[1] "%d propuestas de conciliación por validar: usuarios y ubicaciones encontrados a partir de los indicios de GLPI."
+msgid "%d reconciliation proposal to check: a user, a location or a status found from the clues of GLPI."
+msgid_plural "%d reconciliation proposals to check: users, locations and statuses found from the clues of GLPI."
+msgstr[0] "%d propuesta de conciliación por revisar: un usuario, una ubicación o un estado deducido de los indicios de GLPI."
+msgstr[1] "%d propuestas de conciliación por revisar: usuarios, ubicaciones y estados deducidos de los indicios de GLPI."
 
 #: src/Names.php
 #, php-format
@@ -239,12 +271,16 @@ msgid "A phone in use, in an entity covered by an MDM, is not managed in it: it 
 msgstr "Un teléfono en uso, en una entidad cubierta por un MDM, no está gestionado en él: escapa a la gestión remota."
 
 #: templates/proposals.html.twig
-msgid "A proposal appears when an asset in use has no location and its user has one."
-msgstr "Aparece una propuesta cuando un equipo en servicio no tiene ubicación y su usuario sí."
+msgid "A proposal appears when an asset in use has no location and its network or its user has one."
+msgstr "Aparece una propuesta cuando un equipo en servicio no tiene ubicación y su red o su usuario sí la tiene."
 
 #: templates/proposals.html.twig
 msgid "A proposal appears when an asset in use has no user, or a user who left, and a clue points to one person."
 msgstr "Aparece una propuesta cuando un equipo en servicio no tiene usuario, o tiene un usuario que se fue, y un indicio apunta a una persona."
+
+#: templates/proposals.html.twig
+msgid "A proposal appears when the statuses of the assets without a status and of the silent assets are chosen in the configuration."
+msgstr "Aparece una propuesta cuando los estados de los equipos sin estado y de los equipos silenciosos están elegidos en la configuración."
 
 #: src/Rules.php
 msgid "A SIM card linked to a line is placed in no device: it may be lost or forgotten in a drawer."
@@ -266,10 +302,6 @@ msgstr "Ya existe un ticket para esta anomalía."
 msgid "Accept"
 msgstr "Aceptar"
 
-#: templates/proposals.html.twig
-msgid "Accepting gives the asset the location of its user in GLPI. Nothing changes until you accept."
-msgstr "Aceptar da al equipo la ubicación de su usuario en GLPI. Nada cambia hasta que acepte."
-
 #: front/access.php
 msgid "Access removed: the person follows their GLPI profile again."
 msgstr "Acceso retirado: la persona vuelve a seguir su perfil GLPI."
@@ -285,6 +317,10 @@ msgstr "Accesos por perfil GLPI"
 #: src/Menu.php templates/access.html.twig
 msgid "Accesses by person"
 msgstr "Accesos por persona"
+
+#: src/Mdm.php
+msgid "AccessLife is not active, or its version cannot read Intune."
+msgstr "AccessLife no está activo, o su versión no puede leer Intune."
 
 #: templates/access.html.twig
 msgid "According to the profile"
@@ -326,9 +362,21 @@ msgstr "Activa"
 msgid "Add a file exported from an MDM"
 msgstr "Añadir un archivo exportado de un MDM"
 
+#: templates/settings.html.twig
+msgid "Add a network"
+msgstr "Añadir una red"
+
+#: templates/mdm.html.twig
+msgid "Add Microsoft Intune (with AccessLife)"
+msgstr "Añadir Microsoft Intune (con AccessLife)"
+
 #: templates/mdm.html.twig
 msgid "Add Samsung Knox Manage"
 msgstr "Añadir Samsung Knox Manage"
+
+#: front/export.php
+msgid "Address"
+msgstr "Dirección"
 
 #: templates/forms.html.twig
 msgid "Address and contact"
@@ -394,6 +442,10 @@ msgstr "Un equipo en un estado activo no tiene usuario en GLPI: nadie es respons
 #: src/Rules.php
 msgid "An asset sent by the inventory agent has not been inventoried for longer than the threshold: it may be off, lost or out of use."
 msgstr "Un equipo enviado por el agente de inventario no se ha inventariado desde hace más que el umbral: puede estar apagado, perdido o fuera de servicio."
+
+#: templates/settings.html.twig
+msgid "An asset whose address is in one of these networks is at its location: proposals of a location for the assets without one, and the anomaly “Location different from the one of its network”. The most precise network wins."
+msgstr "Un equipo cuya dirección está en una de estas redes está en su ubicación: propuestas de ubicación para los equipos sin ella, y la anomalía «Ubicación distinta de la de su red». Prevalece la red más precisa."
 
 #: templates/followup.html.twig
 msgid "An exception sets a rule aside for good on one item (a shared computer, a person allowed two phones)."
@@ -477,7 +529,7 @@ msgstr "Equipo: %1$s — usuario: %2$s."
 msgid "AssetMatch works alone. When one of these plugins is active, the reconciliation reads its data (never writes in it) to show more on the pages and to check more rules."
 msgstr "AssetMatch funciona solo. Cuando uno de estos plugins está activo, la conciliación lee sus datos (sin escribir nunca en ellos) para mostrar más en las páginas y controlar más reglas."
 
-#: src/Menu.php templates/assets.html.twig templates/dashboard.html.twig
+#: src/Menu.php src/Report.php templates/assets.html.twig templates/dashboard.html.twig
 msgid "Assets"
 msgstr "Equipos"
 
@@ -498,8 +550,16 @@ msgid "Assets open to reservations, shown as shared: they are not expected to ha
 msgstr "Equipos abiertos a reservas, tratados como compartidos: no necesitan usuario."
 
 #: templates/proposals.html.twig
-msgid "Assets without a location whose user has one"
-msgstr "Equipos sin ubicación cuyo usuario tiene una"
+msgid "Assets whose status does not say what they are"
+msgstr "Equipos cuyo estado no dice en qué situación están"
+
+#: templates/proposals.html.twig
+msgid "Assets without a location"
+msgstr "Equipos sin ubicación"
+
+#: src/Report.php
+msgid "assets-report"
+msgstr "informe-equipos"
 
 #: templates/proposals.html.twig
 #, php-format
@@ -517,6 +577,10 @@ msgstr "Asígnelo al usuario detectado, o a la persona que lo tiene."
 #: src/Rules.php
 msgid "Assign the asset to the person who really uses it, or set an exception if it is shared."
 msgstr "Asigne el equipo a la persona que realmente lo usa, o ponga una excepción si es compartido."
+
+#: templates/settings.html.twig
+msgid "Assign the users proposed with a high confidence"
+msgstr "Asignar los usuarios propuestos con confianza alta"
 
 #: src/Rules.php
 msgid "Assign to the detected user"
@@ -544,6 +608,10 @@ msgstr "Asignado a %s"
 msgid "Assigned user"
 msgstr "Usuario asignado"
 
+#: templates/settings.html.twig
+msgid "Automatic acceptance of the proposals"
+msgstr "Aceptación automática de las propuestas"
+
 #: templates/followup.html.twig
 msgid "By"
 msgstr "Por"
@@ -555,6 +623,10 @@ msgstr "Por entidad"
 #: templates/followup.html.twig
 msgid "Change"
 msgstr "Cambio"
+
+#: src/Report.php
+msgid "Check"
+msgstr "Control"
 
 #: src/Licence.php
 msgid "Check of the licence key"
@@ -571,6 +643,10 @@ msgstr "Compruebe el ID de cliente (con @ y el tenant), la contraseña y la regi
 #: src/Rules.php
 msgid "Check where the asset is, then align the location of the asset or of the user."
 msgstr "Compruebe dónde está el equipo y alinee el lugar del equipo o del usuario."
+
+#: src/Rules.php
+msgid "Check where the asset is, then give it the location of its network, or correct the networks in the configuration."
+msgstr "Compruebe dónde está el equipo y asígnele la ubicación de su red, o corrija las redes en la configuración."
 
 #: templates/settings.html.twig
 msgid "Checks"
@@ -591,6 +667,15 @@ msgstr "Elija primero en la configuración el estado de los equipos sin estado."
 #: src/Fix.php
 msgid "Choose first the status for silent assets in the configuration."
 msgstr "Elija primero el estado de los equipos mudos en la configuración."
+
+#: src/Settings.php
+#, php-format
+msgid "Choose the location of the network %s."
+msgstr "Elija la ubicación de la red %s."
+
+#: src/Mdm.php
+msgid "Choose the Microsoft 365 connection of AccessLife."
+msgstr "Elija la conexión Microsoft 365 de AccessLife."
 
 #: src/Mdm.php
 msgid "Choose the server of Knox Manage (region), or type an https address."
@@ -638,7 +723,7 @@ msgstr "Indicios"
 msgid "Colour"
 msgstr "Color"
 
-#: templates/assets.html.twig templates/dashboard.html.twig
+#: src/Report.php templates/assets.html.twig templates/dashboard.html.twig
 msgid "Complete"
 msgstr "Completo"
 
@@ -768,6 +853,10 @@ msgstr "Creado en Knox Manage (Setting › Open API); seguido de @ y el nombre d
 msgid "Created or updated by the inventory, without a status."
 msgstr "Creado o actualizado por el inventario, sin estado."
 
+#: src/Report.php
+msgid "Criterion"
+msgstr "Criterio"
+
 #: templates/mdm.html.twig
 msgid "CSV file"
 msgstr "Archivo CSV"
@@ -845,9 +934,21 @@ msgstr "No volver a proponer esta ubicación para este equipo"
 msgid "Do not propose this person again for this asset"
 msgstr "No volver a proponer a esta persona para este equipo"
 
+#: templates/proposals.html.twig
+msgid "Do not propose this status again for this asset"
+msgstr "No volver a proponer este estado para este equipo"
+
+#: templates/settings.html.twig
+msgid "Done by the nightly analysis. Each change is written in the journal of the plugin and in the history of the asset, and a summary goes to the address of the alerts."
+msgstr "Lo hace el análisis nocturno. Cada cambio queda en el registro del plugin y en el historial del equipo, y se envía un resumen a la dirección de las alertas."
+
 #: templates/settings.html.twig
 msgid "E-mail address"
 msgstr "Dirección de correo"
+
+#: templates/settings.html.twig
+msgid "E-mail addresses, separated by commas"
+msgstr "Direcciones de correo, separadas por comas"
 
 #: src/Mdm.php
 msgid "Empty or unreadable file."
@@ -909,6 +1010,10 @@ msgstr "Todas las personas con estos perfiles tienen estos niveles, salvo cuando
 #: templates/dashboard.html.twig
 msgid "Evolution"
 msgstr "Evolución"
+
+#: src/Report.php
+msgid "Evolution over six months"
+msgstr "Evolución en seis meses"
 
 #: templates/settings.html.twig
 msgid "Example"
@@ -1023,6 +1128,10 @@ msgstr "Encontrado por el nombre de la sesión"
 msgid "French aliases: {NOM}, {Nom}, {nom}, {PRENOM}, {Prenom}, {prenom}, {P}, {p}, {IDENTIFIANT}, {identifiant}, {LIEU}."
 msgstr "Alias en francés: {NOM}, {Nom}, {nom}, {PRENOM}, {Prenom}, {prenom}, {P}, {p}, {IDENTIFIANT}, {identifiant}, {LIEU}."
 
+#: front/export.php templates/proposals.html.twig
+msgid "From"
+msgstr "Según"
+
 #: templates/dashboard.html.twig
 msgid "From the purchase date, else the date in service, else the creation of the form."
 msgstr "Según la fecha de compra, si no la de puesta en servicio, si no la creación de la ficha."
@@ -1060,6 +1169,11 @@ msgstr "Recupere el material, luego quite la asignación y ponga el estado elegi
 msgid "Give %1$s the location %2$s"
 msgstr "Dar a %1$s la ubicación %2$s"
 
+#: templates/proposals.html.twig
+#, php-format
+msgid "Give %1$s the status %2$s"
+msgstr "Dar a %1$s el estado %2$s"
+
 #: src/Mdm.php
 msgid "Give a name to the connection."
 msgstr "Dé un nombre a la conexión."
@@ -1069,8 +1183,16 @@ msgid "Give an access"
 msgstr "Dar un acceso"
 
 #: templates/proposals.html.twig
-msgid "Give each selected asset the location of its user in GLPI?"
-msgstr "¿Dar a cada equipo seleccionado la ubicación de su usuario en GLPI?"
+msgid "Give each selected asset the proposed location in GLPI?"
+msgstr "¿Dar en GLPI la ubicación propuesta a cada equipo seleccionado?"
+
+#: templates/proposals.html.twig
+msgid "Give each selected asset the proposed status in GLPI?"
+msgstr "¿Dar en GLPI el estado propuesto a cada equipo seleccionado?"
+
+#: src/Rules.php
+msgid "Give the asset the location of its network"
+msgstr "Dar al equipo la ubicación de su red"
 
 #: src/Rules.php
 msgid "Give the asset the location of its user"
@@ -1100,6 +1222,11 @@ msgstr "GLPI rechazó el cambio."
 #, php-format
 msgid "GLPI right: %s"
 msgstr "Derecho GLPI: %s"
+
+#: src/Names.php
+#, php-format
+msgid "GLPI: %1$s — network %2$s (%3$s): %4$s."
+msgstr "GLPI: %1$s — red %2$s (%3$s): %4$s."
 
 #: src/Licence.php
 #, php-format
@@ -1135,9 +1262,13 @@ msgstr "Actas de entrega"
 msgid "Head office"
 msgstr "Sede"
 
-#: src/Proposals.php src/Rules.php
+#: src/Proposals.php src/Report.php src/Rules.php
 msgid "High"
 msgstr "Alta"
+
+#: src/Report.php
+msgid "High anomalies to handle first"
+msgstr "Anomalías altas que tratar primero"
 
 #: src/Forms.php
 msgid "I, the undersigned {person}, acknowledge that on {date} I received the equipment listed below, in working order, made available by {organisation} for my work. I undertake to take care of it, not to give or lend it to anyone, to report at once any failure, loss or theft, and to give it back at the end of my assignment or on request."
@@ -1222,6 +1353,15 @@ msgstr "Integraciones"
 msgid "Integrations saved. They apply from the next analysis."
 msgstr "Integraciones guardadas. Se aplican desde el próximo análisis."
 
+#: src/Mdm.php
+#, php-format
+msgid "Intune could not be read: %s"
+msgstr "No se pudo leer Intune: %s"
+
+#: templates/mdm.html.twig
+msgid "Intune is read with the application of this connection: nothing is stored here. The application needs the permission DeviceManagementManagedDevices.Read.All (Microsoft Graph, application, consent of an administrator)."
+msgstr "Intune se lee con la aplicación de esta conexión: aquí no se guarda nada. La aplicación necesita el permiso DeviceManagementManagedDevices.Read.All (Microsoft Graph, aplicación, consentimiento de un administrador)."
+
 #: templates/assets.html.twig
 msgid "Inventoried by FusionInventory"
 msgstr "Inventariado por FusionInventory"
@@ -1229,6 +1369,14 @@ msgstr "Inventariado por FusionInventory"
 #: src/Dashboard.php
 msgid "Inventoried recently"
 msgstr "Inventariado recientemente"
+
+#: templates/proposals.html.twig
+msgid "Inventoried recently without a status: the status of the assets without a status; silent for more than a year: the status of the silent assets (both chosen in the configuration). Nothing changes until you accept."
+msgstr "Inventariado recientemente sin estado: el estado de los equipos sin estado; silencioso desde hace más de un año: el estado de los equipos silenciosos (ambos elegidos en la configuración). Nada cambia hasta que acepte."
+
+#: front/export.php templates/proposals.html.twig
+msgid "Inventoried recently, without a status"
+msgstr "Inventariado recientemente, sin estado"
 
 #: front/export.php templates/assets.html.twig templates/item_tab.html.twig templates/person_body.html.twig
 msgid "Inventory agent"
@@ -1255,7 +1403,7 @@ msgstr "N.º de inventario"
 msgid "Inventory: %s"
 msgstr "Inventario: %s"
 
-#: front/export.php src/Forms.php templates/anomalies.html.twig templates/followup.html.twig templates/form.html.twig
+#: front/export.php src/Forms.php src/Report.php templates/anomalies.html.twig templates/followup.html.twig templates/form.html.twig
 msgid "Item"
 msgstr "Elemento"
 
@@ -1295,6 +1443,10 @@ msgstr "Tipo de acta"
 #: src/Guide.php
 msgid "Language of the guide"
 msgstr "Idioma de la guía"
+
+#: src/Report.php
+msgid "Last analysis of each month. Complete: assets without any open anomaly."
+msgstr "Último análisis de cada mes. Completo: equipos sin ninguna anomalía abierta."
 
 #: templates/dashboard.html.twig
 #, php-format
@@ -1418,9 +1570,13 @@ msgstr "Vincule la tarjeta SIM a su línea en los componentes del dispositivo."
 msgid "Link to the place of each asset on the plan of its location."
 msgstr "Enlace al sitio de cada equipo en el plano de su lugar."
 
-#: front/export.php src/Forms.php templates/assets.html.twig templates/people.html.twig
+#: front/export.php src/Forms.php templates/assets.html.twig templates/people.html.twig templates/settings.html.twig
 msgid "Location"
 msgstr "Lugar"
+
+#: src/Rules.php
+msgid "Location different from its network"
+msgstr "Ubicación distinta de la de su red"
 
 #: src/Rules.php
 msgid "Location different from the user’s"
@@ -1435,12 +1591,16 @@ msgstr "Ubicación que ya no se propondrá: %s"
 msgid "Location of the person"
 msgstr "Lugar de la persona"
 
+#: front/export.php templates/proposals.html.twig
+msgid "Location of the user"
+msgstr "Ubicación del usuario"
+
 #: src/Names.php
 #, php-format
 msgid "Location: %1$s → %2$s"
 msgstr "Lugar: %1$s → %2$s"
 
-#: templates/proposals.html.twig
+#: src/Report.php templates/proposals.html.twig
 msgid "Locations to set"
 msgstr "Ubicaciones por asignar"
 
@@ -1517,13 +1677,38 @@ msgstr "Media"
 msgid "Merge or delete the duplicate form in GLPI."
 msgstr "Fusione o elimine la ficha duplicada en GLPI."
 
+#: templates/mdm.html.twig
+msgid "Microsoft 365 connection of AccessLife"
+msgstr "Conexión Microsoft 365 de AccessLife"
+
 #: templates/settings.html.twig
 msgid "Minimum version of GLPI Agent"
 msgstr "Versión mínima de GLPI Agent"
 
+#: src/Report.php
+msgid "Missing"
+msgstr "Faltan"
+
 #: templates/mdm.html.twig
 msgid "Missing in GLPI"
 msgstr "Ausente de GLPI"
+
+#: src/Report.php
+msgid "Month"
+msgstr "Mes"
+
+#: src/Report.php
+msgid "Monthly report of the assets"
+msgstr "Informe mensual de los equipos"
+
+#: src/Report.php
+msgid "Monthly report of the assets (PDF by e-mail)"
+msgstr "Informe mensual de los equipos (PDF por correo)"
+
+#: src/Report.php
+#, php-format
+msgid "Monthly report of the assets — %s"
+msgstr "Informe mensual de los equipos — %s"
 
 #: src/Forms.php templates/mdm.html.twig
 msgid "Name"
@@ -1575,6 +1760,19 @@ msgstr "Nombres sin acentos, espacios cambiados por guiones"
 #: templates/settings.html.twig
 msgid "Naming rules"
 msgstr "Reglas de nombres"
+
+#: templates/settings.html.twig
+msgid "Network"
+msgstr "Red"
+
+#: front/export.php templates/proposals.html.twig
+#, php-format
+msgid "Network %1$s (%2$s)"
+msgstr "Red %1$s (%2$s)"
+
+#: templates/settings.html.twig
+msgid "Networks of the locations"
+msgstr "Redes de las ubicaciones"
 
 #: templates/mdm.html.twig
 msgid "Never read"
@@ -1672,6 +1870,10 @@ msgstr "No se encontró columna de IMEI ni de n.º de serie: el archivo necesita
 msgid "No inventory for longer than the threshold"
 msgstr "Sin inventario desde hace más que el umbral"
 
+#: front/export.php templates/proposals.html.twig
+msgid "No inventory for more than a year"
+msgstr "Sin inventario desde hace más de un año"
+
 #: src/Licence.php
 msgid "No key typed: the plugin does not work until a key is typed."
 msgstr "No se ha introducido ninguna clave: el plugin no funciona hasta que se introduzca una."
@@ -1684,6 +1886,10 @@ msgstr "Sin línea"
 msgid "No line."
 msgstr "Ninguna línea."
 
+#: templates/settings.html.twig
+msgid "No location in GLPI for this entity yet."
+msgstr "Todavía no hay ubicaciones en GLPI para esta entidad."
+
 #: templates/forms.html.twig
 msgid "No logo"
 msgstr "Sin logotipo"
@@ -1692,7 +1898,7 @@ msgstr "Sin logotipo"
 msgid "no matching GLPI user"
 msgstr "ningún usuario de GLPI correspondiente"
 
-#: templates/dashboard.html.twig
+#: src/Report.php templates/dashboard.html.twig
 msgid "No open anomaly."
 msgstr "Ninguna anomalía abierta."
 
@@ -1732,7 +1938,7 @@ msgstr "Ninguna tarjeta SIM está vinculada a esta línea: puede que no se use p
 msgid "No SIM card."
 msgstr "Ninguna tarjeta SIM."
 
-#: front/export.php templates/assets.html.twig
+#: front/export.php templates/assets.html.twig templates/proposals.html.twig
 msgid "No status"
 msgstr "Sin estado"
 
@@ -1793,6 +1999,10 @@ msgstr "Número"
 msgid "Old clue"
 msgstr "Indicio antiguo"
 
+#: templates/settings.html.twig
+msgid "On the first day of each month: quality of the data, evolution, anomalies and proposals of this entity and its sub-entities. Empty: no report. It can be downloaded at any time from the dashboard."
+msgstr "El primer día de cada mes: calidad de los datos, evolución, anomalías y propuestas de esta entidad y sus subentidades. Vacío: sin informe. Se puede descargar en cualquier momento desde el panel."
+
 #: templates/macros.html.twig
 msgid "On the plan"
 msgstr "En el plano"
@@ -1817,7 +2027,15 @@ msgstr "Solo una anomalía abierta puede ignorarse."
 msgid "Only the GLPI profiles give access to the plugin."
 msgstr "Solo los perfiles GLPI dan acceso al plugin."
 
-#: src/Anomaly.php
+#: templates/settings.html.twig
+msgid "Only when no clue is old and no other person comes close. The others stay to check by hand."
+msgstr "Solo cuando ningún indicio es antiguo y ninguna otra persona se acerca. Los demás quedan por revisar a mano."
+
+#: templates/settings.html.twig
+msgid "Only when the network and the user do not disagree. A location already written is never changed."
+msgstr "Solo cuando la red y el usuario no se contradicen. Una ubicación ya registrada nunca se cambia."
+
+#: src/Anomaly.php src/Report.php
 msgid "Open"
 msgstr "Abierta"
 
@@ -1825,9 +2043,13 @@ msgstr "Abierta"
 msgid "Open again"
 msgstr "Reabrir"
 
-#: templates/dashboard.html.twig
+#: src/Report.php templates/dashboard.html.twig
 msgid "Open anomalies"
 msgstr "Anomalías abiertas"
+
+#: src/Report.php
+msgid "Open anomalies by check"
+msgstr "Anomalías abiertas por control"
 
 #: templates/dashboard.html.twig
 msgid "Open anomalies by rule"
@@ -1885,6 +2107,10 @@ msgstr "Patrón"
 msgid "Paused"
 msgstr "En pausa"
 
+#: templates/dashboard.html.twig
+msgid "PDF report"
+msgstr "Informe PDF"
+
 #: src/Menu.php src/Rules.php templates/people.html.twig
 msgid "People"
 msgstr "Personas"
@@ -1910,6 +2136,10 @@ msgstr "Persona no encontrada en las entidades activas."
 msgid "Person not proposed again: %s"
 msgstr "Persona que ya no se propondrá: %s"
 
+#: src/Proposals.php
+msgid "Person seen most often over 30 days"
+msgstr "Persona vista con más frecuencia en 30 días"
+
 #: front/forms.php src/Data.php src/Mdm.php
 msgid "Phone"
 msgstr "Teléfono"
@@ -1934,6 +2164,10 @@ msgstr "Teléfonos"
 #: templates/settings.html.twig
 msgid "Phones allowed per person"
 msgstr "Teléfonos permitidos por persona"
+
+#: templates/mdm.html.twig
+msgid "Phones are matched by IMEI or serial number, computers by serial number. The user of Intune counts as a clue of the proposals."
+msgstr "Los teléfonos se emparejan por IMEI o número de serie, los ordenadores por número de serie. El usuario de Intune cuenta como indicio de las propuestas."
 
 #: templates/forms.html.twig
 msgid "PNG or JPEG, 1 MB at most; shown 18 mm high."
@@ -1972,12 +2206,20 @@ msgid "Proposal accepted"
 msgstr "Propuesta aceptada"
 
 #: src/Anomaly.php
+msgid "Proposal accepted automatically"
+msgstr "Propuesta aceptada automáticamente"
+
+#: src/Anomaly.php
 msgid "Proposal turned down"
 msgstr "Propuesta rechazada"
 
 #: src/Menu.php templates/proposals.html.twig
 msgid "Proposals"
 msgstr "Propuestas"
+
+#: src/Report.php
+msgid "Proposals to check"
+msgstr "Propuestas por revisar"
 
 #: front/export.php templates/proposals.html.twig
 msgid "Proposed location"
@@ -1987,7 +2229,11 @@ msgstr "Ubicación propuesta"
 msgid "Proposed person"
 msgstr "Persona propuesta"
 
-#: templates/assets.html.twig templates/dashboard.html.twig
+#: front/export.php templates/proposals.html.twig
+msgid "Proposed status"
+msgstr "Estado propuesto"
+
+#: src/Report.php templates/assets.html.twig templates/dashboard.html.twig
 msgid "Quality of the data"
 msgstr "Calidad de los datos"
 
@@ -2053,7 +2299,7 @@ msgstr "Observaciones"
 msgid "Remarks (printed on the form)"
 msgstr "Observaciones (impresas en el acta)"
 
-#: templates/followup.html.twig
+#: templates/followup.html.twig templates/settings.html.twig
 msgid "Remove"
 msgstr "Quitar"
 
@@ -2130,6 +2376,11 @@ msgstr "Lanzar el análisis ahora"
 msgid "Run the analysis to update the anomalies."
 msgstr "Lance el análisis para actualizar las anomalías."
 
+#: templates/proposals.html.twig
+#, php-format
+msgid "Same as the user %s"
+msgstr "Igual que el usuario %s"
+
 #: src/Proposals.php
 msgid "Same location as the asset"
 msgstr "Misma ubicación que el equipo"
@@ -2197,6 +2448,10 @@ msgid "Select at least one proposal."
 msgstr "Seleccione al menos una propuesta."
 
 #: templates/settings.html.twig
+msgid "Send the monthly report (PDF) to"
+msgstr "Enviar el informe mensual (PDF) a"
+
+#: templates/settings.html.twig
 msgid "Send the new high anomalies to"
 msgstr "Enviar las nuevas anomalías altas a"
 
@@ -2241,6 +2496,10 @@ msgid "Session on a generic account"
 msgstr "Sesión con una cuenta genérica"
 
 #: src/Proposals.php
+msgid "Session on an account of the person (AccessLife)"
+msgstr "Sesión con una cuenta de la persona (AccessLife)"
+
+#: src/Proposals.php
 msgid "Session seen by the agent"
 msgstr "Sesión vista por el agente"
 
@@ -2274,6 +2533,10 @@ msgstr "Lo pone la corrección del material de una persona que se fue."
 msgid "Set its status, or add a rule in GLPI that sets the status of the assets created by the inventory."
 msgstr "Asigne su estado, o añada en GLPI una regla que asigne el estado de los equipos creados por el inventario."
 
+#: templates/settings.html.twig
+msgid "Set the proposed locations"
+msgstr "Poner las ubicaciones propuestas"
+
 #: src/Rules.php
 msgid "Set the status chosen for assets without a status"
 msgstr "Asignar el estado elegido para los equipos sin estado"
@@ -2303,9 +2566,13 @@ msgstr "Varios equipos del mismo tipo"
 msgid "Several forms of the same type have the same serial number: the asset is probably counted twice."
 msgstr "Varias fichas del mismo tipo tienen el mismo n.º de serie: el equipo probablemente se cuenta dos veces."
 
-#: front/export.php templates/anomalies.html.twig templates/settings.html.twig
+#: front/export.php src/Report.php templates/anomalies.html.twig templates/settings.html.twig
 msgid "Severity"
 msgstr "Gravedad"
+
+#: src/Report.php
+msgid "Share"
+msgstr "Porcentaje"
 
 #: templates/people.html.twig templates/person_body.html.twig
 msgid "Shared account"
@@ -2402,6 +2669,11 @@ msgstr "Estado"
 msgid "Status"
 msgstr "Estado"
 
+#: src/Names.php
+#, php-format
+msgid "Status not proposed again: %s"
+msgstr "Estado que no se vuelve a proponer: %s"
+
 #: templates/settings.html.twig
 msgid "Status of the assets without a status"
 msgstr "Estado de los equipos sin estado"
@@ -2431,6 +2703,10 @@ msgstr "Estados de los equipos en uso"
 msgid "Statuses of the shared assets"
 msgstr "Estados de los equipos compartidos"
 
+#: src/Report.php templates/proposals.html.twig
+msgid "Statuses to set"
+msgstr "Estados por poner"
+
 #: src/Names.php
 #, php-format
 msgid "Still assigned: %s."
@@ -2456,9 +2732,23 @@ msgstr "Texto del acta de devolución"
 msgid "Texts and signatures"
 msgstr "Textos y firmas"
 
+#: src/Report.php
+#, php-format
+msgid "The %1$d most recent of %2$d."
+msgstr "Las %1$d más recientes de %2$d."
+
+#: src/Settings.php
+#, php-format
+msgid "The address %s of the monthly report is not valid."
+msgstr "La dirección %s del informe mensual no es válida."
+
 #: src/Settings.php
 msgid "The address of the alerts is not valid."
 msgstr "La dirección de las alertas no es válida."
+
+#: src/Rules.php
+msgid "The address of the asset belongs to the network of another location than the one written in GLPI: it has probably moved."
+msgstr "La dirección del equipo pertenece a la red de otra ubicación distinta de la registrada en GLPI: probablemente se ha movido."
 
 #: src/Rules.php
 msgid "The agent sees a session on a shared Windows account (Utilisateur, Admin...): nobody can be identified as the user of the asset."
@@ -2475,6 +2765,10 @@ msgstr "Las anomalías en personas (varios equipos, cuentas cerradas) cuentan en
 #: src/Licence.php
 msgid "The answer of the licence server is not signed or not valid."
 msgstr "La respuesta del servidor de licencias no está firmada o no es válida."
+
+#: src/Mdm.php
+msgid "The application of the connection needs the permission DeviceManagementManagedDevices.Read.All (Microsoft Graph, application, with the consent of an administrator)."
+msgstr "La aplicación de la conexión necesita el permiso DeviceManagementManagedDevices.Read.All (Microsoft Graph, aplicación, con el consentimiento de un administrador)."
 
 #: src/Proposals.php
 msgid "The asset has a location since the proposal: run the analysis again."
@@ -2554,6 +2848,14 @@ msgstr "El servidor de licencias no respondió: el plugin sigue funcionando hast
 msgid "The licence server has not answered for more than %d days: the plugin is stopped until the next successful check."
 msgstr "El servidor de licencias no responde desde hace más de %d días: el plugin está detenido hasta la próxima comprobación correcta."
 
+#: src/Fix.php
+msgid "The location of the network no longer exists."
+msgstr "La ubicación de la red ya no existe."
+
+#: templates/proposals.html.twig
+msgid "The location of the network of their address (set in the configuration), or else the one of their user. Nothing changes until you accept."
+msgstr "La ubicación de la red de su dirección (definida en la configuración), o si no la de su usuario. Nada cambia hasta que acepte."
+
 #: front/forms.php
 msgid "The logo could not be saved."
 msgstr "No se pudo guardar el logotipo."
@@ -2561,6 +2863,10 @@ msgstr "No se pudo guardar el logotipo."
 #: front/forms.php
 msgid "The logo must be a PNG or JPEG image of 1 MB at most."
 msgstr "El logotipo debe ser una imagen PNG o JPEG de 1 MB como máximo."
+
+#: src/Mdm.php
+msgid "The Microsoft 365 connection of AccessLife no longer exists."
+msgstr "La conexión Microsoft 365 de AccessLife ya no existe."
 
 #: src/Settings.php
 msgid "The minimum version of GLPI Agent is written like 1.7 or 1.11.2."
@@ -2579,6 +2885,11 @@ msgstr "El nombre del equipo no sigue la regla de nombres de su tipo, por ejempl
 msgid "The name “%s” is already used by another asset of this type: add {N} to the rule, or rename by hand."
 msgstr "El nombre «%s» ya lo usa otro equipo de este tipo: añada {N} a la regla, o cambie el nombre a mano."
 
+#: src/Settings.php
+#, php-format
+msgid "The network “%s” is not valid: write it like 192.168.10.0/24 or 192.168.10.25."
+msgstr "La red «%s» no es válida: escríbala como 192.168.10.0/24 o 192.168.10.25."
+
 #: front/form.php
 msgid "The PDF could not be kept in the documents of GLPI (right to create documents?)."
 msgstr "No se pudo guardar el PDF en los documentos de GLPI (¿derecho a crear documentos?)."
@@ -2595,9 +2906,17 @@ msgstr "La ubicación propuesta ya no existe."
 msgid "The proposed person is no longer active."
 msgstr "La persona propuesta ya no está activa."
 
+#: src/Proposals.php
+msgid "The proposed status no longer exists."
+msgstr "El estado propuesto ya no existe."
+
 #: src/Rules.php
 msgid "The SIM card of a phone is linked to a line whose user is not the user of the phone."
 msgstr "La tarjeta SIM de un teléfono está vinculada a una línea cuyo usuario no es el del teléfono."
+
+#: src/Proposals.php
+msgid "The status of the asset changed since the proposal: run the analysis again."
+msgstr "El estado del equipo ha cambiado desde la propuesta: vuelva a ejecutar el análisis."
 
 #: templates/form.html.twig
 msgid "The texts, the logo and the signatures are set in Configuration › Handover forms."
@@ -2606,6 +2925,11 @@ msgstr "Los textos, el logotipo y las firmas se ajustan en Configuración › Ac
 #: src/Anomaly.php
 msgid "The ticket could not be created."
 msgstr "No se pudo crear el ticket."
+
+#: templates/proposals.html.twig
+#, php-format
+msgid "The user %1$s is in %2$s"
+msgstr "El usuario %1$s está en %2$s"
 
 #: src/Fix.php
 msgid "The user no longer has a location."
@@ -2773,7 +3097,7 @@ msgstr "Usada por el análisis"
 msgid "Used, not assigned"
 msgstr "Usado, no asignado"
 
-#: front/export.php templates/proposals.html.twig
+#: front/export.php src/Report.php
 msgid "User"
 msgstr "Usuario"
 
@@ -2786,9 +3110,13 @@ msgstr "Usuario n.º %d"
 msgid "User form"
 msgstr "Ficha de usuario"
 
-#: src/Proposals.php templates/mdm.html.twig
+#: templates/mdm.html.twig
 msgid "User in the MDM"
 msgstr "Usuario en el MDM"
+
+#: src/Proposals.php
+msgid "User in the MDM (Knox, Intune...)"
+msgstr "Usuario en el MDM (Knox, Intune…)"
 
 #: src/Names.php
 #, php-format
@@ -2804,7 +3132,7 @@ msgstr "Usuario, lugar y n.º de serie coherentes, sin anomalías"
 msgid "User: %1$s → %2$s"
 msgstr "Usuario: %1$s → %2$s"
 
-#: templates/proposals.html.twig
+#: src/Report.php templates/proposals.html.twig
 msgid "Users to assign"
 msgstr "Usuarios por asignar"
 
@@ -2824,7 +3152,7 @@ msgstr "Garantías que vencen"
 msgid "What each level allows"
 msgstr "Lo que permite cada nivel"
 
-#: src/Anomaly.php
+#: front/export.php src/Anomaly.php
 msgid "Why"
 msgstr "Por qué"
 

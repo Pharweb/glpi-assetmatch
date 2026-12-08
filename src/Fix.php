@@ -48,6 +48,7 @@ final class Fix
             'no_user'           => (int) ($d['detected'] ?? 0) > 0,
             'departed'          => true,
             'location_mismatch' => (int) ($d['user_location'] ?? 0) > 0,
+            'network_location'  => (int) ($d['network_location'] ?? 0) > 0,
             'sim_line_user'     => (int) ($d['phone_user'] ?? 0) > 0,
             'silent'            => (int) $s['state_silent'] > 0,
             'naming'            => !empty($d['exact']),
@@ -87,6 +88,13 @@ final class Fix
                 $l = (int) ($u['locations_id'] ?? 0);
                 if ($l <= 0) {
                     return __('The user no longer has a location.', 'assetmatch');
+                }
+
+                return ['locations_id' => $l];
+            case 'network_location':
+                $l = (int) ($d['network_location'] ?? 0);
+                if ($l <= 0 || countElementsInTable('glpi_locations', ['id' => $l]) === 0) {
+                    return __('The location of the network no longer exists.', 'assetmatch');
                 }
 
                 return ['locations_id' => $l];

@@ -189,6 +189,15 @@ final class Rules
                 'objects'  => __('Computers', 'assetmatch'),
                 'fix'      => '',
             ],
+            // 0.5.0
+            'network_location' => [
+                'label'    => __('Location different from its network', 'assetmatch'),
+                'reason'   => __('The address of the asset belongs to the network of another location than the one written in GLPI: it has probably moved.', 'assetmatch'),
+                'solution' => __('Check where the asset is, then give it the location of its network, or correct the networks in the configuration.', 'assetmatch'),
+                'severity' => self::LOW,
+                'objects'  => __('Computers, phones', 'assetmatch'),
+                'fix'      => __('Give the asset the location of its network', 'assetmatch'),
+            ],
             'no_status' => [
                 'label'    => __('Asset without a status', 'assetmatch'),
                 'reason'   => __('The asset has no status in GLPI: nothing says whether it is in use, in stock or out of use.', 'assetmatch'),

@@ -166,6 +166,32 @@
       </div>
    </div>
 
+   <div class="card mb-3" id="am-networks">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-network me-2" aria-hidden="true"></i>{{ __('Networks of the locations', 'assetmatch') }}</h3></div>
+      <div class="card-body">
+         <div class="form-hint mb-3">{{ __('An asset whose address is in one of these networks is at its location: proposals of a location for the assets without one, and the anomaly “Location different from the one of its network”. The most precise network wins.', 'assetmatch') }}</div>
+         <div class="am-net-wrap">
+            <table class="table table-sm table-vcenter mb-2" id="am-net-table">
+               <thead><tr><th>{{ __('Network', 'assetmatch') }}</th><th>{{ __('Location', 'assetmatch') }}</th><th class="w-1"><span class="visually-hidden">{{ __('Remove', 'assetmatch') }}</span></th></tr></thead>
+               <tbody>
+                  {% for n in s.networks|merge([{'cidr': '', 'location': 0}]) %}
+                     <tr>
+                        <td><input type="text" name="net_cidr[]" value="{{ n.cidr }}" class="form-control font-monospace" maxlength="18" placeholder="192.168.10.0/24" aria-label="{{ __('Network', 'assetmatch') }}" inputmode="decimal"></td>
+                        <td><select name="net_location[]" class="form-select" aria-label="{{ __('Location', 'assetmatch') }}">
+                           <option value="0">—</option>
+                           {% for id, name in locations %}<option value="{{ id }}" {{ id == n.location ? 'selected' : '' }}>{{ name }}</option>{% endfor %}
+                        </select></td>
+                        <td><button type="button" class="btn btn-ghost-danger btn-icon am-net-del" title="{{ __('Remove', 'assetmatch') }}" aria-label="{{ __('Remove', 'assetmatch') }}"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
+                     </tr>
+                  {% endfor %}
+               </tbody>
+            </table>
+         </div>
+         <button type="button" class="btn btn-outline-secondary btn-sm" id="am-net-add"><i class="ti ti-plus me-1" aria-hidden="true"></i>{{ __('Add a network', 'assetmatch') }}</button>
+         {% if locations is empty %}<div class="form-hint text-warning mt-2">{{ __('No location in GLPI for this entity yet.', 'assetmatch') }}</div>{% endif %}
+      </div>
+   </div>
+
    <div class="card mb-3">
       <div class="card-header"><h3 class="card-title"><i class="ti ti-forms me-2" aria-hidden="true"></i>{{ __('Naming rules', 'assetmatch') }}</h3></div>
       <div class="card-body">
@@ -210,6 +236,20 @@
          <label class="form-label" for="am-alert_email">{{ __('Send the new high anomalies to', 'assetmatch') }}</label>
          <input type="email" id="am-alert_email" name="alert_email" value="{{ s.alert_email }}" class="form-control" style="max-width: 28rem" placeholder="{{ __('E-mail address', 'assetmatch') }}">
          <div class="form-hint">{{ __('One message after each analysis that opens high anomalies. Empty: no e-mail. The anomalies always show in GLPI.', 'assetmatch') }}</div>
+         <label class="form-label mt-3" for="am-report_email">{{ __('Send the monthly report (PDF) to', 'assetmatch') }}</label>
+         <input type="text" id="am-report_email" name="report_email" value="{{ s.report_email }}" class="form-control" style="max-width: 28rem" placeholder="{{ __('E-mail addresses, separated by commas', 'assetmatch') }}" autocomplete="off">
+         <div class="form-hint">{{ __('On the first day of each month: quality of the data, evolution, anomalies and proposals of this entity and its sub-entities. Empty: no report. It can be downloaded at any time from the dashboard.', 'assetmatch') }}</div>
+      </div>
+   </div>
+
+   <div class="card mb-3" id="am-auto">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-wand me-2" aria-hidden="true"></i>{{ __('Automatic acceptance of the proposals', 'assetmatch') }}</h3></div>
+      <div class="card-body">
+         <label class="form-check form-switch"><input class="form-check-input" type="checkbox" name="auto_users" value="1" {{ s.auto_users ? 'checked' : '' }}><span class="form-check-label">{{ __('Assign the users proposed with a high confidence', 'assetmatch') }}</span></label>
+         <div class="form-hint mb-3">{{ __('Only when no clue is old and no other person comes close. The others stay to check by hand.', 'assetmatch') }}</div>
+         <label class="form-check form-switch"><input class="form-check-input" type="checkbox" name="auto_locations" value="1" {{ s.auto_locations ? 'checked' : '' }}><span class="form-check-label">{{ __('Set the proposed locations', 'assetmatch') }}</span></label>
+         <div class="form-hint">{{ __('Only when the network and the user do not disagree. A location already written is never changed.', 'assetmatch') }}</div>
+         <div class="alert alert-info mt-3 mb-0"><i class="ti ti-info-circle me-1" aria-hidden="true"></i>{{ __('Done by the nightly analysis. Each change is written in the journal of the plugin and in the history of the asset, and a summary goes to the address of the alerts.', 'assetmatch') }}</div>
       </div>
    </div>
 
@@ -222,6 +262,23 @@
 </form>
 
 <script>
+(() => {
+   // 0.5.0: rows of the networks.
+   const netBody = document.querySelector('#am-net-table tbody');
+   document.getElementById('am-net-add')?.addEventListener('click', () => {
+      const row = netBody.rows[netBody.rows.length - 1].cloneNode(true);
+      row.querySelector('input').value = '';
+      row.querySelector('select').value = '0';
+      netBody.appendChild(row);
+      row.querySelector('input').focus();
+   });
+   netBody?.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.am-net-del');
+      if (!btn) return;
+      const row = btn.closest('tr');
+      if (netBody.rows.length > 1) { row.remove(); } else { row.querySelector('input').value = ''; row.querySelector('select').value = '0'; }
+   });
+})();
 (() => {
    // Example of each naming pattern, computed as the plugin does.
    const plainBox = document.querySelector('input[name=naming_plain]');

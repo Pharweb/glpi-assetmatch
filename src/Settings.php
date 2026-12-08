@@ -87,6 +87,11 @@ final class Settings
             'agent_min'        => '',
             'generic_accounts' => self::GENERIC_ACCOUNTS,
             'state_nostatus'   => 0,
+            // 0.5.0: networks of the locations, report by e-mail, automatic acceptance.
+            'networks'       => [],
+            'report_email'   => '',
+            'auto_users'     => false,
+            'auto_locations' => false,
             // Naming rules: [itemtype, pattern, on].
             'naming'         => [],
             'naming_plain'   => true,
@@ -262,6 +267,32 @@ final class Settings
         if ($min !== '' && preg_match('/^\d+(\.\d+){0,3}$/', $min) !== 1) {
             return [__('The minimum version of GLPI Agent is written like 1.7 or 1.11.2.', 'assetmatch')];
         }
+        // 0.5.0: networks of the locations ("10.1.2.0/24" => location).
+        $networks = [];
+        foreach ((array) ($post['net_cidr'] ?? []) as $i => $cidr) {
+            $cidr = trim((string) $cidr);
+            $loc  = (int) ($post['net_location'][$i] ?? 0);
+            if ($cidr === '' && $loc === 0) {
+                continue;
+            }
+            if (Network::parse($cidr) === null) {
+                return [sprintf(__('The network “%s” is not valid: write it like 192.168.10.0/24 or 192.168.10.25.', 'assetmatch'), $cidr)];
+            }
+            if ($loc <= 0) {
+                return [sprintf(__('Choose the location of the network %s.', 'assetmatch'), $cidr)];
+            }
+            $networks[] = ['cidr' => $cidr, 'location' => $loc];
+        }
+        $report = [];
+        foreach (preg_split('/[\s,;]+/', trim((string) ($post['report_email'] ?? ''))) ?: [] as $m) {
+            if ($m === '') {
+                continue;
+            }
+            if (!filter_var($m, FILTER_VALIDATE_EMAIL)) {
+                return [sprintf(__('The address %s of the monthly report is not valid.', 'assetmatch'), $m)];
+            }
+            $report[] = $m;
+        }
         $generic = implode("\n", array_slice(array_values(array_unique(array_filter(array_map(static fn ($x) => mb_substr(trim($x), 0, 64), preg_split('/[\r\n,;]+/', (string) ($post['generic_accounts'] ?? '')) ?: []), static fn ($x) => $x !== ''))), 0, 50));
         self::write($entities_id, [
             'rules'         => $rules,
@@ -278,6 +309,10 @@ final class Settings
             'agent_fusion'  => !empty($post['agent_fusion']),
             'agent_min'     => $min,
             'generic_accounts' => $generic,
+            'networks'      => $networks,
+            'report_email'  => implode(', ', array_unique($report)),
+            'auto_users'    => !empty($post['auto_users']),
+            'auto_locations' => !empty($post['auto_locations']),
             'loc_tolerance' => !empty($post['loc_tolerance']),
             'alert_email'   => $email,
             'naming'        => $naming,

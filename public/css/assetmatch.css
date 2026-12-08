@@ -90,3 +90,15 @@
 .am-tile-link:hover .card { border-color: var(--tblr-primary); }
 .am-tile-link:focus-visible { outline: 2px solid var(--tblr-primary); outline-offset: 2px; border-radius: var(--tblr-border-radius); }
 .am-quality .am-bar-row .small { grid-column: 1 / -1; }
+
+/* 0.5.0 - Networks of the locations (configuration). */
+#am-net-table input { min-width: 11rem; }
+#am-net-table select { min-width: 14rem; }
+@media (max-width: 575.98px) {
+   #am-net-table thead { display: none; }
+   #am-net-table tr { display: flex; flex-wrap: wrap; gap: .25rem; padding: .5rem 0; border-bottom: 1px solid var(--tblr-border-color, #e6e7e9); }
+   #am-net-table td { border: 0; padding: 0; }
+   #am-net-table td:first-child { flex: 0 0 100%; }
+   #am-net-table td:nth-child(2) { flex: 1 1 0; min-width: 0; }
+   #am-net-table input, #am-net-table select { min-width: 0; width: 100%; }
+}

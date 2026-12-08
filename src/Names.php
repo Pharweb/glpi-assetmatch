@@ -132,6 +132,7 @@ final class Names
             'agent_outdated'    => sprintf(__('Agent: %s.', 'assetmatch'), (string) ($d['label'] ?? '') !== '' ? (string) $d['label'] : Agent::familyName((string) ($d['family'] ?? '')))
                 . ((string) ($d['seen'] ?? '') !== '' ? ' ' . sprintf(__('Last inventory: %s.', 'assetmatch'), \Html::convDateTime((string) $d['seen'])) : ''),
             'generic_session'   => sprintf(__('Session seen: %s.', 'assetmatch'), (string) ($d['contact'] ?? '')),
+            'network_location'  => sprintf(__('GLPI: %1$s — network %2$s (%3$s): %4$s.', 'assetmatch'), $data->locationName((int) ($d['asset_location'] ?? 0)), (string) ($d['cidr'] ?? ''), (string) ($d['ip'] ?? ''), $data->locationName((int) ($d['network_location'] ?? 0))),
             'no_status'         => !empty($d['dynamic']) ? __('Created or updated by the inventory, without a status.', 'assetmatch') : __('Form without a status.', 'assetmatch'),
             default             => '',
         };
@@ -171,6 +172,7 @@ final class Names
                 'phones_id'    => sprintf(__('Phone created (#%d)', 'assetmatch'), (int) $value),
                 'documents_id' => sprintf(__('Kept in the documents (#%d)', 'assetmatch'), (int) $value),
                 'rejected'     => sprintf(__('Person not proposed again: %s', 'assetmatch'), $data->userName((int) $value)),
+                'rejected_status' => sprintf(__('Status not proposed again: %s', 'assetmatch'), Data::stateName((int) $value)),
                 'rejected_location' => sprintf(__('Location not proposed again: %s', 'assetmatch'), $data->locationName((int) $value)),
                 default        => $field,
             };

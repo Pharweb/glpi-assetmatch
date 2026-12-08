@@ -73,6 +73,7 @@ TemplateRenderer::getInstance()->display('@assetmatch/settings.html.twig', [
     'rules'       => Rules::all(),
     'sevnames'    => Rules::severities(),
     'states'      => Data::states(),
+    'locations'   => Data::locationList($entity),
     'types'       => ['Computer' => __('Computers', 'assetmatch'), 'Phone' => __('Phones', 'assetmatch')],
     'action'      => $web . '/front/settings.php',
     'variables'   => Naming::variables(),

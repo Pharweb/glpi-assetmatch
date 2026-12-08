@@ -233,7 +233,7 @@ final class Dashboard
      * @param array<string, int> $base
      * @return list<array<string, mixed>>
      */
-    private static function quality(array $q, array $base, int $total): array
+    public static function quality(array $q, array $base, int $total): array
     {
         $web  = Compat\Glpi::webDir() . '/front/assets.php?only=';
         $rows = [

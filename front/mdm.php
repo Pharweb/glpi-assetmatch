@@ -118,5 +118,6 @@ TemplateRenderer::getInstance()->display('@assetmatch/mdm.html.twig', [
     'page'        => $page,
     'focus'       => (int) ($_GET['device'] ?? 0),
     'entity_name' => Dropdown::getDropdownName('glpi_entities', (int) Session::getActiveEntity()),
+    'accesslife_connections' => Mdm::accessLifeConnections(),
 ]);
 Menu::footer();

@@ -8,11 +8,11 @@ Das Plugin ändert nichts in GLPI ohne einen Klick eines Administrators und eine
 
 | Seite | Inhalt |
 | --- | --- |
-| Dashboard | Geprüfte Geräte, Anteil vollständiger Geräte, offene Anomalien nach Schweregrad, zurückzuholende Ausrüstung, stumme Geräte, innerhalb von 90 Tagen auslaufende Garantien; Entwicklung über 30 Tage, 6 Monate oder 12 Monate; Verteilung nach Regel, Standort und Alter; Datenqualität (Anteil der Geräte mit Benutzer, Standort, verwertbarer Seriennummer, Status, aktuellem Inventar und aktuellem Agenten; jede Zeile öffnet die Liste der betroffenen Geräte); je Entität die Anomalien an Geräten und die bei Personen. Kacheln, Standorte und Entitäten öffnen mit einem Klick die gefilterte Liste. Ein Hinweis erinnert daran, die Status der Geräte in Betrieb zu wählen, solange das nicht geschehen ist; ein weiterer zeigt die zu prüfenden Abgleichsvorschläge. |
+| Dashboard | Geprüfte Geräte, Anteil vollständiger Geräte, offene Anomalien nach Schweregrad, zurückzuholende Ausrüstung, stumme Geräte, innerhalb von 90 Tagen auslaufende Garantien; Entwicklung über 30 Tage, 6 Monate oder 12 Monate; Verteilung nach Regel, Standort und Alter; Datenqualität (Anteil der Geräte mit Benutzer, Standort, verwertbarer Seriennummer, Status, aktuellem Inventar und aktuellem Agenten; jede Zeile öffnet die Liste der betroffenen Geräte); je Entität die Anomalien an Geräten und die bei Personen. Kacheln, Standorte und Entitäten öffnen mit einem Klick die gefilterte Liste. Ein Hinweis erinnert daran, die Status der Geräte in Betrieb zu wählen, solange das nicht geschehen ist; ein weiterer zeigt die zu prüfenden Abgleichsvorschläge. Die Schaltfläche „PDF-Bericht“ lädt den Bericht der Geräte der aktiven Einheiten herunter. |
 | Personen | Für jede Person: Computer, Telefone, SIM-Karten, Leitungen und Anomalien. Die Seite einer Person unterscheidet die ihr **zugewiesenen** Geräte von denen, auf denen der Agent sie **angemeldet** sieht. |
 | Geräte | Alle Computer und Telefone mit zugewiesenem Benutzer, vom Agenten gesehenem Benutzer, Standort, Status, letztem Inventar und Inventar-Agent (GLPI Agent oder FusionInventory, mit Version). Filter: Anomalien (ohne Benutzer, von jemand anderem genutzt, stumm, generische Sitzung), Datenqualität (vollständig, ohne Standort, ohne verwertbare Seriennummer, ohne Status, veralteter Agent, FusionInventory), Entität, Standort, Status. Sortierung nach Spalte. |
 | Anomalien | Liste mit Filtern (Zustand, Regel, Schweregrad, Typ) und den Aktionen. |
-| Vorschläge | Zwei Reiter: zuzuweisende Benutzer (Geräte ohne Benutzer oder auf eine ausgeschiedene Person, mit der Person, die sie am wahrscheinlichsten hat, und den gefundenen Hinweisen) und zu setzende Standorte (Geräte ohne Standort, deren Benutzer einen hat). Zum Annehmen oder Ablehnen. |
+| Vorschläge | Drei Reiter: zuzuweisende Benutzer (Geräte ohne Benutzer oder auf eine ausgeschiedene Person, mit der Person, die sie am wahrscheinlichsten hat, und den gefundenen Hinweisen), zu setzende Standorte (Geräte ohne Standort, nach dem Netzwerk ihrer Adresse oder dem Standort ihres Benutzers) und zu setzende Status (kürzlich inventarisierte Geräte ohne Status, seit über einem Jahr stumme Geräte). Zu übernehmen oder abzulehnen. |
 | Verlauf | Protokoll der Aktionen (wer, wann, vorher und nachher), korrigierte oder gelöste Anomalien, Ausnahmen. |
 | Konfiguration | Regeln und Schwellenwerte pro Einheit, Zugriffe nach Person, dieser Leitfaden, Lizenz. |
 
@@ -25,6 +25,8 @@ Die automatische Aktion „Analyse der Geräte (Abgleich)“ läuft jede Nacht z
 Der vom Agenten gesehene Benutzer stammt aus dem vom Inventar gemeldeten Feld „Kontakt“ (`login`, `DOMÄNE\login`, `login@domäne` oder eine E-Mail-Adresse) und wird mit dem Login oder der E-Mail-Adresse eines GLPI-Benutzers abgeglichen. Eine Sitzung auf den Namen der Person (`Vorname Nachname@RECHNER`, `V.Nachname@RECHNER`) wird auch über Vor- und Nachnamen abgeglichen, ohne Akzente und Groß-/Kleinschreibung, nur wenn eine einzige aktive Person diesen Namen trägt.
 
 Das Datum des letzten Inventars und des letzten Agentenkontakts stammen aus dem nativen Inventar von GLPI: Rechner, die von GLPI Agent wie von FusionInventory inventarisiert werden, werden berücksichtigt.
+
+Jede Analyse speichert außerdem Tag für Tag das auf jedem Gerät gesehene Windows-Konto (Verlauf von 120 Tagen): die über 30 Tage am häufigsten gesehene Person wird ein Hinweis für die Vorschläge, auch wenn die Sitzung des Tages auf einem anderen Konto läuft. Wo die automatische Übernahme aktiv ist, übernimmt die nächtliche Analyse danach die sicheren Vorschläge und läuft erneut.
 
 ## Die Regeln
 
@@ -48,6 +50,7 @@ Das Datum des letzten Inventars und des letzten Agentenkontakts stammen aus dem 
 | Veralteter Inventar-Agent | Computer, Telefone in Betrieb | Niedrig | — |
 | Sitzung mit einem generischen Konto | Computer, Telefone in Betrieb | Niedrig | — |
 | Gerät ohne Status | Computer, Telefone | Niedrig | Den für Geräte ohne Status gewählten Status setzen |
+| Standort weicht von dem seines Netzwerks ab | Computer, Telefone im Einsatz (Netzwerke festgelegt) | Niedrig | Dem Gerät den Standort seines Netzwerks geben |
 
 „Tatsächlicher Benutzer weicht ab“ bleibt während des eingestellten Schwellenwerts (standardmäßig 30 Tage) **unter Beobachtung**, bevor die Anomalie geöffnet wird: Eine Leihe von einigen Tagen löst nichts aus.
 
@@ -75,6 +78,9 @@ Die Einstellungen erfolgen **pro Einheit** (ein Kunde pro Einheit). Eine Einheit
 - **Status von GLPI**: Status der Geräte in Betrieb (keiner: alle), Status der gemeinsam genutzten Geräte (ihr Benutzer wird nicht geprüft), Status für zurückzuholende Ausrüstung, Status für stumme Geräte, Status für Geräte ohne Status. Beide Listen bieten „(Ohne Status)“: wählen Sie es mit Ihren Status in Betrieb, wenn das Inventar Formulare ohne Status anlegt, sonst fallen diese Geräte aus den Prüfungen.
 - **Inventar-Agenten und Sitzungen**: FusionInventory als veraltet gezählt (standardmäßig ja), Mindestversion von GLPI Agent (leer: alle), generische Windows-Konten (eines pro Zeile).
 - **Warnungen**: Adresse, die nach jeder Analyse die neuen Anomalien mit hohem Schweregrad erhält. Leer: keine E-Mail.
+- **Netzwerke der Standorte**: Adressbereiche (`192.168.10.0/24` oder eine einzelne Adresse) und der jeweilige Standort. Das genaueste Netzwerk gilt. Sie dienen den Standortvorschlägen und der Regel „Standort weicht von dem seines Netzwerks ab“. Die Adresse stammt von den Netzwerkkarten des Inventars oder von der letzten Adresse des Agenten.
+- **Monatsbericht**: Adressen (durch Kommas getrennt), die am 1. jedes Monats den PDF-Bericht der Einheit und ihrer Untereinheiten erhalten. Leer: kein Versand.
+- **Automatische Übernahme der Vorschläge**: mit hoher Sicherheit vorgeschlagene Benutzer zuweisen (nur ohne alten Hinweis und ohne andere nahe Person) und vorgeschlagene Standorte setzen (nur wenn Netzwerk und Benutzer sich nicht widersprechen). Ein bereits eingetragener Standort wird nie automatisch geändert. Standardmäßig aus. Jede Änderung wird unter Verfolgung › Aktionen („Vorschlag automatisch übernommen“) und im Verlauf des Geräts vermerkt; eine Zusammenfassung geht an die Adresse der Warnungen.
 
 ## Abgleichsvorschläge
 
@@ -83,7 +89,10 @@ Die Seite Vorschläge sucht für jedes Gerät in Betrieb ohne Benutzer oder noch
 | Hinweis | Gewicht |
 | --- | --- |
 | Vom Agenten gesehene Sitzung, per Login oder E-Mail | 60 |
-| Benutzer des Telefons im MDM | 55 |
+| Sitzung mit einem Konto der Person in AccessLife (Login oder E-Mail von Microsoft 365, Google…) | 60 |
+| Benutzer des Telefons oder Computers im MDM (Knox, Intune…) | 55 |
+| Über 30 Tage am häufigsten gesehene Person (mindestens 10 Tage) | 50 |
+| Über 30 Tage am häufigsten gesehene Person (3 bis 9 Tage) | 30 |
 | Sitzung auf den Namen der Person | 45 |
 | Gerät genau nach dem Nachnamen benannt (eine einzige Person trägt ihn) | 40 |
 | Nachname im Gerätenamen (eine einzige Person trägt ihn) | 30 |
@@ -96,7 +105,8 @@ Ein Vorschlag erscheint ab 30 Punkten. Das Vertrauen ist hoch ab 70, mittel ab 4
 Nie vorgeschlagen werden: ausgeschiedene Personen, als geteilt markierte Konten und Konten, deren Nachname auch der Name einer Entität ist (zum Beispiel „Accueil“ + Name des Kunden).
 
 - **Annehmen** weist das Gerät in GLPI der Person zu (Rechte geprüft, Verlauf des Elements behalten) und schließt die Anomalien „ohne Benutzer“, „ausgeschiedene Person“ und „anderer tatsächlicher Benutzer“ dieses Geräts. Mit dem Schalter „Dem Gerät auch den Standort der Person geben“ erhält das Gerät gleichzeitig den Standort der Person. Nach einer Annahme führt ein Link zum Übergabeprotokoll der Person.
-- Der Reiter **Zu setzende Standorte** schlägt für Geräte ohne Standort den Standort ihres Benutzers vor.
+- Der Reiter **Zu setzende Standorte** schlägt für Geräte ohne Standort den Standort des Netzwerks ihrer Adresse vor (Konfiguration › Netzwerke der Standorte), sonst den Standort ihres Benutzers. Weicht der Standort des Benutzers ab, wird das angezeigt.
+- Der Reiter **Zu setzende Status** schlägt den für Geräte ohne Status gewählten Status (kürzlich inventarisierte Geräte) und den für stumme Geräte gewählten Status (seit über einem Jahr kein Inventar) vor. Übernehmen setzt den Status und schließt die passende Anomalie.
 - **Ablehnen**: diese Person wird für dieses Gerät nicht mehr vorgeschlagen. Ein Link unten auf der Seite macht die abgelehnten Vorschläge wieder.
 - Die Kontrollkästchen nehmen mehrere Vorschläge auf einmal an oder lehnen sie ab. Jede Entscheidung steht in Verlauf › Aktionen.
 
@@ -142,14 +152,21 @@ AssetMatch funktioniert allein. Sind diese Plugins aktiv, liest es ihre Daten, o
 | DeskPolicy | Konformität jedes Computers mit den Arbeitsplatzrichtlinien. |
 | Reservierungen (GLPI, ResaPlanner) | Reservierbare Geräte gelten als gemeinsam genutzt: keine Anomalie „ohne Benutzer“. |
 
-## MDM (Samsung Knox Manage, exportierte Datei)
+## MDM (Samsung Knox Manage, Microsoft Intune, exportierte Datei)
 
 Konfiguration › MDM verbindet ein Werkzeug zur Verwaltung der Telefone. AssetMatch liest es, ohne je darin zu schreiben, und gleicht jedes Gerät per IMEI oder Seriennummer (in der Serien- oder Inventarnummer des Formulars) mit einem Telefon in GLPI ab. Der im MDM bekannte Benutzer gilt als der auf dem Telefon gesehene Benutzer: Die Regeln „Tatsächlicher Benutzer weicht ab“ und „Gerät in Betrieb ohne Benutzer“ nutzen ihn.
 
 - **Samsung Knox Manage**: Legen Sie in Knox Manage einen API-Client an (Setting › Open API) und geben Sie die Region des Servers (eu01 bis eu07, us01, us02, ap01, ap02 oder eine andere https-Adresse), die Client-ID gefolgt von @ und dem Namen des Tenants sowie das Passwort ein (mit dem Schlüssel von GLPI verschlüsselt gespeichert). „Verbindung testen“ zeigt die Anzahl der Geräte und die von Ihrem Server gesendeten Felder, um zu prüfen, dass IMEI, Seriennummer und Benutzer gelesen werden. Die Geräte werden jede Nacht vor der Analyse oder auf Anfrage neu gelesen.
 - **Aus einem MDM exportierte Datei** (Headwind, TinyMDM oder andere): Importieren Sie eine CSV-Datei (Trennzeichen ; oder ,). Die Spalten werden über ihre Namen erkannt: IMEI, Seriennummer, Modell, Benutzer (Login oder E-Mail), Telefonnummer, letzte Synchronisierung. Ein neuer Import ersetzt die Liste.
+- **Microsoft Intune (mit AccessLife)**: Intune wird mit der Anwendung einer Microsoft-365-Verbindung von AccessLife gelesen; in AssetMatch wird nichts gespeichert. Die Anwendung benötigt die Berechtigung `DeviceManagementManagedDevices.Read.All` (Microsoft Graph, Anwendung, Zustimmung eines Administrators). Telefone werden über IMEI oder Seriennummer zugeordnet, Computer über die Seriennummer: der Benutzer in Intune zählt als Hinweis für die Vorschläge.
 
 Eine Verbindung gehört zur aktiven Einheit und kann ihre Untereinheiten abdecken. Auf der Seite Geräte und der Seite einer Person kennzeichnet ein Abzeichen „MDM“ die verwalteten Telefone.
+
+## Monatsbericht
+
+Der PDF-Bericht zeigt für eine Einheit und ihre Untereinheiten: die Zahl der Geräte, offenen Anomalien und Vorschläge, die Datenqualität, die Entwicklung über sechs Monate (letzte Analyse jedes Monats), die offenen Anomalien nach Prüfung und die neuesten hohen Anomalien. Er übernimmt Logo, Farbe und Namen der Organisation aus den Übergabeprotokollen.
+
+Er lässt sich jederzeit über das Dashboard herunterladen („PDF-Bericht“). Die automatische Aktion „Monatsbericht der Geräte“ sendet ihn außerdem am 1. jedes Monats an die in der Konfiguration der Einheit gewählten Adressen (Absender: die Administratoradresse von GLPI).
 
 ## Rechte
 

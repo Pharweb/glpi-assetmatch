@@ -52,7 +52,14 @@ final class Analysis
     {
         $t0 = microtime(true);
         Settings::clearCache();
-        $scan   = (new Scan(new Data()))->setAside(Anomaly::exceptionKeys(), Anomaly::ignoredKeys())->run();
+        $data   = new Data();
+        // 0.5.0: the sessions of the day, written down before the analysis.
+        $assets = [];
+        foreach (Settings::ASSET_TYPES as $type) {
+            $assets[$type] = $data->assets($type);
+        }
+        Sessions::record($assets);
+        $scan   = (new Scan($data))->setAside(Anomaly::exceptionKeys(), Anomaly::ignoredKeys())->run();
         $opened = Anomaly::store($scan);
         self::snapshot($scan->counters());
         if ($alerts && $opened !== []) {
@@ -145,6 +152,43 @@ final class Analysis
         }
     }
 
+    /**
+     * 0.5.0 - Summary of the automatic acceptance, to the address of the
+     * alerts of each entity.
+     *
+     * @param array<int, list<string>> $auto
+     */
+    private static function autoMail(array $auto): void
+    {
+        global $CFG_GLPI;
+
+        $from = (string) ($CFG_GLPI['admin_email'] ?? '');
+        if (filter_var($from, FILTER_VALIDATE_EMAIL) === false) {
+            return;
+        }
+        $by = [];
+        foreach ($auto as $entity => $lines) {
+            $to = (string) Settings::get((int) $entity)['alert_email'];
+            if ($to !== '') {
+                $by[$to] = array_merge($by[$to] ?? [], $lines);
+            }
+        }
+        foreach ($by as $to => $lines) {
+            $subject = sprintf(_n('%d proposal accepted automatically', '%d proposals accepted automatically', \count($lines), 'assetmatch'), \count($lines));
+            try {
+                $mailer = new GLPIMailer();
+                $mail   = $mailer->getEmail();
+                $mail->from(new Address($from, (string) ($CFG_GLPI['admin_email_name'] ?: 'GLPI')));
+                $mail->addTo($to);
+                $mail->subject('[AssetMatch] ' . $subject);
+                $mail->text($subject . "\n\n- " . implode("\n- ", $lines) . "\n\n" . (string) ($CFG_GLPI['url_base'] ?? '') . Compat\Glpi::webDir(false) . '/front/followup.php?tab=actions');
+                $mailer->send();
+            } catch (\Throwable $e) {
+                // A summary that cannot be sent does not stop the analysis.
+            }
+        }
+    }
+
     public static function registerCron(): void
     {
         CronTask::register(self::class, 'analysis', DAY_TIMESTAMP, [
@@ -169,10 +213,18 @@ final class Analysis
 
             return 0;
         }
-        // The MDM first (Knox Manage connections), then the analysis.
+        // The MDM first (Knox Manage, Intune), then the analysis.
         Mdm::syncAll();
         $r = self::run();
         $task->log(sprintf('%d anomalies, %d new, %.2f s', $r['found'], $r['opened'], $r['seconds']));
+        // 0.5.0: automatic acceptance where asked, then the analysis again to close what it fixed.
+        $auto = Proposals::autoAccept();
+        if ($auto !== []) {
+            $n = array_sum(array_map('count', $auto));
+            $task->log(sprintf('%d proposals accepted automatically', $n));
+            self::autoMail($auto);
+            self::run(false);
+        }
         $task->setVolume($r['found']);
 
         return 1;

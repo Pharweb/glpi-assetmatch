@@ -40,6 +40,8 @@ Der vom Agenten gesehene Benutzer stammt aus dem vom Inventar gemeldeten Feld �
 | Gleiche Seriennummer auf mehreren Formularen | Computer, Telefone | Hoch | — |
 | Name entspricht nicht der Benennungsregel | Computer, Telefone | Niedrig | In den erwarteten Namen umbenennen |
 | Konten geschlossen, Ausrüstung noch zugewiesen | Personen (mit AccessLife) | Hoch | — (Rückhol-Checkliste) |
+| Gerät im MDM, fehlt in GLPI | MDM-Geräte | Mittel | Telefonformular anlegen |
+| Telefon aus GLPI fehlt im MDM | Telefone (von einem MDM abgedeckte Einheiten) | Mittel | — |
 
 „Tatsächlicher Benutzer weicht ab“ bleibt während des eingestellten Schwellenwerts (standardmäßig 30 Tage) **unter Beobachtung**, bevor die Anomalie geöffnet wird: Eine Leihe von einigen Tagen löst nichts aus.
 
@@ -96,6 +98,15 @@ AssetMatch funktioniert allein. Sind diese Plugins aktiv, liest es ihre Daten, o
 | PlaceMap | Abzeichen „Auf dem Plan“, das den Plan des Standorts auf das Gerät zentriert öffnet. |
 | DeskPolicy | Konformität jedes Computers mit den Arbeitsplatzrichtlinien. |
 | Reservierungen (GLPI, ResaPlanner) | Reservierbare Geräte gelten als gemeinsam genutzt: keine Anomalie „ohne Benutzer“. |
+
+## MDM (Samsung Knox Manage, exportierte Datei)
+
+Konfiguration › MDM verbindet ein Werkzeug zur Verwaltung der Telefone. AssetMatch liest es, ohne je darin zu schreiben, und gleicht jedes Gerät per IMEI oder Seriennummer (in der Serien- oder Inventarnummer des Formulars) mit einem Telefon in GLPI ab. Der im MDM bekannte Benutzer gilt als der auf dem Telefon gesehene Benutzer: Die Regeln „Tatsächlicher Benutzer weicht ab“ und „Gerät in Betrieb ohne Benutzer“ nutzen ihn.
+
+- **Samsung Knox Manage**: Legen Sie in Knox Manage einen API-Client an (Setting › Open API) und geben Sie die Region des Servers (eu01 bis eu07, us01, us02, ap01, ap02 oder eine andere https-Adresse), die Client-ID gefolgt von @ und dem Namen des Tenants sowie das Passwort ein (mit dem Schlüssel von GLPI verschlüsselt gespeichert). „Verbindung testen“ zeigt die Anzahl der Geräte und die von Ihrem Server gesendeten Felder, um zu prüfen, dass IMEI, Seriennummer und Benutzer gelesen werden. Die Geräte werden jede Nacht vor der Analyse oder auf Anfrage neu gelesen.
+- **Aus einem MDM exportierte Datei** (Headwind, TinyMDM oder andere): Importieren Sie eine CSV-Datei (Trennzeichen ; oder ,). Die Spalten werden über ihre Namen erkannt: IMEI, Seriennummer, Modell, Benutzer (Login oder E-Mail), Telefonnummer, letzte Synchronisierung. Ein neuer Import ersetzt die Liste.
+
+Eine Verbindung gehört zur aktiven Einheit und kann ihre Untereinheiten abdecken. Auf der Seite Geräte und der Seite einer Person kennzeichnet ein Abzeichen „MDM“ die verwalteten Telefone.
 
 ## Rechte
 

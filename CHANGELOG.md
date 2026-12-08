@@ -8,6 +8,21 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.3.0]
+
+### Added
+
+- MDM connections (Configuration > MDM): Samsung Knox Manage read by its
+  Open API (OAuth 2.0 client credentials, list of the devices; region or
+  own https address; password kept encrypted with the key of GLPI; test
+  showing the fields sent by the server), or a CSV file exported from any
+  MDM (columns found by their names). Knox read every night before the
+  analysis, or on demand.
+- Devices matched with the phones of GLPI by IMEI or serial number; the user
+  of the MDM counts as the user seen on the phone.
+- Rules "Device in the MDM, missing in GLPI" (correction: create the phone
+  form) and "Phone of GLPI missing in the MDM"; badge MDM on the phones.
+
 ## [0.2.0]
 
 ### Added

@@ -169,6 +169,8 @@ final class Analysis
 
             return 0;
         }
+        // The MDM first (Knox Manage connections), then the analysis.
+        Mdm::syncAll();
         $r = self::run();
         $task->log(sprintf('%d anomalies, %d new, %.2f s', $r['found'], $r['opened'], $r['seconds']));
         $task->setVolume($r['found']);

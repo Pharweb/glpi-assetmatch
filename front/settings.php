@@ -77,7 +77,7 @@ TemplateRenderer::getInstance()->display('@assetmatch/settings.html.twig', [
     'action'      => $web . '/front/settings.php',
     'variables'   => Naming::variables(),
     'aliases'     => array_combine(array_keys(Naming::variables()), array_map([Naming::class, 'alias'], array_keys(Naming::variables()))),
-    'integrations_on'   => array_values(array_filter(array_keys(Integrations::all()), [Integrations::class, 'on'])),
-    'integration_names' => array_map(static fn ($i) => $i['name'], Integrations::all()),
+    'integrations_on'   => array_merge(array_values(array_filter(array_keys(Integrations::all()), [Integrations::class, 'on'])), \GlpiPlugin\Assetmatch\Mdm::connections(true) !== [] ? ['mdm'] : []),
+    'integration_names' => array_map(static fn ($i) => $i['name'], Integrations::all()) + ['mdm' => __('an MDM', 'assetmatch')],
 ]);
 Menu::footer();

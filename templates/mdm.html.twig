@@ -1,0 +1,174 @@
+{#
+ # -------------------------------------------------------------------------
+ # AssetMatch plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of AssetMatch.
+ #
+ # AssetMatch is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # AssetMatch is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @copyright Copyright (C) 2026 AssetMatch contributors
+ # @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ # -------------------------------------------------------------------------
+ #}
+
+{# Configuration > MDM. #}
+{% set form = current is not null or new %}
+{% set type = current ? current.type : new %}
+
+{% if not form %}
+   <div class="alert alert-info d-flex gap-2">
+      <i class="ti ti-device-mobile-cog fs-2" aria-hidden="true"></i>
+      <div>{{ __('An MDM (mobile device management) knows the phones really in use. AssetMatch reads it (never writes in it) and matches each device with the phones of GLPI by IMEI or serial number: devices outside GLPI and phones outside the MDM become anomalies, and the user of the MDM counts as the user seen on the phone.', 'assetmatch') }}</div>
+   </div>
+   <div class="row row-cards mb-3">
+      {% for c in connections %}
+         <div class="col-md-6 col-xl-4">
+            <a href="{{ page }}?id={{ c.id }}" class="card card-link h-100">
+               <div class="card-body">
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                     <span class="avatar bg-indigo-lt"><i class="ti {{ c.type == 'knox' ? 'ti-cloud' : 'ti-file-spreadsheet' }} fs-2" aria-hidden="true"></i></span>
+                     <div class="flex-grow-1"><div class="fw-bold">{{ c.name }}</div><div class="small text-secondary">{{ c.type == 'knox' ? 'Samsung Knox Manage' : __('File exported from an MDM', 'assetmatch') }}</div></div>
+                     {% if not c.is_active %}<span class="badge bg-secondary-lt">{{ __('Paused', 'assetmatch') }}</span>{% endif %}
+                  </div>
+                  {% if c.last_error %}<div class="small text-danger mb-1"><i class="ti ti-alert-circle me-1" aria-hidden="true"></i>{{ c.last_error|length > 140 ? c.last_error|slice(0, 140) ~ '…' : c.last_error }}</div>{% endif %}
+                  <div class="small text-secondary">{% if c.date_sync %}{{ __('%1$d devices, read on %2$s', 'assetmatch')|format(c.last_count, c.sync_txt) }}{% else %}{{ __('Never read', 'assetmatch') }}{% endif %}</div>
+               </div>
+            </a>
+         </div>
+      {% endfor %}
+      <div class="col-md-6 col-xl-4">
+         <div class="card h-100 border-dashed">
+            <div class="card-body d-flex flex-column gap-2 justify-content-center">
+               <a href="{{ page }}?new=knox" class="btn btn-outline-primary"><i class="ti ti-cloud me-1" aria-hidden="true"></i>{{ __('Add Samsung Knox Manage', 'assetmatch') }}</a>
+               <a href="{{ page }}?new=csv" class="btn btn-outline-secondary"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>{{ __('Add a file exported from an MDM', 'assetmatch') }}</a>
+               <div class="small text-secondary text-center">{{ __('The connection belongs to the active entity: %s.', 'assetmatch')|format(entity_name) }}</div>
+            </div>
+         </div>
+      </div>
+   </div>
+{% else %}
+   <div class="mb-2"><a href="{{ page }}" class="small"><i class="ti ti-arrow-left me-1" aria-hidden="true"></i>{{ __('All the connections', 'assetmatch') }}</a></div>
+   <div class="row row-cards mb-3">
+      <div class="col-lg-6">
+         <form method="post" action="{{ page }}" class="card h-100" autocomplete="off">
+            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="id" value="{{ current ? current.id : 0 }}">
+            <input type="hidden" name="type" value="{{ type }}">
+            <div class="card-header"><h3 class="card-title"><i class="ti {{ type == 'knox' ? 'ti-cloud' : 'ti-file-spreadsheet' }} me-2" aria-hidden="true"></i>{{ type == 'knox' ? 'Samsung Knox Manage' : __('File exported from an MDM', 'assetmatch') }}</h3></div>
+            <div class="card-body">
+               <div class="mb-3">
+                  <label class="form-label" for="am-name">{{ __('Name', 'assetmatch') }}</label>
+                  <input type="text" id="am-name" name="name" value="{{ current ? current.name : '' }}" maxlength="150" class="form-control" required>
+               </div>
+               {% if type == 'knox' %}
+                  <div class="row g-3 mb-3">
+                     <div class="col-sm-5">
+                        <label class="form-label" for="am-region">{{ __('Server (region)', 'assetmatch') }}</label>
+                        <select id="am-region" name="region" class="form-select" onchange="document.getElementById('am-url-row').hidden = this.value !== 'custom';">
+                           {% for r in regions %}<option value="{{ r }}" {{ region == r or (not current and r == 'eu04') ? 'selected' : '' }}>{{ r }}</option>{% endfor %}
+                           <option value="custom" {{ region == 'custom' ? 'selected' : '' }}>{{ __('Other address', 'assetmatch') }}</option>
+                        </select>
+                     </div>
+                     <div class="col-sm-7" id="am-url-row" {{ region == 'custom' ? '' : 'hidden' }}>
+                        <label class="form-label" for="am-url">{{ __('Address of the server', 'assetmatch') }}</label>
+                        <input type="url" id="am-url" name="url" value="{{ current ? current.url : '' }}" class="form-control" placeholder="https://eu04.manage.samsungknox.com">
+                     </div>
+                  </div>
+                  <div class="mb-3">
+                     <label class="form-label" for="am-login">{{ __('Client ID of the API client', 'assetmatch') }}</label>
+                     <input type="text" id="am-login" name="login" value="{{ current ? current.login : '' }}" class="form-control" placeholder="client-id@tenant">
+                     <div class="form-hint">{{ __('Created in Knox Manage (Setting › Open API); followed by @ and the name of the tenant.', 'assetmatch') }}</div>
+                  </div>
+                  <div class="mb-3">
+                     <label class="form-label" for="am-secret">{{ __('Password of the API client', 'assetmatch') }}</label>
+                     <input type="password" id="am-secret" name="secret" value="" class="form-control" autocomplete="new-password" placeholder="{{ current and current.secret ? __('Kept: type only to change it', 'assetmatch') : '' }}">
+                     <div class="form-hint">{{ __('Kept encrypted with the key of GLPI, never shown again.', 'assetmatch') }}</div>
+                  </div>
+               {% else %}
+                  <p class="text-secondary small">{{ __('Export the list of the devices from your MDM as CSV (separator ; or ,), then import it below once the connection is saved. The columns are found by their names: IMEI, serial number, model, user (login or e-mail), phone number, last contact. Import a new file to update.', 'assetmatch') }}</p>
+               {% endif %}
+               <label class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_recursive" value="1" {{ not current or current.is_recursive ? 'checked' : '' }}><span class="form-check-label">{{ __('Also covers the sub-entities', 'assetmatch') }}</span></label>
+               <label class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_active" value="1" {{ not current or current.is_active ? 'checked' : '' }}><span class="form-check-label">{{ __('Used by the analysis', 'assetmatch') }}</span></label>
+            </div>
+            <div class="am-savebar d-flex flex-wrap gap-2">
+               <button type="submit" name="save" value="1" class="btn btn-primary"><i class="ti ti-device-floppy me-1" aria-hidden="true"></i>{{ __('Save', 'assetmatch') }}</button>
+               {% if current %}
+                  <button type="submit" name="delete" value="1" class="btn btn-ghost-danger ms-auto" formnovalidate onclick="return confirm({{ __('Delete this connection and the devices read from it? Nothing is changed in the MDM nor in GLPI.', 'assetmatch')|json_encode|e('html_attr') }});"><i class="ti ti-trash me-1" aria-hidden="true"></i>{{ __('Delete', 'assetmatch') }}</button>
+               {% endif %}
+            </div>
+         </form>
+      </div>
+      {% if current %}
+         <div class="col-lg-6">
+            <div class="card h-100">
+               <div class="card-header"><h3 class="card-title"><i class="ti ti-refresh me-2" aria-hidden="true"></i>{{ __('Reading', 'assetmatch') }}</h3></div>
+               <div class="card-body">
+                  <dl class="row mb-3">
+                     <dt class="col-5">{{ __('Last reading', 'assetmatch') }}</dt><dd class="col-7">{{ current.date_sync ? current.sync_txt : __('Never read', 'assetmatch') }}</dd>
+                     <dt class="col-5">{{ __('Devices', 'assetmatch') }}</dt><dd class="col-7">{{ current.last_count }}</dd>
+                     {% if current.last_error %}<dt class="col-5 text-danger">{{ __('Last error', 'assetmatch') }}</dt><dd class="col-7 text-danger small">{{ current.last_error }}</dd>{% endif %}
+                  </dl>
+                  <form method="post" action="{{ page }}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
+                     <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                     <input type="hidden" name="id" value="{{ current.id }}">
+                     {% if current.type == 'knox' %}
+                        <button type="submit" name="test" value="1" class="btn btn-outline-secondary"><i class="ti ti-plug-connected me-1" aria-hidden="true"></i>{{ __('Test the connection', 'assetmatch') }}</button>
+                        <button type="submit" name="sync" value="1" class="btn btn-outline-primary"><i class="ti ti-refresh me-1" aria-hidden="true"></i>{{ __('Read the devices now', 'assetmatch') }}</button>
+                        <div class="small text-secondary w-100">{{ __('Read again every night before the analysis. The test shows the fields sent by your server, to check that IMEI, serial number and user are found.', 'assetmatch') }}</div>
+                     {% else %}
+                        <input type="file" name="file" accept=".csv,text/csv,text/plain" class="form-control" aria-label="{{ __('CSV file', 'assetmatch') }}" required>
+                        <button type="submit" name="import" value="1" class="btn btn-outline-primary"><i class="ti ti-file-import me-1" aria-hidden="true"></i>{{ __('Import the file', 'assetmatch') }}</button>
+                     {% endif %}
+                  </form>
+               </div>
+            </div>
+         </div>
+      {% endif %}
+   </div>
+
+   {% if current %}
+      <div class="card">
+         <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-device-mobile me-2" aria-hidden="true"></i>{{ __('Devices of the MDM', 'assetmatch') }}</h3>
+            <span class="badge bg-secondary-lt ms-2">{{ devices|length }}</span>
+            {% set unmatched = devices|filter(d => d.phones_id == 0)|length %}
+            {% if unmatched %}<span class="badge bg-orange-lt ms-2">{{ __('%d missing in GLPI', 'assetmatch')|format(unmatched) }}</span>{% endif %}
+         </div>
+         {% if devices is empty %}
+            <div class="card-body text-secondary">{{ __('No device read yet.', 'assetmatch') }}</div>
+         {% else %}
+            <div class="table-responsive">
+               <table class="table card-table table-vcenter mb-0">
+                  <thead><tr><th>{{ __('Device', 'assetmatch') }}</th><th>IMEI</th><th>{{ __('Serial number', 'assetmatch') }}</th><th>{{ __('User in the MDM', 'assetmatch') }}</th><th>{{ __('Last contact', 'assetmatch') }}</th><th>{{ __('Phone in GLPI', 'assetmatch') }}</th></tr></thead>
+                  <tbody>
+                     {% for d in devices %}
+                        <tr id="device-{{ d.id }}" class="{{ focus == d.id ? 'table-active' : '' }}">
+                           <td><div class="fw-bold">{{ d.model ?: '—' }}</div>{% if d.os %}<div class="small text-secondary">{{ d.os }}</div>{% endif %}</td>
+                           <td class="small font-monospace">{{ d.imei }}</td>
+                           <td class="small">{{ d.serial }}</td>
+                           <td>{% if d.user_name %}{{ d.user_name }}{% elseif d.user_text %}<span class="small text-secondary" title="{{ __('No GLPI user matches this session', 'assetmatch') }}">{{ d.user_text }}</span>{% else %}<span class="text-secondary">—</span>{% endif %}{% if d.phone %}<div class="small text-secondary">{{ d.phone }}</div>{% endif %}</td>
+                           <td class="small text-nowrap">{{ d.seen }}</td>
+                           <td>{% if d.phone_url %}<a href="{{ d.phone_url }}"><i class="ti ti-link me-1" aria-hidden="true"></i>{{ d.phone_name }}</a>{% else %}<span class="badge bg-orange-lt">{{ __('Missing in GLPI', 'assetmatch') }}</span>{% endif %}</td>
+                        </tr>
+                     {% endfor %}
+                  </tbody>
+               </table>
+            </div>
+         {% endif %}
+      </div>
+   {% endif %}
+{% endif %}

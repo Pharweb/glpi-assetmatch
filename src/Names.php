@@ -38,6 +38,9 @@ final class Names
     /** @var array<string, array<int, string>> */
     private array $names = [];
 
+    /** @var array<string, array<int, string>> */
+    private array $urls = [];
+
     /**
      * @param list<array<string, mixed>> $rows rows with itemtype and items_id
      */
@@ -69,6 +72,12 @@ final class Names
                         $self->names[$type][(int) $r['id']] = (string) $r['serial'] !== '' ? sprintf(__('SIM %s', 'assetmatch'), $r['serial']) : sprintf(__('SIM #%d', 'assetmatch'), (int) $r['id']);
                     }
                     break;
+                case 'MdmDevice':
+                    foreach ($DB->request(['SELECT' => ['id', 'model', 'imei', 'serial', 'plugin_assetmatch_mdmconnections_id'], 'FROM' => Mdm::DEVICES, 'WHERE' => ['id' => $list]]) as $r) {
+                        $self->names[$type][(int) $r['id']] = Mdm::deviceName($r);
+                        $self->urls[$type][(int) $r['id']]  = Compat\Glpi::webDir() . '/front/mdm.php?id=' . (int) $r['plugin_assetmatch_mdmconnections_id'] . '&device=' . (int) $r['id'];
+                    }
+                    break;
                 case 'User':
                     $data = new Data();
                     foreach ($list as $id) {
@@ -90,6 +99,9 @@ final class Names
     {
         if ($itemtype === 'User') {
             return Compat\Glpi::webDir() . '/front/person.php?id=' . $id;
+        }
+        if ($itemtype === 'MdmDevice') {
+            return $this->urls[$itemtype][$id] ?? '';
         }
 
         return Data::formUrl($itemtype, $id);
@@ -113,6 +125,8 @@ final class Names
             'naming'            => !empty($d['missing'])
                 ? sprintf(__('Name “%1$s”: the rule %2$s cannot be checked, a value is missing on the user or the location.', 'assetmatch'), (string) ($d['name'] ?? ''), (string) ($d['pattern'] ?? ''))
                 : sprintf(__('Name “%1$s”, expected “%2$s” (rule %3$s).', 'assetmatch'), (string) ($d['name'] ?? ''), (string) ($d['expected'] ?? ''), (string) ($d['pattern'] ?? '')),
+            'mdm_missing'       => trim(((int) ($d['user'] ?? 0) > 0 ? sprintf(__('User in the MDM: %s.', 'assetmatch'), $user($d['user'])) : '') . ' ' . ((string) ($d['imei'] ?? '') !== '' ? 'IMEI ' . $d['imei'] : '')),
+            'mdm_absent'        => (string) ($d['serial'] ?? '') !== '' ? sprintf(__('Serial number in GLPI: %s.', 'assetmatch'), (string) $d['serial']) : __('No serial number in GLPI: the MDM cannot be matched.', 'assetmatch'),
             'accounts_closed'   => sprintf(_n('%d account disabled.', 'All %d accounts disabled.', (int) ($d['accounts'] ?? 0), 'assetmatch'), (int) ($d['accounts'] ?? 0)) . ' ' . self::items((array) ($d['items'] ?? [])),
             'duplicate_serial'  => sprintf(_n('Serial number %1$s on %2$d form.', 'Serial number %1$s on %2$d forms.', \count($d['ids'] ?? []), 'assetmatch'), (string) ($d['serial'] ?? ''), \count($d['ids'] ?? [])),
             default             => '',
@@ -150,6 +164,7 @@ final class Names
                 'states_id'    => sprintf(__('Status: %1$s → %2$s', 'assetmatch'), $old ? Data::stateName((int) $old) : '—', $value ? Data::stateName((int) $value) : '—'),
                 'tickets_id'   => sprintf(__('Ticket #%d', 'assetmatch'), (int) $value),
                 'name'         => sprintf(__('Name: %1$s → %2$s', 'assetmatch'), (string) $old, (string) $value),
+                'phones_id'    => sprintf(__('Phone created (#%d)', 'assetmatch'), (int) $value),
                 'documents_id' => sprintf(__('Kept in the documents (#%d)', 'assetmatch'), (int) $value),
                 default        => $field,
             };

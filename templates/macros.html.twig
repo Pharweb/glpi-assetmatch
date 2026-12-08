@@ -116,5 +116,6 @@
       <a href="{{ c.url }}" class="badge {{ c.state == 'ko' ? 'bg-red-lt' : (c.state == 'pending' ? 'bg-yellow-lt' : 'bg-green-lt') }}" title="{{ __('Workstation policies: %1$d compliant, %2$d not compliant, %3$d pending', 'assetmatch')|format(c.ok, c.ko, c.pending) }}">
          <i class="ti ti-shield-check me-1" aria-hidden="true"></i>{{ c.state == 'ko' ? __('Not compliant', 'assetmatch') : (c.state == 'pending' ? __('Compliance pending', 'assetmatch') : __('Compliant', 'assetmatch')) }}</a>
    {% endif %}
+   {% if a.mdm is defined and a.mdm %}<span class="badge bg-indigo-lt" title="{{ __('Managed in the MDM, last contact: %s', 'assetmatch')|format(a.mdm) }}"><i class="ti ti-device-mobile-cog me-1" aria-hidden="true"></i>MDM</span>{% endif %}
    {% if a.plan_url %}<a href="{{ a.plan_url }}" class="badge bg-azure-lt" title="{{ __('See its place on the plan', 'assetmatch') }}"><i class="ti ti-map-pin me-1" aria-hidden="true"></i>{{ __('On the plan', 'assetmatch') }}</a>{% endif %}
 {% endmacro %}

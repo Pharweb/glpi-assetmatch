@@ -6,6 +6,16 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.3.0
+  date: 2026-12-08
+  new:
+    fr:
+      - "Connexion MDM : Samsung Knox Manage (lecture par son API) ou fichier CSV exporté de n’importe quel MDM ; chaque appareil est rapproché de son téléphone dans GLPI."
+      - "Nouvelles anomalies « Appareil du MDM absent de GLPI » (fiche téléphone créée en un clic) et « Téléphone de GLPI absent du MDM »."
+    en:
+      - "MDM connection: Samsung Knox Manage (read by its API) or a CSV file exported from any MDM; each device is matched with its phone in GLPI."
+      - "New anomalies “Device in the MDM, missing in GLPI” (phone form created in one click) and “Phone of GLPI missing in the MDM”."
+
 - version: 0.2.0
   date: 2026-12-08
   new:

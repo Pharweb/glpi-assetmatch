@@ -123,6 +123,15 @@ final class Scan
         $sims  = $this->data->sims();
         $lines = $this->data->lines();
 
+        // MDM: devices matched with the phones; the user of the MDM counts as the
+        // user seen when the agent sees nobody.
+        $mdm = Mdm::match($assets['Phone']);
+        foreach ($mdm['byPhone'] as $pid => $d) {
+            if (isset($assets['Phone'][$pid]) && (int) $assets['Phone'][$pid]['detected'] === 0 && (int) $d['users_id'] > 0) {
+                $assets['Phone'][$pid]['detected'] = (int) $d['users_id'];
+            }
+        }
+
         $now   = time();
         $owned = [];
         $held  = [];
@@ -192,6 +201,24 @@ final class Scan
                 if (($user === 0 && !$shared) || (int) $a['locations_id'] === 0 || Data::serialKey((string) $a['serial']) === '') {
                     $this->incomplete[$type][$id] = true;
                 }
+            }
+        }
+
+        // MDM: devices outside GLPI, phones outside the MDM.
+        foreach ($mdm['devices'] as $d) {
+            if ((int) $d['phones_id'] === 0) {
+                $this->add('mdm_missing', 'MdmDevice', (int) $d['id'], (int) $d['users_id'], (int) $d['entities_id'], '', ['user' => (int) $d['users_id'], 'imei' => (string) $d['imei'], 'serial' => (string) $d['serial'], 'model' => (string) $d['model']]);
+            }
+        }
+        foreach ($assets['Phone'] as $pid => $a) {
+            $entity = (int) $a['entities_id'];
+            if (empty($mdm['covered'][$entity]) || isset($mdm['byPhone'][$pid])) {
+                continue;
+            }
+            $s      = Settings::get($entity);
+            $state  = (int) $a['states_id'];
+            if (($s['states_active'] === [] || \in_array($state, $s['states_active'], true)) && !\in_array($state, $s['states_shared'], true)) {
+                $this->add('mdm_absent', 'Phone', (int) $pid, (int) $a['users_id'], $entity, '', ['serial' => (string) $a['serial']]);
             }
         }
 

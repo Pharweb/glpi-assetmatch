@@ -64,6 +64,7 @@ final class Assets
             $plans      = Integrations::planLinks($type, array_keys($rowsOfType));
             $pool       = Integrations::reservable($type, array_keys($rowsOfType));
             $comp       = $type === 'Computer' ? Integrations::compliance(array_keys($rowsOfType)) : [];
+            $mdm        = $type === 'Phone' ? Mdm::match($rowsOfType)['byPhone'] : [];
             foreach ($rowsOfType as $id => $a) {
                 $k   = $type . ':' . (int) $id;
                 $an  = $anoms[$k] ?? null;
@@ -109,6 +110,7 @@ final class Assets
                     'plan_url'   => $plans[$id] ?? '',
                     'reservable' => isset($pool[$id]),
                     'compliance' => $comp[$id] ?? null,
+                    'mdm'        => isset($mdm[$id]) ? ($mdm[$id]['last_seen'] ? \Html::convDate((string) $mdm[$id]['last_seen']) : '—') : '',
                     'anomalies' => $an['n'] ?? 0,
                     'sev_color' => $an ? Rules::severityColor($an['max']) : '',
                 ];

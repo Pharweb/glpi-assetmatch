@@ -51,6 +51,7 @@ final class Fix
             'sim_line_user'     => (int) ($d['phone_user'] ?? 0) > 0,
             'silent'            => (int) $s['state_silent'] > 0,
             'naming'            => !empty($d['exact']),
+            'mdm_missing'       => true,
             default             => false,
         };
     }
@@ -130,7 +131,17 @@ final class Fix
         if (!\in_array((string) $a['state'], ['open', 'watch', 'ignored'], true)) {
             return __('This anomaly is already closed.', 'assetmatch');
         }
-        $d       = json_decode((string) $a['data'], true) ?: [];
+        $d = json_decode((string) $a['data'], true) ?: [];
+        if ((string) $a['rule'] === 'mdm_missing') {
+            $r = Mdm::createPhone((int) $a['items_id']);
+            if (\is_string($r)) {
+                return $r;
+            }
+            $DB->update(Anomaly::TABLE, ['state' => 'fixed', 'date_end' => $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s'), 'users_id_editor' => (int) Session::getLoginUserID()], ['id' => $id]);
+            Anomaly::journal($a, 'fix', null, ['phones_id' => $r]);
+
+            return '';
+        }
         $changes = self::changes($a, $d, $data);
         if (\is_string($changes)) {
             return $changes;

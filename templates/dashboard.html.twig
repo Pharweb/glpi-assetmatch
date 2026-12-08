@@ -73,6 +73,24 @@
    {% endif %}
 </div>
 
+{% if d.states_unset %}
+   <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center">
+      <i class="ti ti-tags fs-2" aria-hidden="true"></i>
+      <div class="flex-grow-1">
+         <div class="fw-bold">{{ __('Choose the statuses of the assets in use', 'assetmatch') }}</div>
+         <div>{{ __('None is chosen: every asset counts as in use, even in stock or out of use, which adds anomalies “without a user” and “silent”.', 'assetmatch') }}</div>
+      </div>
+      {% if can_edit %}<a href="{{ web }}/front/settings.php#am-states_active" class="btn btn-warning"><i class="ti ti-adjustments me-1" aria-hidden="true"></i>{{ __('Choose the statuses', 'assetmatch') }}</a>{% endif %}
+   </div>
+{% endif %}
+{% if d.proposals > 0 %}
+   <div class="alert alert-info d-flex flex-wrap gap-2 align-items-center">
+      <i class="ti ti-wand fs-2" aria-hidden="true"></i>
+      <div class="flex-grow-1">{{ _n('%d reconciliation proposal to check: a user found from the clues of the inventory.', '%d reconciliation proposals to check: users found from the clues of the inventory.', d.proposals, 'assetmatch')|format(d.proposals) }}</div>
+      <a href="{{ web }}/front/proposals.php" class="btn btn-primary"><i class="ti ti-checklist me-1" aria-hidden="true"></i>{{ __('See the proposals', 'assetmatch') }}</a>
+   </div>
+{% endif %}
+
 <div class="row row-cards mb-3 am-tiles">
    <div class="col-6 col-md-4 col-xl-2">
       <div class="card card-sm h-100"><div class="card-body">
@@ -180,13 +198,14 @@
       <div class="card-header"><h3 class="card-title"><i class="ti ti-building me-2" aria-hidden="true"></i>{{ __('By entity', 'assetmatch') }}</h3></div>
       <div class="table-responsive">
          <table class="table card-table table-vcenter mb-0">
-            <thead><tr><th>{{ __('Entity', 'assetmatch') }}</th><th class="text-end">{{ __('Assets', 'assetmatch') }}</th><th class="text-end">{{ __('Complete', 'assetmatch') }}</th><th class="text-end">{{ __('Open anomalies', 'assetmatch') }}</th><th class="text-end">{{ sevnames[3] }}</th></tr></thead>
+            <thead><tr><th>{{ __('Entity', 'assetmatch') }}</th><th class="text-end">{{ __('Assets', 'assetmatch') }}</th><th class="text-end">{{ __('Complete', 'assetmatch') }}</th><th class="text-end">{{ __('Anomalies on assets', 'assetmatch') }}</th><th class="text-end">{{ __('Anomalies on people', 'assetmatch') }}</th><th class="text-end">{{ sevnames[3] }}</th></tr></thead>
             <tbody>
                {% for e in d.entities %}
-                  <tr><td>{{ e.name }}</td><td class="text-end">{{ e.assets }}</td><td class="text-end">{{ e.complete }} %</td><td class="text-end">{{ e.open }}</td><td class="text-end">{% if e.high > 0 %}<span class="badge bg-red-lt">{{ e.high }}</span>{% else %}0{% endif %}</td></tr>
+                  <tr><td>{{ e.name }}</td><td class="text-end">{{ e.assets }}</td><td class="text-end">{{ e.assets > 0 ? e.complete ~ ' %' : '—' }}</td><td class="text-end">{{ e.open_assets }}</td><td class="text-end">{{ e.open_people }}</td><td class="text-end">{% if e.high > 0 %}<span class="badge bg-red-lt">{{ e.high }}</span>{% else %}0{% endif %}</td></tr>
                {% endfor %}
             </tbody>
          </table>
       </div>
+      <div class="card-footer small text-secondary">{{ __('The anomalies on people (several assets, accounts closed) count in the entity of the person, which may hold few assets.', 'assetmatch') }}</div>
    </div>
 {% endif %}

@@ -32,6 +32,7 @@ use GlpiPlugin\Assetmatch\Anomaly;
 use GlpiPlugin\Assetmatch\Licence;
 use GlpiPlugin\Assetmatch\Mdm;
 use GlpiPlugin\Assetmatch\Profile;
+use GlpiPlugin\Assetmatch\Proposals;
 use GlpiPlugin\Assetmatch\Settings;
 use GlpiPlugin\Assetmatch\UserAccess;
 
@@ -197,6 +198,23 @@ function plugin_assetmatch_install(): bool
         ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC;");
     }
 
+    // 0.4.0 - Reconciliation proposals turned down: the same user is not proposed again for the asset.
+    $table = Proposals::REJECTIONS;
+    if (!$DB->tableExists($table)) {
+        $DB->doQuery("CREATE TABLE `$table` (
+            `id` int {$key_sign} NOT NULL AUTO_INCREMENT,
+            `entities_id` int {$key_sign} NOT NULL DEFAULT '0',
+            `itemtype` varchar(100) NOT NULL DEFAULT '',
+            `items_id` int {$key_sign} NOT NULL DEFAULT '0',
+            `users_id` int {$key_sign} NOT NULL DEFAULT '0',
+            `users_id_editor` int {$key_sign} NOT NULL DEFAULT '0',
+            `date_creation` timestamp NULL DEFAULT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `item_user` (`itemtype`, `items_id`, `users_id`),
+            KEY `entities_id` (`entities_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET={$charset} COLLATE={$collation} ROW_FORMAT=DYNAMIC;");
+    }
+
     // Accesses by person.
     $table = UserAccess::TABLE;
     if (!$DB->tableExists($table)) {
@@ -235,7 +253,7 @@ function plugin_assetmatch_uninstall(): bool
 {
     global $DB;
 
-    foreach ([Anomaly::TABLE, Anomaly::EXCEPTIONS, Anomaly::ACTIONS, Analysis::SNAPSHOTS, Settings::TABLE, UserAccess::TABLE, Mdm::CONNECTIONS, Mdm::DEVICES] as $table) {
+    foreach ([Anomaly::TABLE, Anomaly::EXCEPTIONS, Anomaly::ACTIONS, Analysis::SNAPSHOTS, Settings::TABLE, UserAccess::TABLE, Mdm::CONNECTIONS, Mdm::DEVICES, Proposals::REJECTIONS] as $table) {
         if ($DB->tableExists($table)) {
             $DB->doQuery("DROP TABLE `$table`");
         }
@@ -255,6 +273,7 @@ function plugin_assetmatch_uninstall(): bool
 function plugin_assetmatch_item_purge(CommonDBTM $item): void
 {
     Anomaly::purgeItem($item::class, (int) $item->getID());
+    Proposals::purgeItem($item::class, (int) $item->getID());
     if ($item instanceof User) {
         UserAccess::purgeUser((int) $item->getID());
         global $DB;

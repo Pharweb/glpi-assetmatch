@@ -82,6 +82,16 @@ final class Assets
                 if ($only === 'silent' && !\in_array('silent', $an['rules'] ?? [], true)) {
                     continue;
                 }
+                // 0.4.0
+                if ($only === 'fusion' && (string) $a['agent_family'] !== Agent::FUSION) {
+                    continue;
+                }
+                if ($only === 'generic' && !\in_array('generic_session', $an['rules'] ?? [], true)) {
+                    continue;
+                }
+                if ($only === 'nostatus' && (int) $a['states_id'] !== 0) {
+                    continue;
+                }
                 $name = trim((string) $a['name']) !== '' ? (string) $a['name'] : sprintf(__('%1$s #%2$d', 'assetmatch'), Data::typeName($type), (int) $id);
                 $user = $usr > 0 ? $data->userName($usr) : '';
                 if ($q !== '' && !str_contains(mb_strtolower($name . ' ' . $a['serial'] . ' ' . $a['otherserial'] . ' ' . $user . ' ' . $a['contact']), $q)) {
@@ -101,9 +111,14 @@ final class Assets
                     'detected'  => $det > 0 ? $data->userName($det) : '',
                     'det_url'   => $det > 0 ? Compat\Glpi::webDir() . '/front/person.php?id=' . $det : '',
                     'contact'   => $det === 0 ? (string) $a['contact'] : '',
+                    'generic'   => $det === 0 && (string) $a['contact'] !== '' && Data::isGeneric(Data::contactAccount((string) $a['contact']), Settings::get((int) $a['entities_id'])),
+                    'by_name'   => (string) ($a['detected_how'] ?? '') === 'name',
+                    'agent'        => (string) $a['agent_label'],
+                    'agent_family' => (string) $a['agent_family'],
                     'differs'   => $usr > 0 && $det > 0 && $usr !== $det,
                     'location'  => $data->locationName((int) $a['locations_id']),
                     'state'     => Data::stateName((int) $a['states_id']),
+                    'no_status' => (int) $a['states_id'] === 0,
                     'seen'      => (string) $a['seen'] !== '' ? \Html::convDate((string) $a['seen']) : '',
                     'seen_raw'  => (string) $a['seen'],
                     'dynamic'   => (int) $a['is_dynamic'] === 1,

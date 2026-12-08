@@ -8,6 +8,37 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.4.0]
+
+### Added
+
+- Reconciliation proposals (new page Proposals): for each asset in use
+  without a user, or still in the name of a person who left, the person who
+  most probably has it, scored from clues (session seen by the agent by
+  login, e-mail or name; user in the MDM; last name in the name of the
+  asset; former user in the history; same location; no other asset of the
+  type), with a level of confidence and a close second guess shown.
+  Accepting assigns the asset (GLPI rights checked, history kept) and closes
+  its anomalies on the user; a proposal turned down is not made again
+  (new table glpi_plugin_assetmatch_rejections). Both written in the journal.
+- Rule "Inventory agent out of date": FusionInventory (setting, on by
+  default) or GLPI Agent older than a minimum version.
+- Rule "Session on a generic account" (Utilisateur, Admin...; list set by
+  entity).
+- Rule "Asset without a status", with a correction that sets the status
+  chosen for these assets.
+- Inventory agent (family and version) on the Assets page and on the tab of
+  the assets; filters FusionInventory, generic session, without a status.
+- Dashboard: reminder while the statuses in use are not chosen; count of the
+  proposals; by entity, anomalies on assets and on people apart.
+
+### Changed
+
+- The session seen by the agent is also matched by the name of the person
+  ("First Last@COMPUTER", "F.Last@COMPUTER"), without accents, only when a
+  single active person has this name.
+- "(Without a status)" can be chosen in the statuses in use and shared.
+
 ## [0.3.0]
 
 ### Added

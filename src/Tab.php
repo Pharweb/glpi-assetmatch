@@ -95,7 +95,13 @@ class Tab extends CommonGLPI
             $data = new Data();
             $user = (int) ($item->fields['users_id'] ?? 0);
             $det  = $data->resolveContact((string) ($item->fields['contact'] ?? ''));
+            // 0.4.0: inventory agent of the asset.
+            $agent = $data->assets($item::class, [getTableForItemType($item::class) . '.id' => (int) $item->getID()])[(int) $item->getID()] ?? [];
             $info = [
+                'agent'        => (string) ($agent['agent_label'] ?? ''),
+                'agent_family' => (string) ($agent['agent_family'] ?? ''),
+                'agent_seen'   => !empty($agent['last_contact']) ? \Html::convDateTime((string) $agent['last_contact']) : '',
+                'by_name'      => (string) ($agent['detected_how'] ?? '') === 'name',
                 'user'     => $user > 0 ? $data->userName($user) : '',
                 'user_url' => $user > 0 ? $web . '/front/person.php?id=' . $user : '',
                 'detected' => $det > 0 ? $data->userName($det) : '',

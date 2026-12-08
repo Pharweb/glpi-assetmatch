@@ -50,6 +50,14 @@ final class Data
     /** @var array<string, int>|null e-mail (lower case) => id */
     private ?array $emails = null;
 
+    /**
+     * 0.4.0 - full names ("first last", "last first", "f last"), normalised
+     * => id; 0 when several people share the name.
+     *
+     * @var array<string, int>|null
+     */
+    private ?array $names = null;
+
     /** @var array<int, int>|null location => parent */
     private ?array $locParents = null;
 
@@ -78,6 +86,7 @@ final class Data
         $this->users  = [];
         $this->logins = [];
         $this->emails = [];
+        $this->names  = [];
         foreach ($DB->request([
             'SELECT' => ['id', 'name', 'firstname', 'realname', 'is_active', 'is_deleted', 'locations_id', 'entities_id'],
             'FROM'   => 'glpi_users',
@@ -85,6 +94,14 @@ final class Data
             $id               = (int) $u['id'];
             $this->users[$id] = $u;
             $this->logins[mb_strtolower(trim((string) $u['name']))] ??= $id;
+            // Names only for the people still there: a session of a homonym who left is not theirs.
+            $first = self::norm((string) $u['firstname']);
+            $last  = self::norm((string) $u['realname']);
+            if ($first !== '' && $last !== '' && (int) $u['is_active'] === 1 && (int) $u['is_deleted'] === 0) {
+                foreach (array_unique([$first . ' ' . $last, $last . ' ' . $first, mb_substr($first, 0, 1) . ' ' . $last, str_replace(' ', '', $first . $last)]) as $k) {
+                    $this->names[$k] = isset($this->names[$k]) && $this->names[$k] !== $id ? 0 : $id;
+                }
+            }
         }
         foreach ($DB->request(['SELECT' => ['users_id', 'email'], 'FROM' => 'glpi_useremails']) as $e) {
             $mail = mb_strtolower(trim((string) $e['email']));
@@ -122,38 +139,102 @@ final class Data
 
     /**
      * GLPI user for the "Contact" sent by the inventory agent:
-     * "login", "DOMAIN\login", "login@domain" or an e-mail address. 0 when
-     * no user matches.
+     * "login", "DOMAIN\login", "login@domain" or an e-mail address, and
+     * from 0.4.0 the name of the person ("First Last@computer"). 0 when no
+     * user matches.
      */
     public function resolveContact(string $contact): int
+    {
+        return $this->resolve($contact)['id'];
+    }
+
+    /**
+     * Same, with how the user was found: login, email or name.
+     *
+     * @return array{id: int, how: string}
+     */
+    public function resolve(string $contact): array
     {
         $this->users();
         $c = mb_strtolower(trim($contact));
         if ($c === '') {
-            return 0;
+            return ['id' => 0, 'how' => ''];
         }
         // Several sessions may be listed: the first one is kept.
         $c = trim((string) preg_split('/[,;]/', $c)[0]);
         if (isset($this->logins[$c])) {
-            return $this->logins[$c];
+            return ['id' => $this->logins[$c], 'how' => 'login'];
         }
         if (isset($this->emails[$c])) {
-            return $this->emails[$c];
+            return ['id' => $this->emails[$c], 'how' => 'email'];
         }
+        $account = mb_strtolower(self::contactAccount($c));
+        if ($account !== '' && isset($this->logins[$account])) {
+            return ['id' => $this->logins[$account], 'how' => 'login'];
+        }
+        $n = self::norm($account);
+        if ($n !== '' && str_contains($n, ' ') && !empty($this->names[$n])) {
+            return ['id' => $this->names[$n], 'how' => 'name'];
+        }
+        if ($n !== '' && !str_contains($n, ' ') && mb_strlen($n) >= 6 && !empty($this->names[$n])) {
+            return ['id' => $this->names[$n], 'how' => 'name'];
+        }
+
+        return ['id' => 0, 'how' => ''];
+    }
+
+    /**
+     * Account of the session, without the domain or the computer:
+     * "DOMAIN\login" → login, "First Last@COMPUTER" → First Last.
+     */
+    public static function contactAccount(string $contact): string
+    {
+        $c = trim((string) preg_split('/[,;]/', trim($contact))[0]);
         if (str_contains($c, '\\')) {
             $c = substr($c, strrpos($c, '\\') + 1);
-            if (isset($this->logins[$c])) {
-                return $this->logins[$c];
-            }
         }
         if (str_contains($c, '@')) {
-            $local = substr($c, 0, strpos($c, '@'));
-            if (isset($this->logins[$local])) {
-                return $this->logins[$local];
+            $c = substr($c, 0, strpos($c, '@'));
+        }
+
+        return trim($c);
+    }
+
+    /** Lower case, without accents, separators turned into single spaces. */
+    public static function norm(string $s): string
+    {
+        $s = mb_strtolower(trim($s));
+        if ($s === '') {
+            return '';
+        }
+        if (\function_exists('transliterator_transliterate')) {
+            $s = (string) transliterator_transliterate('Any-Latin; Latin-ASCII', $s);
+        } else {
+            $s = strtr($s, ['à' => 'a', 'â' => 'a', 'ä' => 'a', 'á' => 'a', 'ç' => 'c', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'î' => 'i', 'ï' => 'i', 'í' => 'i', 'ô' => 'o', 'ö' => 'o', 'ó' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ú' => 'u', 'ÿ' => 'y', 'ñ' => 'n', 'œ' => 'oe', 'æ' => 'ae', 'ß' => 'ss']);
+        }
+
+        return trim((string) preg_replace('/[^a-z0-9]+/', ' ', mb_strtolower($s)));
+    }
+
+    /**
+     * The account is a generic one of the settings (Utilisateur, Admin...):
+     * nobody can be identified from it.
+     *
+     * @param array<string, mixed> $s settings of the entity
+     */
+    public static function isGeneric(string $account, array $s): bool
+    {
+        $n = self::norm($account);
+        if ($n === '') {
+            return false;
+        }
+        foreach (Settings::genericAccounts($s) as $g) {
+            if ($n === self::norm($g)) {
+                return true;
             }
         }
 
-        return 0;
+        return false;
     }
 
     /**
@@ -179,19 +260,33 @@ final class Data
         ]) as $r) {
             $r['itemtype']        = $itemtype;
             $r['last_contact']    = null;
+            $r['agent_family']    = '';
+            $r['agent_version']   = '';
+            $r['agent_label']     = '';
             $rows[(int) $r['id']] = $r;
         }
         if ($rows !== [] && $DB->tableExists('glpi_agents')) {
-            foreach ($DB->request(['SELECT' => ['items_id', 'last_contact'], 'FROM' => 'glpi_agents', 'WHERE' => ['itemtype' => $itemtype, 'items_id' => array_keys($rows)]]) as $a) {
-                $id = (int) $a['items_id'];
-                if (isset($rows[$id]) && (string) $a['last_contact'] > (string) $rows[$id]['last_contact']) {
-                    $rows[$id]['last_contact'] = $a['last_contact'];
+            foreach (array_chunk(array_keys($rows), 1000) as $chunk) {
+                foreach ($DB->request(['SELECT' => ['items_id', 'last_contact', 'useragent', 'version'], 'FROM' => 'glpi_agents', 'WHERE' => ['itemtype' => $itemtype, 'items_id' => $chunk]]) as $a) {
+                    $id = (int) $a['items_id'];
+                    // Several agents on one asset: the one heard last.
+                    if (isset($rows[$id]) && ($rows[$id]['agent_family'] === '' || (string) $a['last_contact'] > (string) $rows[$id]['last_contact'])) {
+                        if ((string) $a['last_contact'] > (string) $rows[$id]['last_contact']) {
+                            $rows[$id]['last_contact'] = $a['last_contact'];
+                        }
+                        $info = Agent::info((string) $a['useragent'], (string) $a['version']);
+                        $rows[$id]['agent_family']  = $info['family'] !== '' ? $info['family'] : Agent::OTHER;
+                        $rows[$id]['agent_version'] = $info['version'];
+                        $rows[$id]['agent_label']   = $info['label'] !== '' ? $info['label'] : Agent::familyName(Agent::OTHER);
+                    }
                 }
             }
         }
         foreach ($rows as &$r) {
-            $r['detected'] = $this->resolveContact((string) $r['contact']);
-            $r['seen']     = max((string) $r['last_inventory_update'], (string) $r['last_contact']);
+            $res             = $this->resolve((string) $r['contact']);
+            $r['detected']   = $res['id'];
+            $r['detected_how'] = $res['how'];
+            $r['seen']       = max((string) $r['last_inventory_update'], (string) $r['last_contact']);
         }
         unset($r);
 

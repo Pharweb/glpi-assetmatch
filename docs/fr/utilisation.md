@@ -8,10 +8,11 @@ Le plugin ne modifie rien dans GLPI sans un clic d’un administrateur et une co
 
 | Page | Ce qu’elle montre |
 | --- | --- |
-| Tableau de bord | Matériel contrôlé, taux de matériel complet, anomalies ouvertes par gravité, matériel à récupérer, matériel muet, garanties qui expirent sous 90 jours ; évolution sur 30 jours, 6 mois ou 12 mois ; répartition par règle, par lieu et par ancienneté. |
+| Tableau de bord | Matériel contrôlé, taux de matériel complet, anomalies ouvertes par gravité, matériel à récupérer, matériel muet, garanties qui expirent sous 90 jours ; évolution sur 30 jours, 6 mois ou 12 mois ; répartition par règle, par lieu et par ancienneté ; par entité, les anomalies sur le matériel et celles sur les personnes. Un bandeau rappelle de choisir les statuts du matériel en service tant que ce n’est pas fait, un autre signale les propositions de recoupement à valider. |
 | Personnes | Pour chaque personne : ordinateurs, téléphones, cartes SIM, lignes et anomalies. La fiche d’une personne distingue le matériel **attribué** de celui où l’agent la voit **connectée**. |
-| Matériel | Tous les ordinateurs et téléphones avec l’utilisateur attribué, l’utilisateur vu par l’agent, le lieu, le statut et le dernier inventaire. |
+| Matériel | Tous les ordinateurs et téléphones avec l’utilisateur attribué, l’utilisateur vu par l’agent, le lieu, le statut, le dernier inventaire et l’agent d’inventaire (GLPI Agent ou FusionInventory, avec sa version). Filtres : sans utilisateur, utilisé par un autre, avec anomalies, muet, inventorié par FusionInventory, session sur un compte générique, sans statut. |
 | Anomalies | Liste filtrable (état, règle, gravité, type) avec les actions. |
+| Propositions | Pour le matériel en service sans utilisateur, ou encore au nom d’une personne partie, la personne qui l’a le plus probablement, avec les indices trouvés. À valider ou refuser. |
 | Suivi | Journal des actions (qui, quand, avant et après), anomalies corrigées ou résolues, exceptions. |
 | Configuration | Règles et seuils par entité, accès nominatifs, ce guide, licence. |
 
@@ -21,7 +22,9 @@ Un onglet **Recoupement** s’ajoute aussi sur les fiches des utilisateurs, ordi
 
 L’action automatique « Analyse du parc (recoupement) » tourne chaque nuit, entre 1 h et 6 h. Elle peut aussi être lancée depuis le tableau de bord (« Lancer l’analyse maintenant »). Chaque analyse enregistre les compteurs du jour : les graphes se remplissent au fil des jours.
 
-L’utilisateur vu par l’agent vient du champ « Contact » remonté par l’inventaire (`identifiant`, `DOMAINE\identifiant`, `identifiant@domaine` ou adresse e-mail), rapproché de l’identifiant ou de l’adresse e-mail d’un utilisateur GLPI.
+L’utilisateur vu par l’agent vient du champ « Contact » remonté par l’inventaire (`identifiant`, `DOMAINE\identifiant`, `identifiant@domaine` ou adresse e-mail), rapproché de l’identifiant ou de l’adresse e-mail d’un utilisateur GLPI. Une session au nom de la personne (`Prénom Nom@POSTE`, `P.Nom@POSTE`) est aussi rapprochée par le prénom et le nom, sans tenir compte des accents ni de la casse, seulement quand une seule personne active porte ce nom.
+
+La date du dernier inventaire et celle du dernier contact de l’agent viennent de l’inventaire natif de GLPI : les postes inventoriés par GLPI Agent comme par FusionInventory sont pris en compte.
 
 ## Les règles
 
@@ -42,10 +45,15 @@ L’utilisateur vu par l’agent vient du champ « Contact » remonté par l’i
 | Comptes fermés, matériel encore attribué | Personnes (avec AccessLife) | Haute | — (checklist de récupération) |
 | Appareil du MDM absent de GLPI | Appareils MDM | Moyenne | Créer la fiche téléphone |
 | Téléphone de GLPI absent du MDM | Téléphones (entités couvertes par un MDM) | Moyenne | — |
+| Agent d’inventaire obsolète | Ordinateurs, téléphones en service | Basse | — |
+| Session sur un compte générique | Ordinateurs, téléphones en service | Basse | — |
+| Matériel sans statut | Ordinateurs, téléphones | Basse | Poser le statut choisi pour le matériel sans statut |
 
 « Utilisateur réel différent » reste **sous surveillance** pendant le seuil réglé (30 jours par défaut) avant de s’ouvrir : un prêt de quelques jours ne déclenche rien.
 
 Une personne « partie » est un utilisateur GLPI désactivé ou supprimé.
+
+« Agent d’inventaire obsolète » signale le matériel inventorié par FusionInventory, qui n’est plus maintenu, ou par un GLPI Agent plus ancien que la version minimale choisie. « Session sur un compte générique » signale une session sur un compte Windows partagé (Utilisateur, Admin…) : personne ne peut être identifié comme utilisateur du poste.
 
 ## Les actions sur une anomalie
 
@@ -64,8 +72,31 @@ Les réglages se font **par entité** (un client par entité). Une entité sans 
 
 - **Règles** : chaque règle s’active ou se désactive, et sa gravité se règle.
 - **Seuils** : types de matériel contrôlés, délai avant l’alerte « utilisateur réel différent », délai avant « matériel muet », nombre d’ordinateurs et de téléphones autorisés par personne, prise en compte des sous-lieux.
-- **Statuts de GLPI** : statuts du matériel en service (aucun : tous), statuts du matériel partagé (son utilisateur n’est pas contrôlé), statut posé sur le matériel à récupérer, statut posé sur le matériel muet.
+- **Statuts de GLPI** : statuts du matériel en service (aucun : tous), statuts du matériel partagé (son utilisateur n’est pas contrôlé), statut posé sur le matériel à récupérer, statut posé sur le matériel muet, statut posé sur le matériel sans statut. Les deux listes proposent « (Sans statut) » : choisissez-le avec vos statuts en service si l’inventaire crée des fiches sans statut, sinon ce matériel sort des contrôles.
+- **Agents d’inventaire et sessions** : FusionInventory compté comme obsolète (oui par défaut), version minimale de GLPI Agent (vide : toutes), comptes Windows génériques (un par ligne).
 - **Alertes** : adresse qui reçoit, après chaque analyse, les nouvelles anomalies de gravité haute. Vide : aucun e-mail.
+
+## Propositions de recoupement
+
+La page Propositions cherche, pour chaque matériel en service sans utilisateur ou encore au nom d’une personne partie, la personne qui l’a le plus probablement. Elle s’appuie sur des indices, chacun avec un poids :
+
+| Indice | Poids |
+| --- | --- |
+| Session vue par l’agent, par identifiant ou e-mail | 60 |
+| Utilisateur du téléphone dans le MDM | 55 |
+| Session au nom de la personne | 45 |
+| Nom de famille dans le nom du matériel (une seule personne active porte ce nom) | 30 |
+| Ancien utilisateur dans l’historique du matériel | 20 |
+| Même lieu que le matériel (en plus d’un autre indice) | 10 |
+| Aucun autre matériel de ce type (en plus d’un autre indice) | 10 |
+
+Une proposition apparaît à partir de 30 points. La confiance est haute à partir de 70, moyenne à partir de 45, basse en dessous, ou quand une deuxième personne arrive à moins de 10 points (elle est alors indiquée).
+
+- **Valider** attribue le matériel à la personne dans GLPI (droits vérifiés, historique de l’élément gardé) et ferme les anomalies « sans utilisateur », « personne partie » et « utilisateur réel différent » de ce matériel.
+- **Refuser** : cette personne n’est plus proposée pour ce matériel. Un lien en bas de page refait les propositions refusées.
+- Les cases à cocher valident ou refusent plusieurs propositions à la fois. Chaque décision s’inscrit dans Suivi › Actions.
+
+Rien ne change dans GLPI tant qu’une proposition n’est pas validée.
 
 ## Matériel à récupérer
 

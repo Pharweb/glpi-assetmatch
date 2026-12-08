@@ -38,8 +38,12 @@
          <div class="col-md-6">
             <div class="text-secondary small">{{ __('Seen by the agent', 'assetmatch') }}</div>
             <div class="fw-bold {{ info.differs ? 'text-orange' : '' }}">
-               {% if info.detected %}<a href="{{ info.det_url }}">{{ info.detected }}</a>{% elseif info.contact %}{{ info.contact }} <span class="small text-secondary fw-normal">({{ __('no matching GLPI user', 'assetmatch') }})</span>{% else %}—{% endif %}
+               {% if info.detected %}<a href="{{ info.det_url }}">{{ info.detected }}</a>{% if info.by_name %} <span class="small text-secondary fw-normal">({{ __('found from the name of the session', 'assetmatch') }})</span>{% endif %}{% elseif info.contact %}{{ info.contact }} <span class="small text-secondary fw-normal">({{ __('no matching GLPI user', 'assetmatch') }})</span>{% else %}—{% endif %}
             </div>
+         </div>
+         <div class="col-md-6">
+            <div class="text-secondary small">{{ __('Inventory agent', 'assetmatch') }}</div>
+            <div class="fw-bold">{% if info.agent %}<span class="badge am-agent {{ info.agent_family == 'fusion' ? 'bg-orange-lt' : (info.agent_family == 'glpi' ? 'bg-teal-lt' : 'bg-secondary-lt') }}">{{ info.agent }}</span>{% if info.agent_seen %} <span class="small text-secondary fw-normal">{{ __('last contact %s', 'assetmatch')|format(info.agent_seen) }}</span>{% endif %}{% else %}—{% endif %}</div>
          </div>
          {% if info.reservable or info.compliance or info.plan_url %}<div class="col-12 d-flex flex-wrap gap-1">{{ m.links(info) }}</div>{% endif %}
       </div>

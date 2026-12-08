@@ -82,6 +82,7 @@ class Menu extends CommonGLPI
             'people'    => ['title' => __('People', 'assetmatch'), 'page' => $web . '/front/people.php', 'icon' => 'ti ti-users', 'color' => 'azure'],
             'assets'    => ['title' => __('Assets', 'assetmatch'), 'page' => $web . '/front/assets.php', 'icon' => 'ti ti-devices', 'color' => 'teal'],
             'anomalies' => ['title' => __('Anomalies', 'assetmatch'), 'page' => $web . '/front/anomalies.php', 'icon' => 'ti ti-alert-triangle', 'color' => 'orange'],
+            'proposals' => ['title' => __('Proposals', 'assetmatch'), 'page' => $web . '/front/proposals.php', 'icon' => 'ti ti-wand', 'color' => 'pink'],
             'followup'  => ['title' => __('Follow-up', 'assetmatch'), 'page' => $web . '/front/followup.php', 'icon' => 'ti ti-history', 'color' => 'purple'],
             // Read only: the configuration opens on the guide.
             'settings'  => ['title' => __('Configuration', 'assetmatch'), 'page' => $web . (self::canEdit() ? '/front/settings.php' : '/front/guide.php'), 'icon' => 'ti ti-settings', 'color' => 'secondary', 'right' => true],

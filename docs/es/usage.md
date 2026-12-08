@@ -8,10 +8,11 @@ El plugin no cambia nada en GLPI sin un clic de un administrador y una confirmac
 
 | Página | Qué muestra |
 | --- | --- |
-| Panel | Equipos controlados, porcentaje de equipos completos, anomalías abiertas por gravedad, material por recuperar, equipos mudos, garantías que vencen en 90 días; evolución en 30 días, 6 meses o 12 meses; reparto por regla, lugar y antigüedad. |
+| Panel | Equipos controlados, porcentaje de equipos completos, anomalías abiertas por gravedad, material por recuperar, equipos mudos, garantías que vencen en 90 días; evolución en 30 días, 6 meses o 12 meses; reparto por regla, lugar y antigüedad; por entidad, las anomalías en equipos y las de personas. Un aviso recuerda elegir los estados de los equipos en servicio mientras no se haya hecho, otro indica las propuestas de conciliación por validar. |
 | Personas | Para cada persona: ordenadores, teléfonos, tarjetas SIM, líneas y anomalías. La ficha de una persona distingue los equipos **asignados** de aquellos en los que el agente la ve **conectada**. |
-| Equipos | Todos los ordenadores y teléfonos con el usuario asignado, el usuario visto por el agente, el lugar, el estado y el último inventario. |
+| Equipos | Todos los ordenadores y teléfonos con el usuario asignado, el usuario visto por el agente, el lugar, el estado, el último inventario y el agente de inventario (GLPI Agent o FusionInventory, con su versión). Filtros: sin usuario, usado por otra persona, con anomalías, mudo, inventariado por FusionInventory, sesión con una cuenta genérica, sin estado. |
 | Anomalías | Lista con filtros (estado, regla, gravedad, tipo) y las acciones. |
+| Propuestas | Para los equipos en servicio sin usuario, o todavía a nombre de una persona que se fue, la persona que más probablemente los tiene, con los indicios encontrados. Para aceptar o rechazar. |
 | Seguimiento | Registro de las acciones (quién, cuándo, antes y después), anomalías corregidas o resueltas, excepciones. |
 | Configuración | Reglas y umbrales por entidad, accesos por persona, esta guía, licencia. |
 
@@ -21,7 +22,9 @@ También se añade una pestaña **Conciliación** en las fichas de usuarios, ord
 
 La acción automática «Análisis del parque (conciliación)» se ejecuta cada noche, entre la 1 y las 6. También puede lanzarse desde el panel («Lanzar el análisis ahora»). Cada análisis guarda los contadores del día: los gráficos se llenan día a día.
 
-El usuario visto por el agente procede del campo «Contacto» enviado por el inventario (`usuario`, `DOMINIO\usuario`, `usuario@dominio` o una dirección de correo), relacionado con el usuario o el correo de un usuario de GLPI.
+El usuario visto por el agente procede del campo «Contacto» enviado por el inventario (`usuario`, `DOMINIO\usuario`, `usuario@dominio` o una dirección de correo), relacionado con el usuario o el correo de un usuario de GLPI. Una sesión a nombre de la persona (`Nombre Apellido@EQUIPO`, `N.Apellido@EQUIPO`) también se relaciona por el nombre y el apellido, sin tener en cuenta acentos ni mayúsculas, solo cuando una única persona activa lleva ese nombre.
+
+La fecha del último inventario y la del último contacto del agente proceden del inventario nativo de GLPI: se tienen en cuenta los equipos inventariados tanto por GLPI Agent como por FusionInventory.
 
 ## Las reglas
 
@@ -42,10 +45,15 @@ El usuario visto por el agente procede del campo «Contacto» enviado por el inv
 | Cuentas cerradas, material aún asignado | Personas (con AccessLife) | Alta | — (lista de recuperación) |
 | Dispositivo del MDM ausente de GLPI | Dispositivos MDM | Media | Crear la ficha de teléfono |
 | Teléfono de GLPI ausente del MDM | Teléfonos (entidades cubiertas por un MDM) | Media | — |
+| Agente de inventario obsoleto | Ordenadores, teléfonos en servicio | Baja | — |
+| Sesión con una cuenta genérica | Ordenadores, teléfonos en servicio | Baja | — |
+| Equipo sin estado | Ordenadores, teléfonos | Baja | Asignar el estado elegido para los equipos sin estado |
 
 «Usuario real distinto» queda **en observación** durante el umbral ajustado (30 días por defecto) antes de abrirse: un préstamo de pocos días no genera nada.
 
 Una persona que «se fue» es un usuario de GLPI desactivado o eliminado.
+
+«Agente de inventario obsoleto» señala los equipos inventariados por FusionInventory, que ya no se mantiene, o por un GLPI Agent más antiguo que la versión mínima elegida. «Sesión con una cuenta genérica» señala una sesión con una cuenta de Windows compartida (Utilisateur, Admin…): no se puede identificar a nadie como usuario del equipo.
 
 ## Acciones sobre una anomalía
 
@@ -64,8 +72,31 @@ Los ajustes se hacen **por entidad** (un cliente por entidad). Una entidad sin a
 
 - **Reglas**: cada regla se activa o desactiva, y se ajusta su gravedad.
 - **Umbrales**: tipos de equipos controlados, plazo antes de la alerta «usuario real distinto», plazo antes de «equipo mudo», número de ordenadores y teléfonos permitidos por persona, sublugares contados como el mismo lugar.
-- **Estados de GLPI**: estados de los equipos en uso (ninguno: todos), estados de los equipos compartidos (no se controla su usuario), estado puesto en el material por recuperar, estado puesto en los equipos mudos.
+- **Estados de GLPI**: estados de los equipos en uso (ninguno: todos), estados de los equipos compartidos (no se controla su usuario), estado puesto en el material por recuperar, estado puesto en los equipos mudos, estado puesto en los equipos sin estado. Las dos listas ofrecen «(Sin estado)»: elíjalo con sus estados en servicio si el inventario crea fichas sin estado; si no, esos equipos quedan fuera de los controles.
+- **Agentes de inventario y sesiones**: FusionInventory contado como obsoleto (sí por defecto), versión mínima de GLPI Agent (vacío: todas), cuentas genéricas de Windows (una por línea).
 - **Alertas**: dirección que recibe, tras cada análisis, las nuevas anomalías de gravedad alta. Vacío: sin correo.
+
+## Propuestas de conciliación
+
+La página Propuestas busca, para cada equipo en servicio sin usuario o todavía a nombre de una persona que se fue, la persona que más probablemente lo tiene. Se apoya en indicios, cada uno con un peso:
+
+| Indicio | Peso |
+| --- | --- |
+| Sesión vista por el agente, por usuario o correo | 60 |
+| Usuario del teléfono en el MDM | 55 |
+| Sesión a nombre de la persona | 45 |
+| Apellido en el nombre del equipo (una sola persona activa lleva ese apellido) | 30 |
+| Usuario anterior en el historial del equipo | 20 |
+| Misma ubicación que el equipo (además de otro indicio) | 10 |
+| Ningún otro equipo de este tipo (además de otro indicio) | 10 |
+
+Una propuesta aparece a partir de 30 puntos. La confianza es alta a partir de 70, media a partir de 45, baja por debajo, o cuando una segunda persona queda a menos de 10 puntos (se indica entonces).
+
+- **Aceptar** asigna el equipo a la persona en GLPI (derechos comprobados, historial del elemento conservado) y cierra las anomalías «sin usuario», «persona que se fue» y «usuario real distinto» de ese equipo.
+- **Rechazar**: esa persona ya no se propone para ese equipo. Un enlace al pie de la página vuelve a hacer las propuestas rechazadas.
+- Las casillas aceptan o rechazan varias propuestas a la vez. Cada decisión queda en Seguimiento › Acciones.
+
+Nada cambia en GLPI mientras no se acepte una propuesta.
 
 ## Material por recuperar
 

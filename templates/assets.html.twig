@@ -46,7 +46,7 @@
          <div class="col-md-4">
             <label class="form-label" for="am-only">{{ __('Show', 'assetmatch') }}</label>
             <select id="am-only" name="only" class="form-select">
-               {% for k, l in {'': __('All the assets', 'assetmatch'), 'nouser': __('Without a user', 'assetmatch'), 'mismatch': __('Used by someone else than the assigned user', 'assetmatch'), 'anomalies': __('With anomalies', 'assetmatch'), 'silent': __('Silent', 'assetmatch')} %}
+               {% for k, l in {'': __('All the assets', 'assetmatch'), 'nouser': __('Without a user', 'assetmatch'), 'mismatch': __('Used by someone else than the assigned user', 'assetmatch'), 'anomalies': __('With anomalies', 'assetmatch'), 'silent': __('Silent', 'assetmatch'), 'fusion': __('Inventoried by FusionInventory', 'assetmatch'), 'generic': __('Session on a generic account', 'assetmatch'), 'nostatus': __('Without a status', 'assetmatch')} %}
                   <option value="{{ k }}" {{ f.only == k ? 'selected' : '' }}>{{ l }}</option>
                {% endfor %}
             </select>
@@ -88,13 +88,15 @@
                      </td>
                      <td>{% if r.user %}<a href="{{ r.user_url }}" class="{{ r.user_gone ? 'text-danger' : '' }}">{{ r.user }}</a>{% if r.user_gone %} <span class="small text-danger">({{ __('left', 'assetmatch') }})</span>{% endif %}{% else %}<span class="text-secondary">—</span>{% endif %}</td>
                      <td>
-                        {% if r.detected %}<a href="{{ r.det_url }}" class="{{ r.differs ? 'text-orange fw-bold' : '' }}">{{ r.detected }}</a>{% if r.differs %} <i class="ti ti-arrows-exchange text-orange" title="{{ __('Differs from the assigned user', 'assetmatch') }}" aria-label="{{ __('Differs from the assigned user', 'assetmatch') }}"></i>{% endif %}
-                        {% elseif r.contact %}<span class="small text-secondary" title="{{ __('No GLPI user matches this session', 'assetmatch') }}">{{ r.contact }}</span>
+                        {% if r.detected %}<a href="{{ r.det_url }}" class="{{ r.differs ? 'text-orange fw-bold' : '' }}">{{ r.detected }}</a>{% if r.differs %} <i class="ti ti-arrows-exchange text-orange" title="{{ __('Differs from the assigned user', 'assetmatch') }}" aria-label="{{ __('Differs from the assigned user', 'assetmatch') }}"></i>{% endif %}{% if r.by_name %} <i class="ti ti-id text-secondary" title="{{ __('Found from the name of the session', 'assetmatch') }}" aria-label="{{ __('Found from the name of the session', 'assetmatch') }}"></i>{% endif %}
+                        {% elseif r.contact %}<span class="small text-secondary" title="{{ __('No GLPI user matches this session', 'assetmatch') }}">{{ r.contact }}</span>{% if r.generic %} <span class="badge bg-yellow-lt">{{ __('generic', 'assetmatch') }}</span>{% endif %}
                         {% else %}<span class="text-secondary">—</span>{% endif %}
                      </td>
                      <td class="small">{{ r.location }}</td>
-                     <td class="small">{{ r.state }}</td>
-                     <td class="small text-nowrap">{{ r.seen ?: (r.dynamic ? '' : __('Manual', 'assetmatch')) }}</td>
+                     <td class="small">{% if r.no_status %}<span class="text-secondary fst-italic">{{ __('No status', 'assetmatch') }}</span>{% else %}{{ r.state }}{% endif %}</td>
+                     <td class="small text-nowrap">{{ r.seen ?: (r.dynamic ? '' : __('Manual', 'assetmatch')) }}
+                        {% if r.agent %}<div><span class="badge am-agent {{ r.agent_family == 'fusion' ? 'bg-orange-lt' : (r.agent_family == 'glpi' ? 'bg-teal-lt' : 'bg-secondary-lt') }}" title="{{ __('Inventory agent', 'assetmatch') }}">{{ r.agent }}</span></div>{% endif %}
+                     </td>
                      <td class="text-end">{% if r.anomalies %}<a href="{{ r.url }}" class="badge bg-{{ r.sev_color }}-lt">{{ r.anomalies }}</a>{% endif %}</td>
                   </tr>
                {% endfor %}

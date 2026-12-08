@@ -14,17 +14,25 @@ one click after a confirmation.
   assigned to them and those where the inventory agent sees them logged on,
   with their anomalies.
 - **Assets**: the assigned user next to the user seen by the agent, the
-  location, the status and the last inventory.
-- **Anomalies**: 15 rules (real user different from the assigned one, asset
+  location, the status, the last inventory and the inventory agent (GLPI
+  Agent or FusionInventory, with its version).
+- **Anomalies**: 18 rules (real user different from the assigned one, asset
   without a user, equipment of a person who left, location different from
   the user's, SIM card without a line, line without a SIM card, line and
   phone in the names of two people, SIM card in no device, silent asset,
   several assets of the same type, same serial number on several forms,
   name not following the naming rule, accounts closed with equipment still
-  assigned, device in the MDM missing in GLPI, phone missing in the MDM).
+  assigned, device in the MDM missing in GLPI, phone missing in the MDM,
+  inventory agent out of date, session on a generic account, asset without
+  a status).
   Each one can be corrected (GLPI rights checked, history of the item kept),
   ignored while the situation stays the same, set as an exception for good,
   or turned into a ticket; one by one or on a selection.
+- **Reconciliation proposals**: for an asset in use without a user, or
+  still in the name of a person who left, the person who most probably has
+  it, from the clues found in GLPI (session seen by the agent, by login or
+  by name, MDM, name of the asset, history, location), with a level of
+  confidence; accepted or turned down one by one or on a selection.
 - **MDM**: Samsung Knox Manage (Open API, read only) or a CSV exported from
   any MDM; devices matched with the phones of GLPI by IMEI or serial number,
   phone form created in one click.
@@ -40,7 +48,8 @@ one click after a confirmation.
 - **In the forms of GLPI**: tab **Reconciliation** on the users, computers,
   phones and lines.
 - **Settings by entity**: rules on or off, severities, thresholds, statuses
-  of GLPI (in use, shared, to recover, silent), e-mail of the alerts; an
+  of GLPI (in use, shared, to recover, silent, without a status), inventory
+  agents and generic Windows accounts, e-mail of the alerts; an
   entity without its own settings follows its parent.
 - **Analysis** every night (automatic action) or on demand; counters kept
   each day for the graphs.

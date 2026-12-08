@@ -6,6 +6,20 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.5.0
+  date: 2026-12-08
+  new:
+    fr:
+      - "Rapport mensuel en PDF par entité (qualité des données, évolution sur six mois, anomalies, propositions), à télécharger depuis le tableau de bord ou reçu par e-mail le 1er du mois."
+      - "Réseaux des lieux : le lieu du matériel est proposé d’après son adresse IP, et un matériel qui a changé de site est signalé."
+      - "Nouveaux indices pour les propositions : personne vue le plus souvent sur 30 jours, comptes AccessLife, et Microsoft Intune lu via AccessLife."
+      - "Onglet « Statuts à poser », et validation automatique des propositions sûres, au choix par entité."
+    en:
+      - "Monthly report in PDF by entity (quality of the data, evolution over six months, anomalies, proposals), downloaded from the dashboard or received by e-mail on the 1st of the month."
+      - "Networks of the locations: the location of an asset is proposed from its IP address, and an asset that moved to another site is shown."
+      - "New clues for the proposals: person seen most often over 30 days, AccessLife accounts, and Microsoft Intune read through AccessLife."
+      - "Tab “Statuses to set”, and automatic acceptance of the safe proposals, chosen by entity."
+
 - version: 0.4.1
   date: 2026-12-08
   new:

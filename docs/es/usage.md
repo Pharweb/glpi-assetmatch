@@ -8,11 +8,11 @@ El plugin no cambia nada en GLPI sin un clic de un administrador y una confirmac
 
 | Página | Qué muestra |
 | --- | --- |
-| Panel | Equipos controlados, porcentaje de equipos completos, anomalías abiertas por gravedad, material por recuperar, equipos mudos, garantías que vencen en 90 días; evolución en 30 días, 6 meses o 12 meses; reparto por regla, lugar y antigüedad; calidad de los datos (parte de los equipos con usuario, ubicación, n.º de serie utilizable, estado, inventario reciente y agente actualizado; cada línea abre la lista de los equipos afectados); por entidad, las anomalías en equipos y las de personas. Los mosaicos, las ubicaciones y las entidades abren la lista filtrada con un clic. Un aviso recuerda elegir los estados de los equipos en servicio mientras no se haya hecho, otro indica las propuestas de conciliación por validar. |
+| Panel | Equipos controlados, porcentaje de equipos completos, anomalías abiertas por gravedad, material por recuperar, equipos mudos, garantías que vencen en 90 días; evolución en 30 días, 6 meses o 12 meses; reparto por regla, lugar y antigüedad; calidad de los datos (parte de los equipos con usuario, ubicación, n.º de serie utilizable, estado, inventario reciente y agente actualizado; cada línea abre la lista de los equipos afectados); por entidad, las anomalías en equipos y las de personas. Los mosaicos, las ubicaciones y las entidades abren la lista filtrada con un clic. Un aviso recuerda elegir los estados de los equipos en servicio mientras no se haya hecho, otro indica las propuestas de conciliación por validar. El botón «Informe PDF» descarga el informe de los equipos de las entidades activas. |
 | Personas | Para cada persona: ordenadores, teléfonos, tarjetas SIM, líneas y anomalías. La ficha de una persona distingue los equipos **asignados** de aquellos en los que el agente la ve **conectada**. |
 | Equipos | Todos los ordenadores y teléfonos con el usuario asignado, el usuario visto por el agente, el lugar, el estado, el último inventario y el agente de inventario (GLPI Agent o FusionInventory, con su versión). Filtros: anomalías (sin usuario, usado por otra persona, mudo, sesión genérica), calidad de los datos (completo, sin ubicación, sin n.º de serie utilizable, sin estado, agente obsoleto, FusionInventory), entidad, ubicación, estado. Orden por columna. |
 | Anomalías | Lista con filtros (estado, regla, gravedad, tipo) y las acciones. |
-| Propuestas | Dos pestañas: usuarios por asignar (equipos sin usuario o a nombre de una persona que se fue, con la persona que más probablemente los tiene y los indicios encontrados) y ubicaciones por asignar (equipos sin ubicación cuyo usuario tiene una). Para aceptar o rechazar. |
+| Propuestas | Tres pestañas: usuarios por asignar (equipos sin usuario o a nombre de una persona que se fue, con la persona que más probablemente los tiene y los indicios encontrados), ubicaciones por asignar (equipos sin ubicación, según la red de su dirección o la ubicación de su usuario) y estados por poner (equipos sin estado inventariados recientemente, equipos silenciosos desde hace más de un año). Para aceptar o rechazar. |
 | Seguimiento | Registro de las acciones (quién, cuándo, antes y después), anomalías corregidas o resueltas, excepciones. |
 | Configuración | Reglas y umbrales por entidad, accesos por persona, esta guía, licencia. |
 
@@ -25,6 +25,8 @@ La acción automática «Análisis del parque (conciliación)» se ejecuta cada 
 El usuario visto por el agente procede del campo «Contacto» enviado por el inventario (`usuario`, `DOMINIO\usuario`, `usuario@dominio` o una dirección de correo), relacionado con el usuario o el correo de un usuario de GLPI. Una sesión a nombre de la persona (`Nombre Apellido@EQUIPO`, `N.Apellido@EQUIPO`) también se relaciona por el nombre y el apellido, sin tener en cuenta acentos ni mayúsculas, solo cuando una única persona activa lleva ese nombre.
 
 La fecha del último inventario y la del último contacto del agente proceden del inventario nativo de GLPI: se tienen en cuenta los equipos inventariados tanto por GLPI Agent como por FusionInventory.
+
+Cada análisis guarda además, día a día, la cuenta de Windows vista en cada equipo (historial de 120 días): la persona vista con más frecuencia en 30 días se convierte en un indicio de las propuestas, aunque la sesión del día esté en otra cuenta. Donde la aceptación automática está activada, el análisis nocturno acepta después las propuestas seguras y se vuelve a ejecutar.
 
 ## Las reglas
 
@@ -48,6 +50,7 @@ La fecha del último inventario y la del último contacto del agente proceden de
 | Agente de inventario obsoleto | Ordenadores, teléfonos en servicio | Baja | — |
 | Sesión con una cuenta genérica | Ordenadores, teléfonos en servicio | Baja | — |
 | Equipo sin estado | Ordenadores, teléfonos | Baja | Asignar el estado elegido para los equipos sin estado |
+| Ubicación distinta de la de su red | Ordenadores, teléfonos en servicio (redes definidas) | Baja | Dar al equipo la ubicación de su red |
 
 «Usuario real distinto» queda **en observación** durante el umbral ajustado (30 días por defecto) antes de abrirse: un préstamo de pocos días no genera nada.
 
@@ -75,6 +78,9 @@ Los ajustes se hacen **por entidad** (un cliente por entidad). Una entidad sin a
 - **Estados de GLPI**: estados de los equipos en uso (ninguno: todos), estados de los equipos compartidos (no se controla su usuario), estado puesto en el material por recuperar, estado puesto en los equipos mudos, estado puesto en los equipos sin estado. Las dos listas ofrecen «(Sin estado)»: elíjalo con sus estados en servicio si el inventario crea fichas sin estado; si no, esos equipos quedan fuera de los controles.
 - **Agentes de inventario y sesiones**: FusionInventory contado como obsoleto (sí por defecto), versión mínima de GLPI Agent (vacío: todas), cuentas genéricas de Windows (una por línea).
 - **Alertas**: dirección que recibe, tras cada análisis, las nuevas anomalías de gravedad alta. Vacío: sin correo.
+- **Redes de las ubicaciones**: rangos de direcciones (`192.168.10.0/24`, o una sola dirección) y la ubicación de cada uno. Prevalece la red más precisa. Sirven para las propuestas de ubicación y la regla «Ubicación distinta de la de su red». La dirección viene de las tarjetas de red del inventario, o de la última dirección del agente.
+- **Informe mensual**: direcciones (separadas por comas) que reciben el día 1 de cada mes el informe PDF de la entidad y sus subentidades. Vacío: sin envío.
+- **Aceptación automática de las propuestas**: asignar los usuarios propuestos con confianza alta (solo sin indicio antiguo ni otra persona cercana) y poner las ubicaciones propuestas (solo cuando la red y el usuario no se contradicen). Una ubicación ya registrada nunca se cambia automáticamente. Desactivada por defecto. Cada cambio queda en Seguimiento › Acciones («Propuesta aceptada automáticamente») y en el historial del equipo; se envía un resumen a la dirección de las alertas.
 
 ## Propuestas de conciliación
 
@@ -83,7 +89,10 @@ La página Propuestas busca, para cada equipo en servicio sin usuario o todavía
 | Indicio | Peso |
 | --- | --- |
 | Sesión vista por el agente, por usuario o correo | 60 |
-| Usuario del teléfono en el MDM | 55 |
+| Sesión con una cuenta de la persona en AccessLife (usuario o correo de Microsoft 365, Google…) | 60 |
+| Usuario del teléfono o del ordenador en el MDM (Knox, Intune…) | 55 |
+| Persona vista con más frecuencia en 30 días (al menos 10 días) | 50 |
+| Persona vista con más frecuencia en 30 días (de 3 a 9 días) | 30 |
 | Sesión a nombre de la persona | 45 |
 | Equipo nombrado exactamente con el apellido (una sola persona lo lleva) | 40 |
 | Apellido en el nombre del equipo (una sola persona lo lleva) | 30 |
@@ -96,7 +105,8 @@ Una propuesta aparece a partir de 30 puntos. La confianza es alta a partir de 70
 Nunca se proponen: las personas que se fueron, las cuentas marcadas como compartidas y las cuentas cuyo apellido es también el nombre de una entidad (por ejemplo «Accueil» + nombre del cliente).
 
 - **Aceptar** asigna el equipo a la persona en GLPI (derechos comprobados, historial del elemento conservado) y cierra las anomalías «sin usuario», «persona que se fue» y «usuario real distinto» de ese equipo. Con el interruptor «Dar también al equipo la ubicación de la persona», el equipo recibe a la vez la ubicación de la persona. Tras una aceptación, un enlace lleva al acta de entrega de la persona.
-- La pestaña **Ubicaciones por asignar** propone, para los equipos sin ubicación, la ubicación de su usuario.
+- La pestaña **Ubicaciones por asignar** propone, para los equipos sin ubicación, la ubicación de la red de su dirección (Configuración › Redes de las ubicaciones), o si no la de su usuario. Cuando la ubicación del usuario es distinta, se indica.
+- La pestaña **Estados por poner** propone el estado elegido para los equipos sin estado (equipos inventariados recientemente) y el elegido para los equipos silenciosos (sin inventario desde hace más de un año). Aceptar pone el estado y cierra la anomalía correspondiente.
 - **Rechazar**: esa persona ya no se propone para ese equipo. Un enlace al pie de la página vuelve a hacer las propuestas rechazadas.
 - Las casillas aceptan o rechazan varias propuestas a la vez. Cada decisión queda en Seguimiento › Acciones.
 
@@ -142,14 +152,21 @@ AssetMatch funciona solo. Cuando estos plugins están activos, lee sus datos sin
 | DeskPolicy | Conformidad de cada ordenador con las directivas de puestos. |
 | Reservas (GLPI, ResaPlanner) | Los equipos abiertos a reservas se tratan como compartidos: sin anomalía «sin usuario». |
 
-## MDM (Samsung Knox Manage, archivo exportado)
+## MDM (Samsung Knox Manage, Microsoft Intune, archivo exportado)
 
 Configuración › MDM enlaza una herramienta de gestión de teléfonos. AssetMatch la lee sin escribir nunca en ella y relaciona cada dispositivo con un teléfono de GLPI por su IMEI o n.º de serie (en el n.º de serie o de inventario de la ficha). El usuario conocido por el MDM cuenta como el usuario visto en el teléfono: las reglas «Usuario real distinto» y «Equipo en uso sin usuario» lo usan.
 
 - **Samsung Knox Manage**: cree un cliente API en Knox Manage (Setting › Open API) y escriba la región del servidor (eu01 a eu07, us01, us02, ap01, ap02, u otra dirección https), el ID de cliente seguido de @ y el nombre del tenant, y la contraseña (guardada cifrada con la clave de GLPI). «Probar la conexión» muestra el número de dispositivos y los campos enviados por su servidor, para comprobar que se leen el IMEI, el n.º de serie y el usuario. Los dispositivos se vuelven a leer cada noche antes del análisis, o bajo demanda.
 - **Archivo exportado de un MDM** (Headwind, TinyMDM u otro): importe un CSV (separador ; o ,). Las columnas se reconocen por su nombre: IMEI, n.º de serie, modelo, usuario (usuario o correo), número de teléfono, última sincronización. Una nueva importación sustituye la lista.
+- **Microsoft Intune (con AccessLife)**: Intune se lee con la aplicación de una conexión Microsoft 365 de AccessLife; nada se guarda en AssetMatch. La aplicación necesita el permiso `DeviceManagementManagedDevices.Read.All` (Microsoft Graph, aplicación, consentimiento de un administrador). Los teléfonos se emparejan por IMEI o número de serie, los ordenadores por número de serie: el usuario de Intune cuenta como indicio de las propuestas.
 
 Una conexión pertenece a la entidad activa y puede cubrir sus subentidades. En la página Equipos y en la ficha de una persona, un distintivo «MDM» señala los teléfonos gestionados.
+
+## Informe mensual
+
+El informe PDF recoge, para una entidad y sus subentidades: el número de equipos, de anomalías abiertas y de propuestas, la calidad de los datos, la evolución en seis meses (último análisis de cada mes), las anomalías abiertas por control y las anomalías altas más recientes. Toma el logotipo, el color y el nombre de la organización de las actas de entrega.
+
+Se puede descargar en cualquier momento desde el panel («Informe PDF»). La acción automática «Informe mensual de los equipos» también lo envía el día 1 de cada mes a las direcciones elegidas en la configuración de la entidad (remitente: la dirección de administración de GLPI).
 
 ## Derechos
 

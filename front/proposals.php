@@ -61,13 +61,14 @@ if (isset($_POST['act'])) {
         $data  = new Data();
         $withLoc = !empty($_POST['with_location']);
         foreach ($lines as $line) {
-            if (preg_match('/^(user|location):(Computer|Phone):(\d+):(\d+):(\d+)$/', $line, $m) !== 1) {
+            if (preg_match('/^(user|location|status):(Computer|Phone):(\d+):(\d+):(\d+)$/', $line, $m) !== 1) {
                 continue;
             }
             [, $kind, $type, $id, $value, $current] = $m;
             $r = match (true) {
                 $act === 'accept' && $kind === 'user'     => Proposals::accept($type, (int) $id, (int) $value, (int) $current, $data, $withLoc),
                 $act === 'accept' && $kind === 'location' => Proposals::acceptLocation($type, (int) $id, (int) $value),
+                $act === 'accept' && $kind === 'status'   => Proposals::acceptStatus($type, (int) $id, (int) $value, (int) $current),
                 $act === 'reject'                         => Proposals::reject($type, (int) $id, (int) $value, $kind),
                 default                                   => __('Unknown action.', 'assetmatch'),
             };
@@ -112,22 +113,22 @@ if (isset($_POST['act'])) {
     Html::redirect($back);
 }
 
-$kind = ($_GET['kind'] ?? '') === 'location' ? 'location' : 'user';
+$kind = in_array($_GET['kind'] ?? '', ['location', 'status'], true) ? (string) $_GET['kind'] : 'user';
 $f = [
-    'kind'      => $kind === 'location' ? 'location' : '',
+    'kind'      => $kind !== 'user' ? $kind : '',
     'level'     => array_key_exists((string) ($_GET['level'] ?? ''), Proposals::levels()) ? (string) $_GET['level'] : '',
     'itemtype'  => in_array($_GET['itemtype'] ?? '', ['Computer', 'Phone'], true) ? (string) $_GET['itemtype'] : '',
     'situation' => in_array($_GET['situation'] ?? '', ['nouser', 'departed'], true) ? (string) $_GET['situation'] : '',
 ];
 $built   = Proposals::build();
-$all     = $kind === 'location' ? $built['locations'] : $built['users'];
+$all     = match ($kind) { 'location' => $built['locations'], 'status' => $built['statuses'], default => $built['users'] };
 $byLevel = ['high' => 0, 'medium' => 0, 'low' => 0];
 foreach ($built['users'] as $p) {
     $byLevel[$p['level']]++;
 }
-$rows = array_values(array_filter($all, static fn ($p) => ($kind === 'location' || $f['level'] === '' || $p['level'] === $f['level'])
+$rows = array_values(array_filter($all, static fn ($p) => ($kind !== 'user' || $f['level'] === '' || $p['level'] === $f['level'])
     && ($f['itemtype'] === '' || $p['itemtype'] === $f['itemtype'])
-    && ($kind === 'location' || $f['situation'] === '' || $p['situation'] === $f['situation'])));
+    && ($kind !== 'user' || $f['situation'] === '' || $p['situation'] === $f['situation'])));
 $per   = 50;
 $total = count($rows);
 $pages = max(1, (int) ceil($total / $per));
@@ -142,6 +143,7 @@ TemplateRenderer::getInstance()->display('@assetmatch/proposals.html.twig', [
     'total'      => $total,
     'n_users'    => count($built['users']),
     'n_locations' => count($built['locations']),
+    'n_statuses' => count($built['statuses']),
     'by_level'   => $byLevel,
     'page'       => $page,
     'pages'      => $pages,

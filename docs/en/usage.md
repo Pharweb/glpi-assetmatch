@@ -8,11 +8,11 @@ The plugin changes nothing in GLPI without a click from an administrator and a c
 
 | Page | What it shows |
 | --- | --- |
-| Dashboard | Assets checked, share of complete assets, open anomalies by severity, equipment to recover, silent assets, warranties ending within 90 days; evolution over 30 days, 6 months or 12 months; distribution by rule, location and age; quality of the data (share of the assets with a user, a location, a usable serial number, a status, a recent inventory, an agent up to date, each line opening the list of the assets concerned); by entity, the anomalies on assets and those on people. The tiles, the locations and the entities open the filtered list in one click. A banner reminds you to choose the statuses of the assets in use until it is done, another one shows the reconciliation proposals to check. |
+| Dashboard | Assets checked, share of complete assets, open anomalies by severity, equipment to recover, silent assets, warranties ending within 90 days; evolution over 30 days, 6 months or 12 months; distribution by rule, location and age; quality of the data (share of the assets with a user, a location, a usable serial number, a status, a recent inventory, an agent up to date, each line opening the list of the assets concerned); by entity, the anomalies on assets and those on people. The tiles, the locations and the entities open the filtered list in one click. A banner reminds you to choose the statuses of the assets in use until it is done, another one shows the reconciliation proposals to check. The button “PDF report” downloads the report of the assets of the active entities. |
 | People | For each person: computers, phones, SIM cards, lines and anomalies. The page of a person separates the assets **assigned** to them from those where the agent sees them **logged on**. |
 | Assets | All the computers and phones with the assigned user, the user seen by the agent, the location, the status, the last inventory and the inventory agent (GLPI Agent or FusionInventory, with its version). Filters: anomalies (without a user, used by someone else, silent, generic session), quality of the data (complete, without a location, without a usable serial number, without a status, agent out of date, FusionInventory), entity, location, status. Sorting by column. |
 | Anomalies | List with filters (state, rule, severity, type) and the actions. |
-| Proposals | Two tabs: users to assign (assets without a user or in the name of a person who left, with the person who most probably has them and the clues found) and locations to set (assets without a location whose user has one). To accept or turn down. |
+| Proposals | Three tabs: users to assign (assets without a user or in the name of a person who left, with the person who most probably has them and the clues found), locations to set (assets without a location, from the network of their address or the location of their user) and statuses to set (assets without a status inventoried recently, assets silent for more than a year). To accept or turn down. |
 | Follow-up | Journal of the actions (who, when, before and after), corrected or resolved anomalies, exceptions. |
 | Configuration | Rules and thresholds by entity, accesses by person, this guide, licence. |
 
@@ -25,6 +25,8 @@ The automatic action “Analysis of the assets (reconciliation)” runs every ni
 The user seen by the agent comes from the “Contact” field sent by the inventory (`login`, `DOMAIN\login`, `login@domain` or an e-mail address), matched with the login or the e-mail address of a GLPI user. A session in the name of the person (`First Last@COMPUTER`, `F.Last@COMPUTER`) is also matched by the first and last name, ignoring accents and case, only when a single active person has this name.
 
 The date of the last inventory and of the last contact of the agent come from the native inventory of GLPI: computers inventoried by GLPI Agent as well as by FusionInventory are taken into account.
+
+Each analysis also keeps, day by day, the Windows account seen on each asset (history of 120 days): the person seen most often over 30 days becomes a clue of the proposals, even when the session of the day is on another account. Where the automatic acceptance is on, the nightly analysis then accepts the safe proposals and runs again.
 
 ## The rules
 
@@ -48,6 +50,7 @@ The date of the last inventory and of the last contact of the agent come from th
 | Inventory agent out of date | Computers, phones in use | Low | — |
 | Session on a generic account | Computers, phones in use | Low | — |
 | Asset without a status | Computers, phones | Low | Set the status chosen for assets without a status |
+| Location different from its network | Computers, phones in use (networks set) | Low | Give the asset the location of its network |
 
 “Real user different” stays **under watch** for the threshold set (30 days by default) before it opens: a loan of a few days raises nothing.
 
@@ -75,6 +78,9 @@ Settings are made **by entity** (one customer per entity). An entity without its
 - **Statuses of GLPI**: statuses of the assets in use (none: all), statuses of the shared assets (their user is not checked), status set on the equipment to recover, status set on the silent assets, status set on the assets without a status. Both lists offer “(Without a status)”: choose it with your statuses in use if the inventory creates forms without a status, otherwise these assets are left out of the checks.
 - **Inventory agents and sessions**: FusionInventory counted as out of date (yes by default), minimum version of GLPI Agent (empty: all), generic Windows accounts (one per line).
 - **Alerts**: address that receives, after each analysis, the new anomalies of high severity. Empty: no e-mail.
+- **Networks of the locations**: address ranges (`192.168.10.0/24`, or a single address) and the location of each. The most precise network wins. They are used by the proposals of a location and the rule “Location different from its network”. The address comes from the network cards of the inventory, or from the last address of the agent.
+- **Monthly report**: addresses (separated by commas) that receive on the 1st of each month the PDF report of the entity and its sub-entities. Empty: nothing sent.
+- **Automatic acceptance of the proposals**: assign the users proposed with a high confidence (only without an old clue nor another person close) and set the proposed locations (only when the network and the user do not disagree). A location already written is never changed automatically. Off by default. Each change is written in Follow-up › Actions (“Proposal accepted automatically”) and in the history of the asset; a summary goes to the address of the alerts.
 
 ## Reconciliation proposals
 
@@ -83,7 +89,10 @@ The Proposals page looks, for each asset in use without a user or still in the n
 | Clue | Weight |
 | --- | --- |
 | Session seen by the agent, by login or e-mail | 60 |
-| User of the phone in the MDM | 55 |
+| Session on an account of the person in AccessLife (login or e-mail of Microsoft 365, Google…) | 60 |
+| User of the phone or computer in the MDM (Knox, Intune…) | 55 |
+| Person seen most often over 30 days (at least 10 days) | 50 |
+| Person seen most often over 30 days (3 to 9 days) | 30 |
 | Session in the name of the person | 45 |
 | Asset named exactly after the last name (a single person has this name) | 40 |
 | Last name in the name of the asset (a single person has this name) | 30 |
@@ -96,7 +105,8 @@ A proposal shows from 30 points. The confidence is high from 70, medium from 45,
 Never proposed: people who left, accounts marked as shared, and accounts whose last name is also the name of an entity (for example “Accueil” + name of the client).
 
 - **Accept** assigns the asset to the person in GLPI (rights checked, history of the item kept) and closes the anomalies “without a user”, “person who left” and “real user different” of this asset. With the switch “Also give the asset the location of the person”, the asset gets the location of the person at the same time. After an acceptance, a link leads to the handover form of the person.
-- The tab **Locations to set** proposes, for the assets without a location, the location of their user.
+- The tab **Locations to set** proposes, for the assets without a location, the location of the network of their address (Configuration › Networks of the locations), or else the location of their user. When the location of the user is different, it is shown.
+- The tab **Statuses to set** proposes the status chosen for the assets without a status (assets inventoried recently) and the status chosen for the silent assets (no inventory for more than a year). Accepting sets the status and closes the matching anomaly.
 - **Turn down**: this person is no longer proposed for this asset. A link at the bottom of the page makes the proposals turned down again.
 - The check boxes accept or turn down several proposals at once. Each decision is written in Follow-up › Actions.
 
@@ -142,14 +152,21 @@ AssetMatch works alone. When these plugins are active, it reads their data and n
 | DeskPolicy | Compliance of each computer with the workstation policies. |
 | Reservations (GLPI, ResaPlanner) | Assets open to reservations are treated as shared: no “without a user” anomaly. |
 
-## MDM (Samsung Knox Manage, exported file)
+## MDM (Samsung Knox Manage, Microsoft Intune, exported file)
 
 Configuration › MDM links a tool that manages the phones. AssetMatch reads it and never writes in it, then matches each device with a phone of GLPI by its IMEI or serial number (in the serial or inventory number of the form). The user known by the MDM counts as the user seen on the phone: the rules “Real user different” and “Asset in use without a user” use it.
 
 - **Samsung Knox Manage**: create an API client in Knox Manage (Setting › Open API), then type the region of the server (eu01 to eu07, us01, us02, ap01, ap02, or another https address), the client ID followed by @ and the name of the tenant, and the password (kept encrypted with the key of GLPI). “Test the connection” shows the number of devices and the fields sent by your server, to check that IMEI, serial number and user are read. The devices are read again every night before the analysis, or on demand.
 - **File exported from an MDM** (Headwind, TinyMDM or another): import a CSV (separator ; or ,). The columns are found by their names: IMEI, serial number, model, user (login or e-mail), phone number, last synchronisation. A new import replaces the list.
+- **Microsoft Intune (with AccessLife)**: Intune is read with the application of a Microsoft 365 connection of AccessLife; nothing is stored in AssetMatch. The application needs the permission `DeviceManagementManagedDevices.Read.All` (Microsoft Graph, application, consent of an administrator). Phones are matched by IMEI or serial number, computers by serial number: the user of Intune counts as a clue of the proposals.
 
 A connection belongs to the active entity and can cover its sub-entities. On the Assets page and the page of a person, a badge “MDM” shows the managed phones.
+
+## Monthly report
+
+The PDF report gives, for an entity and its sub-entities: the number of assets, open anomalies and proposals, the quality of the data, the evolution over six months (last analysis of each month), the open anomalies by check and the most recent high anomalies. It takes the logo, colour and name of the organisation of the handover forms.
+
+It can be downloaded at any time from the dashboard (“PDF report”). The automatic action “Monthly report of the assets” also sends it on the 1st of each month to the addresses chosen in the configuration of the entity (sender: the administrator address of GLPI).
 
 ## Rights
 

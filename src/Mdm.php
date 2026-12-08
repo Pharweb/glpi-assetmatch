@@ -48,7 +48,7 @@ final class Mdm
     public const CONNECTIONS = 'glpi_plugin_assetmatch_mdmconnections';
     public const DEVICES     = 'glpi_plugin_assetmatch_mdmdevices';
 
-    public const TYPES = ['knox', 'csv'];
+    public const TYPES = ['knox', 'csv', 'intune'];
 
     /** Servers of Knox Manage, by region (docs.samsungknox.com). */
     public const KNOX_REGIONS = ['eu01', 'eu02', 'eu03', 'eu04', 'eu05', 'eu06', 'eu07', 'us01', 'us02', 'ap01', 'ap02'];
@@ -59,10 +59,10 @@ final class Mdm
         'imei'        => ['imei', 'imeimeid', 'deviceimei', 'imei1', 'imeinumber'],
         'serial'      => ['serialnumber', 'serialno', 'serial', 'deviceserialnumber', 'numerodeserie', 'nserie', 'seriennummer', 'numerodeserie'],
         'model'       => ['modelname', 'model', 'devicemodel', 'modele', 'modell', 'modelo', 'devicename'],
-        'os'          => ['osversion', 'platform', 'os', 'osname', 'platformversion', 'androidversion', 'systeme'],
+        'os'          => ['operatingsystem', 'osversion', 'platform', 'os', 'osname', 'platformversion', 'androidversion', 'systeme'],
         'phone'       => ['phonenumber', 'mobilenumber', 'msisdn', 'numerodetelephone', 'telephone', 'phone', 'telefonnummer', 'numerodetelefono'],
-        'user'        => ['userid', 'useremail', 'email', 'username', 'loginid', 'user', 'utilisateur', 'benutzer', 'usuario', 'mail'],
-        'last_seen'   => ['lastsyncdate', 'lastconnectiondate', 'lastcommunicationdate', 'lastseen', 'lastsync', 'lastcontact', 'dernieresynchronisation', 'derniereconnexion', 'lastupdated'],
+        'user'        => ['userprincipalname', 'userid', 'useremail', 'email', 'emailaddress', 'username', 'loginid', 'user', 'utilisateur', 'benutzer', 'usuario', 'mail'],
+        'last_seen'   => ['lastsyncdatetime', 'lastsyncdate', 'lastconnectiondate', 'lastcommunicationdate', 'lastseen', 'lastsync', 'lastcontact', 'dernieresynchronisation', 'derniereconnexion', 'lastupdated'],
     ];
 
     // ------------------------------------------------------------ connections
@@ -166,6 +166,15 @@ final class Mdm
             } elseif ($old === null || (string) $old['secret'] === '') {
                 return __('Type the password of the API client.', 'assetmatch');
             }
+        }
+        if ($type === 'intune') {
+            // 0.5.0: Intune read with the Microsoft 365 connection of AccessLife (nothing stored here).
+            $al = (int) ($post['accesslife'] ?? 0);
+            if (!isset(self::accessLifeConnections()[$al])) {
+                return __('Choose the Microsoft 365 connection of AccessLife.', 'assetmatch');
+            }
+            $fields['url']   = '';
+            $fields['login'] = (string) $al;
         }
         if ($id > 0) {
             $DB->update(self::CONNECTIONS, $fields, ['id' => $id]);
@@ -333,6 +342,107 @@ final class Mdm
         return ['ok' => true, 'devices' => array_values($devices), 'message' => ''];
     }
 
+    /** Reads a connection read over the network (Knox, Intune). */
+    public static function read(array $c): array
+    {
+        return $c['type'] === 'intune' ? self::readIntune($c) : self::readKnox($c);
+    }
+
+    /**
+     * 0.5.0 - Microsoft 365 connections of AccessLife, that can read Intune.
+     *
+     * @return array<int, string> id => name
+     */
+    public static function accessLifeConnections(): array
+    {
+        global $DB;
+
+        $out = [];
+        if (!Integrations::installed('accesslife') || !$DB->tableExists('glpi_plugin_accesslife_connections')) {
+            return $out;
+        }
+        foreach ($DB->request(['SELECT' => ['id', 'name'], 'FROM' => 'glpi_plugin_accesslife_connections', 'WHERE' => ['type' => 'microsoft365'], 'ORDER' => 'name']) as $r) {
+            $out[(int) $r['id']] = (string) $r['name'];
+        }
+
+        return $out;
+    }
+
+    /**
+     * 0.5.0 - Reads the devices managed by Intune (Microsoft Graph,
+     * deviceManagement/managedDevices), with the application of a Microsoft
+     * 365 connection of AccessLife. The application needs the permission
+     * DeviceManagementManagedDevices.Read.All.
+     *
+     * @return array{ok: bool, devices: list<array<string, mixed>>, message: string}
+     */
+    public static function readIntune(array $c): array
+    {
+        $cls    = 'GlpiPlugin\\Accesslife\\Connection';
+        $reader = 'GlpiPlugin\\Accesslife\\Connector\\Microsoft365\\Microsoft365Reader';
+        if (!Integrations::installed('accesslife') || !class_exists($cls) || !class_exists($reader) || !method_exists($reader, 'graphFor')) {
+            return ['ok' => false, 'devices' => [], 'message' => __('AccessLife is not active, or its version cannot read Intune.', 'assetmatch')];
+        }
+        $conn = new $cls();
+        if (!$conn->getFromDB((int) $c['login']) || (string) $conn->fields['type'] !== 'microsoft365') {
+            return ['ok' => false, 'devices' => [], 'message' => __('The Microsoft 365 connection of AccessLife no longer exists.', 'assetmatch')];
+        }
+        try {
+            $list = $reader::graphFor($conn)->getAll('/deviceManagement/managedDevices', [
+                '$select' => 'id,deviceName,serialNumber,imei,userPrincipalName,emailAddress,lastSyncDateTime,operatingSystem,osVersion,model,manufacturer,phoneNumber',
+            ]);
+        } catch (\Throwable $e) {
+            $msg = $e->getMessage();
+            if (stripos($msg, '403') !== false || stripos($msg, 'forbidden') !== false || stripos($msg, 'authoriz') !== false) {
+                $msg .= ' ' . __('The application of the connection needs the permission DeviceManagementManagedDevices.Read.All (Microsoft Graph, application, with the consent of an administrator).', 'assetmatch');
+            }
+
+            return ['ok' => false, 'devices' => [], 'message' => sprintf(__('Intune could not be read: %s', 'assetmatch'), mb_substr($msg, 0, 400))];
+        }
+
+        return ['ok' => true, 'devices' => array_values(array_filter($list, 'is_array')), 'message' => ''];
+    }
+
+    /** 0.5.0 - The device of the MDM is a computer (Windows, macOS, Linux, ChromeOS), not a phone. */
+    public static function isComputer(array $d): bool
+    {
+        return preg_match('/windows|mac ?os|os ?x|linux|chrome/i', (string) ($d['os'] ?? '')) === 1;
+    }
+
+    /**
+     * 0.5.0 - Computers of the MDM (Intune) matched with the computers of
+     * GLPI by serial number.
+     *
+     * @param array<int, array<string, mixed>> $computers computers of GLPI by id
+     * @return array<int, array<string, mixed>> computer id => device
+     */
+    public static function matchComputers(array $computers, ?array $connections = null): array
+    {
+        global $DB;
+
+        $connections ??= self::allActive();
+        $synced = array_map(static fn ($c) => (int) $c['id'], array_filter($connections, static fn ($c) => $c['date_sync'] !== null));
+        if ($synced === [] || $computers === []) {
+            return [];
+        }
+        $index = [];
+        foreach ($computers as $id => $p) {
+            $v = mb_strtoupper(trim((string) ($p['serial'] ?? '')));
+            if (Data::serialKey($v) !== '') {
+                $index[$v][] = (int) $id;
+            }
+        }
+        $out = [];
+        foreach ($DB->request(['FROM' => self::DEVICES, 'WHERE' => ['plugin_assetmatch_mdmconnections_id' => $synced]]) as $d) {
+            $k = mb_strtoupper(trim((string) $d['serial']));
+            if ($k !== '' && self::isComputer($d) && \count($index[$k] ?? []) === 1) {
+                $out[$index[$k][0]] = $d;
+            }
+        }
+
+        return $out;
+    }
+
     /**
      * Reads a CSV file exported from an MDM (separator ; , or tab).
      *
@@ -423,10 +533,10 @@ final class Mdm
     {
         global $DB;
 
-        if ($c['type'] !== 'knox') {
+        if ($c['type'] === 'csv') {
             return ['ok' => false, 'count' => 0, 'message' => __('A file connection is updated by importing a new file.', 'assetmatch')];
         }
-        $r = self::readKnox($c);
+        $r = self::read($c);
         if (!$r['ok']) {
             $DB->update(self::CONNECTIONS, ['last_error' => mb_substr($r['message'], 0, 500), 'date_error' => $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s')], ['id' => (int) $c['id']]);
 
@@ -440,7 +550,7 @@ final class Mdm
     public static function syncAll(): void
     {
         foreach (self::allActive() as $c) {
-            if ($c['type'] === 'knox') {
+            if ($c['type'] !== 'csv') {
                 self::sync($c);
             }
         }
@@ -453,7 +563,7 @@ final class Mdm
      */
     public static function test(array $c): array
     {
-        $r = self::readKnox($c);
+        $r = self::read($c);
         if (!$r['ok']) {
             return ['ok' => false, 'message' => $r['message'], 'fields' => [], 'sample' => []];
         }
@@ -544,13 +654,23 @@ final class Mdm
         }
         $m    = self::match($phones, [$c]);
         $data = new Data();
+        // 0.5.0: computers of Intune, matched by serial number.
+        $computers = $c['type'] === 'intune' ? $data->assets('Computer') : [];
+        $byDevice  = [];
+        foreach (self::matchComputers($computers, [$c]) as $cid => $d) {
+            $byDevice[(int) $d['id']] = (int) $cid;
+        }
 
-        return array_map(static fn ($d) => $d + [
-            'user_name'  => (int) $d['users_id'] > 0 ? $data->userName((int) $d['users_id']) : '',
-            'phone_url'  => (int) $d['phones_id'] > 0 ? Data::formUrl('Phone', (int) $d['phones_id']) : '',
-            'phone_name' => (int) $d['phones_id'] > 0 ? (string) ($phones[(int) $d['phones_id']]['name'] ?? '') : '',
-            'seen'       => $d['last_seen'] ? \Html::convDateTime((string) $d['last_seen']) : '',
-        ], $m['devices']);
+        return array_map(static function ($d) use ($data, $phones, $computers, $byDevice) {
+            $cid = $byDevice[(int) $d['id']] ?? 0;
+
+            return $d + [
+                'user_name'  => (int) $d['users_id'] > 0 ? $data->userName((int) $d['users_id']) : '',
+                'phone_url'  => (int) $d['phones_id'] > 0 ? Data::formUrl('Phone', (int) $d['phones_id']) : ($cid > 0 ? Data::formUrl('Computer', $cid) : ''),
+                'phone_name' => (int) $d['phones_id'] > 0 ? (string) ($phones[(int) $d['phones_id']]['name'] ?? '') : ($cid > 0 ? (string) ($computers[$cid]['name'] ?? '') : ''),
+                'seen'       => $d['last_seen'] ? \Html::convDateTime((string) $d['last_seen']) : '',
+            ];
+        }, $m['devices']);
     }
 
     /** @return array<string, mixed>|null */

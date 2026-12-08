@@ -8,11 +8,11 @@ Le plugin ne modifie rien dans GLPI sans un clic d’un administrateur et une co
 
 | Page | Ce qu’elle montre |
 | --- | --- |
-| Tableau de bord | Matériel contrôlé, taux de matériel complet, anomalies ouvertes par gravité, matériel à récupérer, matériel muet, garanties qui expirent sous 90 jours ; évolution sur 30 jours, 6 mois ou 12 mois ; répartition par règle, par lieu et par ancienneté ; qualité des données (part du matériel avec un utilisateur, un lieu, un n° de série exploitable, un statut, un inventaire récent, un agent à jour, chaque ligne ouvrant la liste du matériel concerné) ; par entité, les anomalies sur le matériel et celles sur les personnes. Les tuiles, les lieux et les entités s’ouvrent d’un clic sur la liste filtrée. Un bandeau rappelle de choisir les statuts du matériel en service tant que ce n’est pas fait, un autre signale les propositions de recoupement à valider. |
+| Tableau de bord | Matériel contrôlé, taux de matériel complet, anomalies ouvertes par gravité, matériel à récupérer, matériel muet, garanties qui expirent sous 90 jours ; évolution sur 30 jours, 6 mois ou 12 mois ; répartition par règle, par lieu et par ancienneté ; qualité des données (part du matériel avec un utilisateur, un lieu, un n° de série exploitable, un statut, un inventaire récent, un agent à jour, chaque ligne ouvrant la liste du matériel concerné) ; par entité, les anomalies sur le matériel et celles sur les personnes. Les tuiles, les lieux et les entités s’ouvrent d’un clic sur la liste filtrée. Un bandeau rappelle de choisir les statuts du matériel en service tant que ce n’est pas fait, un autre signale les propositions de recoupement à valider. Le bouton « Rapport PDF » télécharge le rapport du parc des entités actives. |
 | Personnes | Pour chaque personne : ordinateurs, téléphones, cartes SIM, lignes et anomalies. La fiche d’une personne distingue le matériel **attribué** de celui où l’agent la voit **connectée**, et montre le matériel que les propositions lui donnent. Tri par colonne, filtre des comptes partagés. |
 | Matériel | Tous les ordinateurs et téléphones avec l’utilisateur attribué, l’utilisateur vu par l’agent, le lieu, le statut, le dernier inventaire et l’agent d’inventaire (GLPI Agent ou FusionInventory, avec sa version). Filtres : anomalies (sans utilisateur, utilisé par un autre, muet, session générique), qualité des données (complet, sans lieu, sans n° de série exploitable, sans statut, agent obsolète, FusionInventory), entité, lieu, statut. Tri par colonne. |
 | Anomalies | Liste filtrable (état, règle, gravité, type) avec les actions. |
-| Propositions | Deux onglets : les utilisateurs à attribuer (matériel sans utilisateur ou au nom d’une personne partie, avec la personne qui l’a le plus probablement et les indices trouvés) et les lieux à poser (matériel sans lieu dont l’utilisateur en a un). À valider ou refuser. |
+| Propositions | Trois onglets : les utilisateurs à attribuer (matériel sans utilisateur ou au nom d’une personne partie, avec la personne qui l’a le plus probablement et les indices trouvés), les lieux à poser (matériel sans lieu, d’après le réseau de son adresse ou le lieu de son utilisateur) et les statuts à poser (matériel sans statut inventorié récemment, matériel muet depuis plus d’un an). À valider ou refuser. |
 | Suivi | Journal des actions (qui, quand, avant et après), anomalies corrigées ou résolues, exceptions. |
 | Configuration | Règles et seuils par entité, accès nominatifs, ce guide, licence. |
 
@@ -25,6 +25,8 @@ L’action automatique « Analyse du parc (recoupement) » tourne chaque nuit, e
 L’utilisateur vu par l’agent vient du champ « Contact » remonté par l’inventaire (`identifiant`, `DOMAINE\identifiant`, `identifiant@domaine` ou adresse e-mail), rapproché de l’identifiant ou de l’adresse e-mail d’un utilisateur GLPI. Une session au nom de la personne (`Prénom Nom@POSTE`, `P.Nom@POSTE`) est aussi rapprochée par le prénom et le nom, sans tenir compte des accents ni de la casse, seulement quand une seule personne active porte ce nom.
 
 La date du dernier inventaire et celle du dernier contact de l’agent viennent de l’inventaire natif de GLPI : les postes inventoriés par GLPI Agent comme par FusionInventory sont pris en compte.
+
+Chaque analyse garde aussi, jour par jour, le compte Windows vu sur chaque matériel (historique de 120 jours) : la personne vue le plus souvent sur 30 jours devient un indice des propositions, même quand la session du jour est sur un autre compte. Là où la validation automatique est activée, l’analyse de nuit valide ensuite les propositions sûres, puis se relance.
 
 ## Les règles
 
@@ -48,6 +50,7 @@ La date du dernier inventaire et celle du dernier contact de l’agent viennent 
 | Agent d’inventaire obsolète | Ordinateurs, téléphones en service | Basse | — |
 | Session sur un compte générique | Ordinateurs, téléphones en service | Basse | — |
 | Matériel sans statut | Ordinateurs, téléphones | Basse | Poser le statut choisi pour le matériel sans statut |
+| Lieu différent de celui de son réseau | Ordinateurs, téléphones en service (réseaux définis) | Basse | Donner au matériel le lieu de son réseau |
 
 « Utilisateur réel différent » reste **sous surveillance** pendant le seuil réglé (30 jours par défaut) avant de s’ouvrir : un prêt de quelques jours ne déclenche rien.
 
@@ -75,6 +78,9 @@ Les réglages se font **par entité** (un client par entité). Une entité sans 
 - **Statuts de GLPI** : statuts du matériel en service (aucun : tous), statuts du matériel partagé (son utilisateur n’est pas contrôlé), statut posé sur le matériel à récupérer, statut posé sur le matériel muet, statut posé sur le matériel sans statut. Les deux listes proposent « (Sans statut) » : choisissez-le avec vos statuts en service si l’inventaire crée des fiches sans statut, sinon ce matériel sort des contrôles.
 - **Agents d’inventaire et sessions** : FusionInventory compté comme obsolète (oui par défaut), version minimale de GLPI Agent (vide : toutes), comptes Windows génériques (un par ligne).
 - **Alertes** : adresse qui reçoit, après chaque analyse, les nouvelles anomalies de gravité haute. Vide : aucun e-mail.
+- **Réseaux des lieux** : plages d’adresses (`192.168.10.0/24`, ou une adresse seule) et le lieu de chacune. Le réseau le plus précis l’emporte. Ils servent aux propositions de lieu et à la règle « Lieu différent de celui de son réseau ». L’adresse vient des cartes réseau de l’inventaire, ou de la dernière adresse de l’agent.
+- **Rapport mensuel** : adresses (séparées par des virgules) qui reçoivent le 1er de chaque mois le rapport PDF de l’entité et de ses sous-entités. Vide : pas d’envoi.
+- **Validation automatique des propositions** : attribuer les utilisateurs proposés en confiance haute (seulement sans indice ancien ni autre personne proche) et poser les lieux proposés (seulement quand le réseau et l’utilisateur ne se contredisent pas). Un lieu déjà renseigné n’est jamais changé automatiquement. Désactivé par défaut. Chaque modification s’inscrit dans Suivi › Actions (« Proposition validée automatiquement ») et dans l’historique du matériel ; un récapitulatif part à l’adresse des alertes.
 
 ## Propositions de recoupement
 
@@ -83,7 +89,10 @@ La page Propositions cherche, pour chaque matériel en service sans utilisateur 
 | Indice | Poids |
 | --- | --- |
 | Session vue par l’agent, par identifiant ou e-mail | 60 |
-| Utilisateur du téléphone dans le MDM | 55 |
+| Session sur un compte de la personne dans AccessLife (identifiant ou e-mail Microsoft 365, Google…) | 60 |
+| Utilisateur du téléphone ou de l’ordinateur dans le MDM (Knox, Intune…) | 55 |
+| Personne vue le plus souvent sur 30 jours (au moins 10 jours) | 50 |
+| Personne vue le plus souvent sur 30 jours (3 à 9 jours) | 30 |
 | Session au nom de la personne | 45 |
 | Matériel nommé exactement d’après le nom de famille (une seule personne porte ce nom) | 40 |
 | Nom de famille dans le nom du matériel (une seule personne porte ce nom) | 30 |
@@ -96,7 +105,8 @@ Une proposition apparaît à partir de 30 points. La confiance est haute à part
 Ne sont jamais proposés : les personnes parties, les comptes marqués comme partagés, et les comptes dont le nom de famille est aussi le nom d’une entité (par exemple « Accueil » + nom du client).
 
 - **Valider** attribue le matériel à la personne dans GLPI (droits vérifiés, historique de l’élément gardé) et ferme les anomalies « sans utilisateur », « personne partie » et « utilisateur réel différent » de ce matériel. Avec l’interrupteur « Donner aussi au matériel le lieu de la personne », le matériel prend en même temps le lieu de la personne. Après une validation, un lien mène à la fiche de remise de la personne.
-- L’onglet **Lieux à poser** propose, pour le matériel sans lieu, le lieu de son utilisateur.
+- L’onglet **Lieux à poser** propose, pour le matériel sans lieu, le lieu du réseau de son adresse (Configuration › Réseaux des lieux), ou à défaut le lieu de son utilisateur. Quand le lieu de l’utilisateur est différent, il est signalé.
+- L’onglet **Statuts à poser** propose le statut choisi pour le matériel sans statut (matériel inventorié récemment) et le statut choisi pour le matériel muet (aucun inventaire depuis plus d’un an). Valider pose le statut et ferme l’anomalie correspondante.
 - **Refuser** : cette personne n’est plus proposée pour ce matériel. Un lien en bas de page refait les propositions refusées.
 - Les cases à cocher valident ou refusent plusieurs propositions à la fois. Chaque décision s’inscrit dans Suivi › Actions.
 
@@ -142,14 +152,21 @@ AssetMatch fonctionne seul. Quand ces plugins sont actifs, il lit leurs données
 | DeskPolicy | Conformité de chaque ordinateur aux stratégies des postes. |
 | Réservations (GLPI, ResaPlanner) | Le matériel ouvert aux réservations est traité comme partagé : pas d’anomalie « sans utilisateur ». |
 
-## MDM (Samsung Knox Manage, fichier exporté)
+## MDM (Samsung Knox Manage, Microsoft Intune, fichier exporté)
 
 Configuration › MDM relie un outil de gestion des téléphones. AssetMatch le lit sans jamais y écrire, puis rapproche chaque appareil d’un téléphone de GLPI par son IMEI ou son n° de série (dans le n° de série ou le n° d’inventaire de la fiche). L’utilisateur connu du MDM compte comme l’utilisateur vu sur le téléphone : les règles « Utilisateur réel différent » et « Matériel en service sans utilisateur » s’en servent.
 
 - **Samsung Knox Manage** : créez un client API dans Knox Manage (Setting › Open API), puis saisissez la région du serveur (eu01 à eu07, us01, us02, ap01, ap02, ou une autre adresse https), l’identifiant client suivi de @ et du nom du tenant, et le mot de passe (gardé chiffré avec la clé de GLPI). « Tester la connexion » montre le nombre d’appareils et les champs envoyés par votre serveur, pour vérifier que l’IMEI, le n° de série et l’utilisateur sont bien lus. Les appareils sont relus chaque nuit avant l’analyse, ou à la demande.
 - **Fichier exporté d’un MDM** (Headwind, TinyMDM ou autre) : importez un CSV (séparateur ; ou ,). Les colonnes sont reconnues par leur nom : IMEI, n° de série, modèle, utilisateur (identifiant ou e-mail), numéro de téléphone, dernière synchronisation. Un nouvel import remplace la liste.
+- **Microsoft Intune (avec AccessLife)** : Intune est lu avec l’application d’une connexion Microsoft 365 d’AccessLife ; rien n’est enregistré dans AssetMatch. L’application a besoin de la permission `DeviceManagementManagedDevices.Read.All` (Microsoft Graph, application, consentement d’un administrateur). Les téléphones sont rapprochés par IMEI ou n° de série, les ordinateurs par n° de série : l’utilisateur Intune compte comme indice des propositions.
 
 Une connexion appartient à l’entité active et peut couvrir ses sous-entités. Sur la page Matériel et la fiche d’une personne, un badge « MDM » signale les téléphones gérés.
+
+## Rapport mensuel
+
+Le rapport PDF reprend, pour une entité et ses sous-entités : le nombre de matériels, d’anomalies ouvertes et de propositions, la qualité des données, l’évolution sur six mois (dernière analyse de chaque mois), les anomalies ouvertes par contrôle et les anomalies hautes les plus récentes. Il prend le logo, la couleur et le nom de l’organisation des fiches de remise.
+
+Il se télécharge à tout moment depuis le tableau de bord (« Rapport PDF »). L’action automatique « Rapport mensuel du parc » l’envoie aussi le 1er de chaque mois aux adresses choisies dans la configuration de l’entité (expéditeur : l’adresse d’administration de GLPI).
 
 ## Droits
 

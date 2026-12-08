@@ -8,6 +8,49 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.5.0]
+
+### Added
+
+- Monthly report in PDF by entity (and its sub-entities): key figures,
+  quality of the data, evolution over six months, open anomalies by check,
+  most recent high anomalies, proposals. Button "PDF report" on the
+  dashboard; automatic action "Monthly report of the assets" (daily, sends
+  on the 1st of the month to the addresses set in the configuration, once
+  per month, a sub-entity keeping the addresses of its parent left out).
+- Networks of the locations (configuration): address ranges tied to a
+  location, the most precise one wins. Proposals of a location from the
+  network of the address of the asset (glpi_ipaddresses, else the last
+  address of the agent), and new rule "Location different from its network"
+  (low, correction "Give the asset the location of its network").
+- History of the sessions (table glpi_plugin_assetmatch_sessions, one line
+  per asset, account and day, kept 120 days): new clue "Person seen most
+  often over 30 days" (50 from 10 days, 30 from 3 days).
+- AccessLife: the accounts of AccessLife (login, e-mail) are a clue of the
+  proposals ("Session on an account of the person", 60).
+- Microsoft Intune as an MDM, read through a Microsoft 365 connection of
+  AccessLife (permission DeviceManagementManagedDevices.Read.All); computers
+  matched by serial number, the user of the MDM is a clue for the computers
+  too (55).
+- Tab "Statuses to set" in the proposals: status of the assets without a
+  status for the assets inventoried recently, status of the silent assets
+  for those silent for more than a year; turned down statuses kept.
+- Automatic acceptance of the proposals, by entity (off by default): users
+  with a high confidence, without an old clue nor another person close;
+  locations when the network and the user do not disagree. Done by the
+  nightly analysis, journal "Proposal accepted automatically", summary to
+  the address of the alerts.
+- CSV export of the statuses to set; source, address and location of the
+  user in the export of the locations.
+
+### Changed
+
+- The proposals of a location also cover the assets whose user has no
+  location, when their network is known.
+- The rule "Device in the MDM, missing in GLPI" leaves out the computers
+  read from Intune (they are matched with the computers of GLPI, not
+  created as phones).
+
 ## [0.4.1]
 
 ### Added

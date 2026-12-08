@@ -173,6 +173,57 @@ final class Integrations
         return $out;
     }
 
+    /**
+     * 0.5.0 - Accounts of AccessLife linked to a person (Active Directory,
+     * Microsoft 365, Google, Keycloak, local accounts...): login and local
+     * part of the e-mail address (lower case) => GLPI user. A name shared
+     * by two people is left out (0). Used to recognise the session seen by
+     * the inventory agent when its account is not the GLPI login.
+     *
+     * @return array<string, int>
+     */
+    public static function accountIndex(): array
+    {
+        global $DB;
+
+        static $index = null;
+        if ($index !== null) {
+            return $index;
+        }
+        $index = [];
+        if (!self::on('accesslife')) {
+            return $index;
+        }
+        $a = 'glpi_plugin_accesslife_accounts';
+        foreach ($DB->request([
+            'SELECT' => ['users_id', 'login', 'email'],
+            'FROM'   => $a,
+            'WHERE'  => ['users_id' => ['>', 0], 'is_present' => 1],
+        ]) as $r) {
+            $keys = [];
+            foreach ([(string) $r['login'], (string) $r['email']] as $v) {
+                $v = mb_strtolower(trim($v));
+                if ($v === '') {
+                    continue;
+                }
+                if (str_contains($v, '\\')) {
+                    $v = substr($v, strrpos($v, '\\') + 1);
+                }
+                $keys[] = $v;
+                if (str_contains($v, '@')) {
+                    $keys[] = substr($v, 0, strpos($v, '@'));
+                }
+            }
+            foreach (array_unique($keys) as $k) {
+                if (mb_strlen($k) >= 3) {
+                    $index[$k] = isset($index[$k]) && $index[$k] !== (int) $r['users_id'] ? 0 : (int) $r['users_id'];
+                }
+            }
+        }
+
+        return $index;
+    }
+
     /** @return string[] services of a person (Annuaire) */
     public static function services(int $users_id): array
     {

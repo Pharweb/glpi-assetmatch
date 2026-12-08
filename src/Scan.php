@@ -138,6 +138,8 @@ final class Scan
         foreach ($assets as $type => $rows) {
             // Open to reservations (GLPI, ResaPlanner): a pool, not expected to have a user.
             $pool = Integrations::reservable($type, array_keys($rows));
+            // 0.5.0: addresses of the assets, for the networks of the locations.
+            $ips  = $this->data->ips($type, array_keys($rows));
             foreach ($rows as $id => $a) {
                 $entity = (int) $a['entities_id'];
                 $s      = Settings::get($entity);
@@ -198,6 +200,13 @@ final class Scan
                     $this->add('silent', $type, $id, $user, $entity, '', ['seen' => $seen]);
                     $this->count($entity, 'silent');
                 }
+                // 0.5.0: location different from the one of its network.
+                if ($active && (int) $a['locations_id'] > 0 && $s['networks'] !== [] && !empty($ips[$id])) {
+                    $net = Network::assetLocation($ips[$id], $s['networks']);
+                    if ($net['location'] > 0 && $net['location'] !== (int) $a['locations_id'] && !$this->data->locationsRelated($net['location'], (int) $a['locations_id'])) {
+                        $this->add('network_location', $type, $id, $user, $entity, (string) $net['location'], ['asset_location' => (int) $a['locations_id'], 'network_location' => $net['location'], 'ip' => $net['ip'], 'cidr' => $net['cidr']]);
+                    }
+                }
                 // 0.4.0: status, inventory agent, generic session.
                 if ($state === Settings::NO_STATUS) {
                     $this->add('no_status', $type, $id, $user, $entity, '', ['dynamic' => (int) $a['is_dynamic'] === 1]);
@@ -222,7 +231,8 @@ final class Scan
 
         // MDM: devices outside GLPI, phones outside the MDM.
         foreach ($mdm['devices'] as $d) {
-            if ((int) $d['phones_id'] === 0) {
+            // 0.5.0: a computer of the MDM (Intune) is matched with the computers, not created as a phone.
+            if ((int) $d['phones_id'] === 0 && !Mdm::isComputer($d)) {
                 $this->add('mdm_missing', 'MdmDevice', (int) $d['id'], (int) $d['users_id'], (int) $d['entities_id'], '', ['user' => (int) $d['users_id'], 'imei' => (string) $d['imei'], 'serial' => (string) $d['serial'], 'model' => (string) $d['model']]);
             }
         }

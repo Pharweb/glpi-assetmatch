@@ -69,17 +69,29 @@ switch ($what) {
         }
         break;
     case 'proposals':
-        $kind  = ($_GET['kind'] ?? '') === 'location' ? 'location' : 'user';
+        $kind  = in_array($_GET['kind'] ?? '', ['location', 'status'], true) ? (string) $_GET['kind'] : 'user';
         $level = array_key_exists((string) ($_GET['level'] ?? ''), Proposals::levels()) ? (string) $_GET['level'] : '';
         $type  = in_array($_GET['itemtype'] ?? '', ['Computer', 'Phone'], true) ? (string) $_GET['itemtype'] : '';
         $sit   = in_array($_GET['situation'] ?? '', ['nouser', 'departed'], true) ? (string) $_GET['situation'] : '';
         $clues = Proposals::clueNames();
         $levels = Proposals::levels();
         if ($kind === 'location') {
-            $head = [__('Type', 'assetmatch'), __('Asset', 'assetmatch'), __('Serial number', 'assetmatch'), __('User', 'assetmatch'), __('Proposed location', 'assetmatch'), __('Last inventory', 'assetmatch')];
+            $head = [__('Type', 'assetmatch'), __('Asset', 'assetmatch'), __('Serial number', 'assetmatch'), __('User', 'assetmatch'), __('Proposed location', 'assetmatch'),
+                __('From', 'assetmatch'), __('Address', 'assetmatch'), __('Location of the user', 'assetmatch'), __('Last inventory', 'assetmatch')];
             foreach (Proposals::build()['locations'] as $p) {
                 if ($type === '' || $p['itemtype'] === $type) {
-                    $rows[] = [$p['type_name'], $p['name'], $p['serial'], $p['user_name'], $p['location_name'], $p['seen']];
+                    $rows[] = [$p['type_name'], $p['name'], $p['serial'], $p['user_name'], $p['location_name'],
+                        $p['source'] === 'network' ? sprintf(__('Network %1$s (%2$s)', 'assetmatch'), $p['cidr'], $p['ip']) : __('Location of the user', 'assetmatch'),
+                        $p['ip'], $p['other_location'], $p['seen']];
+                }
+            }
+        } elseif ($kind === 'status') {
+            $head = [__('Type', 'assetmatch'), __('Asset', 'assetmatch'), __('Serial number', 'assetmatch'), __('Location', 'assetmatch'), __('Today', 'assetmatch'),
+                __('Proposed status', 'assetmatch'), __('Why', 'assetmatch'), __('Last inventory', 'assetmatch')];
+            foreach (Proposals::build()['statuses'] as $p) {
+                if ($type === '' || $p['itemtype'] === $type) {
+                    $rows[] = [$p['type_name'], $p['name'], $p['serial'], $p['location'], $p['current_state_name'] ?: __('No status', 'assetmatch'), $p['state_name'],
+                        $p['why'] === 'recent' ? __('Inventoried recently, without a status', 'assetmatch') : __('No inventory for more than a year', 'assetmatch'), $p['seen']];
                 }
             }
         } else {

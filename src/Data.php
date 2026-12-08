@@ -172,6 +172,15 @@ final class Data
         if ($account !== '' && isset($this->logins[$account])) {
             return ['id' => $this->logins[$account], 'how' => 'login'];
         }
+        // 0.5.0: an account of the person in AccessLife (Active Directory, Microsoft 365...).
+        if ($account !== '') {
+            $al = Integrations::accountIndex();
+            foreach ([$c, $account] as $k) {
+                if (!empty($al[$k]) && isset($this->users[$al[$k]])) {
+                    return ['id' => $al[$k], 'how' => 'accesslife'];
+                }
+            }
+        }
         $n = self::norm($account);
         if ($n !== '' && str_contains($n, ' ') && !empty($this->names[$n])) {
             return ['id' => $this->names[$n], 'how' => 'name'];
@@ -293,6 +302,45 @@ final class Data
         return $rows;
     }
 
+    /**
+     * 0.5.0 - IPv4 addresses of assets: those of their network ports (from
+     * the inventory) and the one the server sees for their agent.
+     *
+     * @param int[] $ids
+     * @return array<int, list<string>>
+     */
+    public function ips(string $itemtype, array $ids): array
+    {
+        global $DB;
+
+        $out = [];
+        foreach (array_chunk($ids, 1000) as $chunk) {
+            foreach ($DB->request([
+                'SELECT' => ['mainitems_id', 'name'],
+                'FROM'   => 'glpi_ipaddresses',
+                'WHERE'  => ['mainitemtype' => $itemtype, 'mainitems_id' => $chunk, 'version' => 4, 'is_deleted' => 0],
+            ]) as $r) {
+                $ip = (string) $r['name'];
+                if ($ip !== '' && !str_starts_with($ip, '127.') && !str_starts_with($ip, '169.254.')) {
+                    $out[(int) $r['mainitems_id']][] = $ip;
+                }
+            }
+            if ($DB->tableExists('glpi_agents')) {
+                foreach ($DB->request(['SELECT' => ['items_id', 'remote_addr'], 'FROM' => 'glpi_agents', 'WHERE' => ['itemtype' => $itemtype, 'items_id' => $chunk]]) as $r) {
+                    $ip = trim((string) $r['remote_addr']);
+                    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+                        $out[(int) $r['items_id']][] = $ip;
+                    }
+                }
+            }
+        }
+        foreach ($out as &$l) {
+            $l = array_values(array_unique($l));
+        }
+
+        return $out;
+    }
+
     /** @return array<int, array<string, mixed>> SIM cards (components) not deleted */
     public function sims(array $extra = []): array
     {
@@ -409,6 +457,29 @@ final class Data
         }
 
         return self::$states = $list;
+    }
+
+    /**
+     * 0.5.0 - Locations visible from an entity (its own, and those of its
+     * parents shared with the sub-entities).
+     *
+     * @return array<int, string>
+     */
+    public static function locationList(int $entity): array
+    {
+        global $DB;
+
+        $list = [];
+        foreach ($DB->request([
+            'SELECT' => ['id', 'completename'],
+            'FROM'   => 'glpi_locations',
+            'WHERE'  => getEntitiesRestrictCriteria('glpi_locations', '', $entity, true),
+            'ORDER'  => 'completename',
+        ]) as $l) {
+            $list[(int) $l['id']] = (string) $l['completename'];
+        }
+
+        return $list;
     }
 
     public static function stateName(int $id): string

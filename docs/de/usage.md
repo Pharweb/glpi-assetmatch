@@ -8,10 +8,11 @@ Das Plugin ändert nichts in GLPI ohne einen Klick eines Administrators und eine
 
 | Seite | Inhalt |
 | --- | --- |
-| Dashboard | Geprüfte Geräte, Anteil vollständiger Geräte, offene Anomalien nach Schweregrad, zurückzuholende Ausrüstung, stumme Geräte, innerhalb von 90 Tagen auslaufende Garantien; Entwicklung über 30 Tage, 6 Monate oder 12 Monate; Verteilung nach Regel, Standort und Alter. |
+| Dashboard | Geprüfte Geräte, Anteil vollständiger Geräte, offene Anomalien nach Schweregrad, zurückzuholende Ausrüstung, stumme Geräte, innerhalb von 90 Tagen auslaufende Garantien; Entwicklung über 30 Tage, 6 Monate oder 12 Monate; Verteilung nach Regel, Standort und Alter; je Entität die Anomalien an Geräten und die bei Personen. Ein Hinweis erinnert daran, die Status der Geräte in Betrieb zu wählen, solange das nicht geschehen ist; ein weiterer zeigt die zu prüfenden Abgleichsvorschläge. |
 | Personen | Für jede Person: Computer, Telefone, SIM-Karten, Leitungen und Anomalien. Die Seite einer Person unterscheidet die ihr **zugewiesenen** Geräte von denen, auf denen der Agent sie **angemeldet** sieht. |
-| Geräte | Alle Computer und Telefone mit zugewiesenem Benutzer, vom Agenten gesehenem Benutzer, Standort, Status und letztem Inventar. |
+| Geräte | Alle Computer und Telefone mit zugewiesenem Benutzer, vom Agenten gesehenem Benutzer, Standort, Status, letztem Inventar und Inventar-Agent (GLPI Agent oder FusionInventory, mit Version). Filter: ohne Benutzer, von jemand anderem genutzt, mit Anomalien, stumm, von FusionInventory inventarisiert, Sitzung mit einem generischen Konto, ohne Status. |
 | Anomalien | Liste mit Filtern (Zustand, Regel, Schweregrad, Typ) und den Aktionen. |
+| Vorschläge | Für Geräte in Betrieb ohne Benutzer oder noch auf eine ausgeschiedene Person die Person, die sie am wahrscheinlichsten hat, mit den gefundenen Hinweisen. Zum Annehmen oder Ablehnen. |
 | Verlauf | Protokoll der Aktionen (wer, wann, vorher und nachher), korrigierte oder gelöste Anomalien, Ausnahmen. |
 | Konfiguration | Regeln und Schwellenwerte pro Einheit, Zugriffe nach Person, dieser Leitfaden, Lizenz. |
 
@@ -21,7 +22,9 @@ Eine Registerkarte **Abgleich** kommt außerdem auf die Formulare der Benutzer, 
 
 Die automatische Aktion „Analyse der Geräte (Abgleich)“ läuft jede Nacht zwischen 1 und 6 Uhr. Sie kann auch über das Dashboard gestartet werden („Analyse jetzt starten“). Jede Analyse speichert die Zähler des Tages: Die Diagramme füllen sich Tag für Tag.
 
-Der vom Agenten gesehene Benutzer stammt aus dem vom Inventar gemeldeten Feld „Kontakt“ (`login`, `DOMÄNE\login`, `login@domäne` oder eine E-Mail-Adresse) und wird mit dem Login oder der E-Mail-Adresse eines GLPI-Benutzers abgeglichen.
+Der vom Agenten gesehene Benutzer stammt aus dem vom Inventar gemeldeten Feld „Kontakt“ (`login`, `DOMÄNE\login`, `login@domäne` oder eine E-Mail-Adresse) und wird mit dem Login oder der E-Mail-Adresse eines GLPI-Benutzers abgeglichen. Eine Sitzung auf den Namen der Person (`Vorname Nachname@RECHNER`, `V.Nachname@RECHNER`) wird auch über Vor- und Nachnamen abgeglichen, ohne Akzente und Groß-/Kleinschreibung, nur wenn eine einzige aktive Person diesen Namen trägt.
+
+Das Datum des letzten Inventars und des letzten Agentenkontakts stammen aus dem nativen Inventar von GLPI: Rechner, die von GLPI Agent wie von FusionInventory inventarisiert werden, werden berücksichtigt.
 
 ## Die Regeln
 
@@ -42,10 +45,15 @@ Der vom Agenten gesehene Benutzer stammt aus dem vom Inventar gemeldeten Feld �
 | Konten geschlossen, Ausrüstung noch zugewiesen | Personen (mit AccessLife) | Hoch | — (Rückhol-Checkliste) |
 | Gerät im MDM, fehlt in GLPI | MDM-Geräte | Mittel | Telefonformular anlegen |
 | Telefon aus GLPI fehlt im MDM | Telefone (von einem MDM abgedeckte Einheiten) | Mittel | — |
+| Veralteter Inventar-Agent | Computer, Telefone in Betrieb | Niedrig | — |
+| Sitzung mit einem generischen Konto | Computer, Telefone in Betrieb | Niedrig | — |
+| Gerät ohne Status | Computer, Telefone | Niedrig | Den für Geräte ohne Status gewählten Status setzen |
 
 „Tatsächlicher Benutzer weicht ab“ bleibt während des eingestellten Schwellenwerts (standardmäßig 30 Tage) **unter Beobachtung**, bevor die Anomalie geöffnet wird: Eine Leihe von einigen Tagen löst nichts aus.
 
 Eine „ausgeschiedene“ Person ist ein deaktivierter oder gelöschter GLPI-Benutzer.
+
+„Veralteter Inventar-Agent“ zeigt Geräte, die von FusionInventory inventarisiert werden, das nicht mehr gepflegt wird, oder von einem GLPI Agent, der älter als die gewählte Mindestversion ist. „Sitzung mit einem generischen Konto“ zeigt eine Sitzung mit einem geteilten Windows-Konto (Utilisateur, Admin …): niemand kann als Benutzer des Rechners erkannt werden.
 
 ## Aktionen auf einer Anomalie
 
@@ -64,8 +72,31 @@ Die Einstellungen erfolgen **pro Einheit** (ein Kunde pro Einheit). Eine Einheit
 
 - **Regeln**: Jede Regel wird ein- oder ausgeschaltet, und ihr Schweregrad wird eingestellt.
 - **Schwellenwerte**: geprüfte Gerätetypen, Frist vor der Warnung „tatsächlicher Benutzer weicht ab“, Frist vor „stummes Gerät“, erlaubte Anzahl Computer und Telefone pro Person, Unterstandorte als derselbe Standort.
-- **Status von GLPI**: Status der Geräte in Betrieb (keiner: alle), Status der gemeinsam genutzten Geräte (ihr Benutzer wird nicht geprüft), Status für zurückzuholende Ausrüstung, Status für stumme Geräte.
+- **Status von GLPI**: Status der Geräte in Betrieb (keiner: alle), Status der gemeinsam genutzten Geräte (ihr Benutzer wird nicht geprüft), Status für zurückzuholende Ausrüstung, Status für stumme Geräte, Status für Geräte ohne Status. Beide Listen bieten „(Ohne Status)“: wählen Sie es mit Ihren Status in Betrieb, wenn das Inventar Formulare ohne Status anlegt, sonst fallen diese Geräte aus den Prüfungen.
+- **Inventar-Agenten und Sitzungen**: FusionInventory als veraltet gezählt (standardmäßig ja), Mindestversion von GLPI Agent (leer: alle), generische Windows-Konten (eines pro Zeile).
 - **Warnungen**: Adresse, die nach jeder Analyse die neuen Anomalien mit hohem Schweregrad erhält. Leer: keine E-Mail.
+
+## Abgleichsvorschläge
+
+Die Seite Vorschläge sucht für jedes Gerät in Betrieb ohne Benutzer oder noch auf eine ausgeschiedene Person die Person, die es am wahrscheinlichsten hat. Sie stützt sich auf Hinweise mit je einem Gewicht:
+
+| Hinweis | Gewicht |
+| --- | --- |
+| Vom Agenten gesehene Sitzung, per Login oder E-Mail | 60 |
+| Benutzer des Telefons im MDM | 55 |
+| Sitzung auf den Namen der Person | 45 |
+| Nachname im Gerätenamen (eine einzige aktive Person trägt diesen Namen) | 30 |
+| Früherer Benutzer im Verlauf des Geräts | 20 |
+| Gleicher Standort wie das Gerät (zusätzlich zu einem anderen Hinweis) | 10 |
+| Kein anderes Gerät dieses Typs (zusätzlich zu einem anderen Hinweis) | 10 |
+
+Ein Vorschlag erscheint ab 30 Punkten. Das Vertrauen ist hoch ab 70, mittel ab 45, niedrig darunter oder wenn eine zweite Person weniger als 10 Punkte dahinter liegt (sie wird dann angezeigt).
+
+- **Annehmen** weist das Gerät in GLPI der Person zu (Rechte geprüft, Verlauf des Elements behalten) und schließt die Anomalien „ohne Benutzer“, „ausgeschiedene Person“ und „anderer tatsächlicher Benutzer“ dieses Geräts.
+- **Ablehnen**: diese Person wird für dieses Gerät nicht mehr vorgeschlagen. Ein Link unten auf der Seite macht die abgelehnten Vorschläge wieder.
+- Die Kontrollkästchen nehmen mehrere Vorschläge auf einmal an oder lehnen sie ab. Jede Entscheidung steht in Verlauf › Aktionen.
+
+In GLPI ändert sich nichts, solange kein Vorschlag angenommen ist.
 
 ## Zurückzuholende Ausrüstung
 

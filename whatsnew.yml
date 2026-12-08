@@ -6,6 +6,23 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.4.0
+  date: 2026-12-08
+  new:
+    fr:
+      - "Propositions de recoupement : pour le matériel sans utilisateur ou au nom d’une personne partie, la personne qui l’a le plus probablement d’après les indices de GLPI (session, MDM, nom du poste, historique, lieu), à valider ou refuser."
+      - "Nouvelles anomalies « Agent d’inventaire obsolète » (FusionInventory ou GLPI Agent trop ancien), « Session sur un compte générique » et « Matériel sans statut »."
+    en:
+      - "Reconciliation proposals: for assets without a user or in the name of a person who left, the person who most probably has them from the clues of GLPI (session, MDM, computer name, history, location), to accept or turn down."
+      - "New anomalies “Inventory agent out of date” (FusionInventory or GLPI Agent too old), “Session on a generic account” and “Asset without a status”."
+  improved:
+    fr:
+      - "La session vue par l’agent est aussi reconnue par le prénom et le nom de la personne."
+      - "Type et version de l’agent d’inventaire sur chaque matériel ; « Sans statut » peut être choisi dans les statuts en service ; tableau par entité plus clair."
+    en:
+      - "The session seen by the agent is also matched by the first and last name of the person."
+      - "Type and version of the inventory agent on each asset; “Without a status” can be chosen in the statuses in use; clearer table by entity."
+
 - version: 0.3.0
   date: 2026-12-08
   new:

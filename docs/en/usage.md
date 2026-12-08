@@ -8,10 +8,11 @@ The plugin changes nothing in GLPI without a click from an administrator and a c
 
 | Page | What it shows |
 | --- | --- |
-| Dashboard | Assets checked, share of complete assets, open anomalies by severity, equipment to recover, silent assets, warranties ending within 90 days; evolution over 30 days, 6 months or 12 months; distribution by rule, location and age. |
+| Dashboard | Assets checked, share of complete assets, open anomalies by severity, equipment to recover, silent assets, warranties ending within 90 days; evolution over 30 days, 6 months or 12 months; distribution by rule, location and age; by entity, the anomalies on assets and those on people. A banner reminds you to choose the statuses of the assets in use until it is done, another one shows the reconciliation proposals to check. |
 | People | For each person: computers, phones, SIM cards, lines and anomalies. The page of a person separates the assets **assigned** to them from those where the agent sees them **logged on**. |
-| Assets | All the computers and phones with the assigned user, the user seen by the agent, the location, the status and the last inventory. |
+| Assets | All the computers and phones with the assigned user, the user seen by the agent, the location, the status, the last inventory and the inventory agent (GLPI Agent or FusionInventory, with its version). Filters: without a user, used by someone else, with anomalies, silent, inventoried by FusionInventory, session on a generic account, without a status. |
 | Anomalies | List with filters (state, rule, severity, type) and the actions. |
+| Proposals | For the assets in use without a user, or still in the name of a person who left, the person who most probably has them, with the clues found. To accept or turn down. |
 | Follow-up | Journal of the actions (who, when, before and after), corrected or resolved anomalies, exceptions. |
 | Configuration | Rules and thresholds by entity, accesses by person, this guide, licence. |
 
@@ -21,7 +22,9 @@ A **Reconciliation** tab is also added on the forms of the users, computers, pho
 
 The automatic action “Analysis of the assets (reconciliation)” runs every night, between 1 am and 6 am. It can also be run from the dashboard (“Run the analysis now”). Each analysis keeps the counters of the day: the graphs fill in day after day.
 
-The user seen by the agent comes from the “Contact” field sent by the inventory (`login`, `DOMAIN\login`, `login@domain` or an e-mail address), matched with the login or the e-mail address of a GLPI user.
+The user seen by the agent comes from the “Contact” field sent by the inventory (`login`, `DOMAIN\login`, `login@domain` or an e-mail address), matched with the login or the e-mail address of a GLPI user. A session in the name of the person (`First Last@COMPUTER`, `F.Last@COMPUTER`) is also matched by the first and last name, ignoring accents and case, only when a single active person has this name.
+
+The date of the last inventory and of the last contact of the agent come from the native inventory of GLPI: computers inventoried by GLPI Agent as well as by FusionInventory are taken into account.
 
 ## The rules
 
@@ -42,10 +45,15 @@ The user seen by the agent comes from the “Contact” field sent by the invent
 | Accounts closed, equipment still assigned | People (with AccessLife) | High | — (recovery checklist) |
 | Device in the MDM, missing in GLPI | MDM devices | Medium | Create the phone form |
 | Phone of GLPI missing in the MDM | Phones (entities covered by an MDM) | Medium | — |
+| Inventory agent out of date | Computers, phones in use | Low | — |
+| Session on a generic account | Computers, phones in use | Low | — |
+| Asset without a status | Computers, phones | Low | Set the status chosen for assets without a status |
 
 “Real user different” stays **under watch** for the threshold set (30 days by default) before it opens: a loan of a few days raises nothing.
 
 A person who “left” is a GLPI user disabled or deleted.
+
+“Inventory agent out of date” shows the assets inventoried by FusionInventory, no longer maintained, or by a GLPI Agent older than the minimum version chosen. “Session on a generic account” shows a session on a shared Windows account (Utilisateur, Admin…): nobody can be identified as the user of the computer.
 
 ## Actions on an anomaly
 
@@ -64,8 +72,31 @@ Settings are made **by entity** (one customer per entity). An entity without its
 
 - **Rules**: each rule is turned on or off, and its severity is set.
 - **Thresholds**: types of assets checked, delay before the “real user different” alert, delay before “silent asset”, number of computers and phones allowed per person, sub-locations counted as the same location.
-- **Statuses of GLPI**: statuses of the assets in use (none: all), statuses of the shared assets (their user is not checked), status set on the equipment to recover, status set on the silent assets.
+- **Statuses of GLPI**: statuses of the assets in use (none: all), statuses of the shared assets (their user is not checked), status set on the equipment to recover, status set on the silent assets, status set on the assets without a status. Both lists offer “(Without a status)”: choose it with your statuses in use if the inventory creates forms without a status, otherwise these assets are left out of the checks.
+- **Inventory agents and sessions**: FusionInventory counted as out of date (yes by default), minimum version of GLPI Agent (empty: all), generic Windows accounts (one per line).
 - **Alerts**: address that receives, after each analysis, the new anomalies of high severity. Empty: no e-mail.
+
+## Reconciliation proposals
+
+The Proposals page looks, for each asset in use without a user or still in the name of a person who left, for the person who most probably has it. It relies on clues, each with a weight:
+
+| Clue | Weight |
+| --- | --- |
+| Session seen by the agent, by login or e-mail | 60 |
+| User of the phone in the MDM | 55 |
+| Session in the name of the person | 45 |
+| Last name in the name of the asset (a single active person has this name) | 30 |
+| Former user in the history of the asset | 20 |
+| Same location as the asset (on top of another clue) | 10 |
+| No other asset of this type (on top of another clue) | 10 |
+
+A proposal shows from 30 points. The confidence is high from 70, medium from 45, low below, or when a second person comes within 10 points (it is then shown).
+
+- **Accept** assigns the asset to the person in GLPI (rights checked, history of the item kept) and closes the anomalies “without a user”, “person who left” and “real user different” of this asset.
+- **Turn down**: this person is no longer proposed for this asset. A link at the bottom of the page makes the proposals turned down again.
+- The check boxes accept or turn down several proposals at once. Each decision is written in Follow-up › Actions.
+
+Nothing changes in GLPI until a proposal is accepted.
 
 ## Equipment to recover
 

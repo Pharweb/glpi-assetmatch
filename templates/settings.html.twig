@@ -27,8 +27,9 @@
 
 {# Configuration > Rules and thresholds, for the active entity. #}
 {% macro states(name, list, selected, multiple, empty_label) %}
-   <select name="{{ name }}{{ multiple ? '[]' : '' }}" class="form-select" {{ multiple ? 'multiple size=5' : '' }} id="am-{{ name }}">
-      {% if not multiple %}<option value="0">{{ empty_label }}</option>{% endif %}
+   <select name="{{ name }}{{ multiple ? '[]' : '' }}" class="form-select" {{ multiple ? 'multiple size=6' : '' }} id="am-{{ name }}">
+      {# 0.4.0: in the lists, 0 is "without a status" and can be chosen. #}
+      {% if not multiple or empty_label %}<option value="0" {{ (multiple ? 0 in selected : 0 == selected) ? 'selected' : '' }}>{{ empty_label }}</option>{% endif %}
       {% for id, label in list %}
          <option value="{{ id }}" {{ (multiple ? id in selected : id == selected) ? 'selected' : '' }}>{{ label }}</option>
       {% endfor %}
@@ -116,12 +117,12 @@
                <div class="row g-3">
                   <div class="col-sm-6">
                      <label class="form-label" for="am-states_active">{{ __('Statuses of the assets in use', 'assetmatch') }}</label>
-                     {{ m.states('states_active', states, s.states_active, true, '') }}
-                     <div class="form-hint">{{ __('None selected: every status. Assets in stock or out of use are not expected to have a user.', 'assetmatch') }}</div>
+                     {{ m.states('states_active', states, s.states_active, true, __('(Without a status)', 'assetmatch')) }}
+                     <div class="form-hint">{{ __('None selected: every status. Assets in stock or out of use are not expected to have a user. Ctrl+click to choose several.', 'assetmatch') }}</div>
                   </div>
                   <div class="col-sm-6">
                      <label class="form-label" for="am-states_shared">{{ __('Statuses of the shared assets', 'assetmatch') }}</label>
-                     {{ m.states('states_shared', states, s.states_shared, true, '') }}
+                     {{ m.states('states_shared', states, s.states_shared, true, __('(Without a status)', 'assetmatch')) }}
                      <div class="form-hint">{{ __('Shared assets are not checked for their user.', 'assetmatch') }}</div>
                   </div>
                   <div class="col-sm-6">
@@ -134,7 +135,32 @@
                      {{ m.states('state_silent', states, s.state_silent, false, __('No correction', 'assetmatch')) }}
                      <div class="form-hint">{{ __('Set by the correction of a silent asset.', 'assetmatch') }}</div>
                   </div>
+                  <div class="col-sm-6">
+                     <label class="form-label" for="am-state_nostatus">{{ __('Status of the assets without a status', 'assetmatch') }}</label>
+                     {{ m.states('state_nostatus', states, s.state_nostatus, false, __('No correction', 'assetmatch')) }}
+                     <div class="form-hint">{{ __('Set by the correction of an asset without a status.', 'assetmatch') }}</div>
+                  </div>
                </div>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div class="card mb-3">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-radar me-2" aria-hidden="true"></i>{{ __('Inventory agents and sessions', 'assetmatch') }}</h3></div>
+      <div class="card-body">
+         <div class="row g-4">
+            <div class="col-lg-6">
+               <label class="form-check form-switch"><input class="form-check-input" type="checkbox" name="agent_fusion" value="1" {{ s.agent_fusion ? 'checked' : '' }}><span class="form-check-label">{{ __('FusionInventory agents are out of date', 'assetmatch') }}</span></label>
+               <div class="form-hint mb-3">{{ __('FusionInventory is no longer maintained; GLPI Agent replaces it and keeps the same forms.', 'assetmatch') }}</div>
+               <label class="form-label" for="am-agent_min">{{ __('Minimum version of GLPI Agent', 'assetmatch') }}</label>
+               <input type="text" id="am-agent_min" name="agent_min" value="{{ s.agent_min }}" class="form-control" style="max-width: 10rem" maxlength="20" pattern="\d+(\.\d+){0,3}" placeholder="1.7" inputmode="decimal">
+               <div class="form-hint">{{ __('Empty: every version of GLPI Agent is accepted.', 'assetmatch') }}</div>
+            </div>
+            <div class="col-lg-6">
+               <label class="form-label" for="am-generic_accounts">{{ __('Generic Windows accounts', 'assetmatch') }}</label>
+               <textarea id="am-generic_accounts" name="generic_accounts" rows="5" class="form-control font-monospace">{{ s.generic_accounts }}</textarea>
+               <div class="form-hint">{{ __('One per line. A session on one of these accounts names nobody: it becomes the anomaly “Session on a generic account”.', 'assetmatch') }}</div>
             </div>
          </div>
       </div>

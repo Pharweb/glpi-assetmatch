@@ -42,7 +42,7 @@ $web = Compat\Glpi::webDir();
 
 $f = [
     'itemtype' => in_array($_GET['itemtype'] ?? '', ['Computer', 'Phone'], true) ? $_GET['itemtype'] : '',
-    'only'     => in_array($_GET['only'] ?? '', ['nouser', 'mismatch', 'anomalies', 'silent'], true) ? $_GET['only'] : '',
+    'only'     => in_array($_GET['only'] ?? '', ['nouser', 'mismatch', 'anomalies', 'silent', 'fusion', 'generic', 'nostatus'], true) ? $_GET['only'] : '',
     'q'        => is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '',
 ];
 $per  = 50;

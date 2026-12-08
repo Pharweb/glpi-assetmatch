@@ -39,6 +39,9 @@ final class Rules
     public const MEDIUM = 2;
     public const HIGH   = 3;
 
+    /** Rules whose anomalies are about a person, not an asset. */
+    public const PEOPLE = ['multiple', 'accounts_closed'];
+
     /**
      * @return array<string, array{label: string, reason: string, solution: string, severity: int, objects: string, fix: string, delay?: bool, requires?: string}>
      */
@@ -168,6 +171,31 @@ final class Rules
                 'severity' => self::HIGH,
                 'objects'  => __('Computers, phones', 'assetmatch'),
                 'fix'      => '',
+            ],
+            // 0.4.0
+            'agent_outdated' => [
+                'label'    => __('Inventory agent out of date', 'assetmatch'),
+                'reason'   => __('The asset is inventoried by FusionInventory, no longer maintained, or by a GLPI Agent older than the minimum version set.', 'assetmatch'),
+                'solution' => __('Install the current GLPI Agent on the asset; its inventory keeps the same form.', 'assetmatch'),
+                'severity' => self::LOW,
+                'objects'  => __('Computers, phones', 'assetmatch'),
+                'fix'      => '',
+            ],
+            'generic_session' => [
+                'label'    => __('Session on a generic account', 'assetmatch'),
+                'reason'   => __('The agent sees a session on a shared Windows account (Utilisateur, Admin...): nobody can be identified as the user of the asset.', 'assetmatch'),
+                'solution' => __('Give the person a named account, or set the asset as shared if it really is.', 'assetmatch'),
+                'severity' => self::LOW,
+                'objects'  => __('Computers', 'assetmatch'),
+                'fix'      => '',
+            ],
+            'no_status' => [
+                'label'    => __('Asset without a status', 'assetmatch'),
+                'reason'   => __('The asset has no status in GLPI: nothing says whether it is in use, in stock or out of use.', 'assetmatch'),
+                'solution' => __('Set its status, or add a rule in GLPI that sets the status of the assets created by the inventory.', 'assetmatch'),
+                'severity' => self::LOW,
+                'objects'  => __('Computers, phones', 'assetmatch'),
+                'fix'      => __('Set the status chosen for assets without a status', 'assetmatch'),
             ],
         ];
     }

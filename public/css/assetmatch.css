@@ -42,7 +42,7 @@
 .am-tiles .card-body { display: flex; flex-direction: column; gap: .15rem; }
 .am-tiles .h1 { font-variant-numeric: tabular-nums; }
 
-.am-anomalies td { vertical-align: top; }
+.am-anomalies td, .am-proposals td { vertical-align: top; }
 
 /* Anomalies on a phone: one block per anomaly instead of a wide table. */
 #am-bulk { min-width: 0; max-width: 100%; }
@@ -53,7 +53,19 @@
     .am-anomalies td { border: 0; padding: .2rem 1rem; }
     .am-anomalies td:first-child:has(input[type=checkbox]) { position: absolute; right: .25rem; top: .6rem; width: auto; }
     .am-anomalies td .justify-content-end { justify-content: flex-start !important; }
+    .am-proposals thead { display: none; }
+    .am-proposals, .am-proposals tbody, .am-proposals tr, .am-proposals td { display: block; width: 100%; min-width: 0 !important; }
+    .am-proposals tr { border-bottom: 1px solid var(--tblr-border-color); padding: .5rem 0; position: relative; }
+    .am-proposals td { border: 0; padding: .2rem 1rem; }
+    .am-proposals td:first-child:has(input[type=checkbox]) { position: absolute; right: .25rem; top: .6rem; width: auto; }
+    .am-proposals td .justify-content-end { justify-content: flex-start !important; }
 }
+
+/* 0.4.0 - Proposals: confidence. */
+.am-dot-level { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; vertical-align: middle; }
+.am-meter { display: inline-block; width: 4.5rem; height: .35rem; border-radius: 1rem; background: var(--tblr-bg-surface-secondary, #eef1f5); overflow: hidden; vertical-align: middle; }
+.am-meter > span { display: block; height: 100%; border-radius: 1rem; }
+.am-agent { font-size: .75rem; }
 
 /* Checklist of the equipment to recover, printed. */
 .am-box { width: 1rem; height: 1rem; border: 1.5px solid currentColor; border-radius: .15rem; flex: 0 0 auto; }

@@ -129,6 +129,10 @@ final class Names
             'mdm_absent'        => (string) ($d['serial'] ?? '') !== '' ? sprintf(__('Serial number in GLPI: %s.', 'assetmatch'), (string) $d['serial']) : __('No serial number in GLPI: the MDM cannot be matched.', 'assetmatch'),
             'accounts_closed'   => sprintf(_n('%d account disabled.', 'All %d accounts disabled.', (int) ($d['accounts'] ?? 0), 'assetmatch'), (int) ($d['accounts'] ?? 0)) . ' ' . self::items((array) ($d['items'] ?? [])),
             'duplicate_serial'  => sprintf(_n('Serial number %1$s on %2$d form.', 'Serial number %1$s on %2$d forms.', \count($d['ids'] ?? []), 'assetmatch'), (string) ($d['serial'] ?? ''), \count($d['ids'] ?? [])),
+            'agent_outdated'    => sprintf(__('Agent: %s.', 'assetmatch'), (string) ($d['label'] ?? '') !== '' ? (string) $d['label'] : Agent::familyName((string) ($d['family'] ?? '')))
+                . ((string) ($d['seen'] ?? '') !== '' ? ' ' . sprintf(__('Last inventory: %s.', 'assetmatch'), \Html::convDateTime((string) $d['seen'])) : ''),
+            'generic_session'   => sprintf(__('Session seen: %s.', 'assetmatch'), (string) ($d['contact'] ?? '')),
+            'no_status'         => !empty($d['dynamic']) ? __('Created or updated by the inventory, without a status.', 'assetmatch') : __('Form without a status.', 'assetmatch'),
             default             => '',
         };
     }
@@ -166,6 +170,7 @@ final class Names
                 'name'         => sprintf(__('Name: %1$s → %2$s', 'assetmatch'), (string) $old, (string) $value),
                 'phones_id'    => sprintf(__('Phone created (#%d)', 'assetmatch'), (int) $value),
                 'documents_id' => sprintf(__('Kept in the documents (#%d)', 'assetmatch'), (int) $value),
+                'rejected'     => sprintf(__('Person not proposed again: %s', 'assetmatch'), $data->userName((int) $value)),
                 default        => $field,
             };
         }

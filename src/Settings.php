@@ -46,6 +46,21 @@ final class Settings
     /** @var array<int, array<string, mixed>> */
     private static array $cache = [];
 
+    /** 0.4.0 - Windows accounts that name nobody (one per line in the settings). */
+    public const GENERIC_ACCOUNTS = "Utilisateur\nUser\nAdmin\nAdministrateur\nAdministrator\nInvité\nGuest\nDefaultuser0\nPublic\nUsuario\nBenutzer";
+
+    /** Status 0 in the lists of statuses: the assets without a status. */
+    public const NO_STATUS = 0;
+
+    /**
+     * @param array<string, mixed> $s settings of an entity
+     * @return list<string>
+     */
+    public static function genericAccounts(array $s): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/[\r\n,;]+/', (string) ($s['generic_accounts'] ?? '')) ?: []), static fn ($x) => $x !== ''));
+    }
+
     /** @return array<string, mixed> */
     public static function defaults(): array
     {
@@ -67,6 +82,11 @@ final class Settings
             'state_silent'   => 0,
             'loc_tolerance'  => true,
             'alert_email'    => '',
+            // 0.4.0: inventory agents, generic sessions, assets without a status.
+            'agent_fusion'     => true,
+            'agent_min'        => '',
+            'generic_accounts' => self::GENERIC_ACCOUNTS,
+            'state_nostatus'   => 0,
             // Naming rules: [itemtype, pattern, on].
             'naming'         => [],
             'naming_plain'   => true,
@@ -236,7 +256,13 @@ final class Settings
             }
             $naming[] = ['itemtype' => $type, 'pattern' => $pattern, 'on' => !empty($post['naming_on'][$i])];
         }
-        $ints = static fn ($v): array => array_values(array_unique(array_filter(array_map('intval', (array) $v), static fn (int $i) => $i > 0)));
+        // The lists of statuses accept 0: the assets without a status.
+        $states = static fn ($v): array => array_values(array_unique(array_filter(array_map('intval', array_filter((array) $v, static fn ($x) => is_numeric($x))), static fn (int $i) => $i >= 0)));
+        $min = trim((string) ($post['agent_min'] ?? ''));
+        if ($min !== '' && preg_match('/^\d+(\.\d+){0,3}$/', $min) !== 1) {
+            return [__('The minimum version of GLPI Agent is written like 1.7 or 1.11.2.', 'assetmatch')];
+        }
+        $generic = implode("\n", array_slice(array_values(array_unique(array_filter(array_map(static fn ($x) => mb_substr(trim($x), 0, 64), preg_split('/[\r\n,;]+/', (string) ($post['generic_accounts'] ?? '')) ?: []), static fn ($x) => $x !== ''))), 0, 50));
         self::write($entities_id, [
             'rules'         => $rules,
             'itemtypes'     => array_values(array_intersect(self::ASSET_TYPES, (array) ($post['itemtypes'] ?? []))),
@@ -244,10 +270,14 @@ final class Settings
             'silent_days'   => max(1, min(730, (int) ($post['silent_days'] ?? 30))),
             'max_computers' => max(1, min(20, (int) ($post['max_computers'] ?? 1))),
             'max_phones'    => max(1, min(20, (int) ($post['max_phones'] ?? 1))),
-            'states_active' => $ints($post['states_active'] ?? []),
-            'states_shared' => $ints($post['states_shared'] ?? []),
+            'states_active' => $states($post['states_active'] ?? []),
+            'states_shared' => $states($post['states_shared'] ?? []),
             'state_recover' => (int) ($post['state_recover'] ?? 0),
             'state_silent'  => (int) ($post['state_silent'] ?? 0),
+            'state_nostatus' => max(0, (int) ($post['state_nostatus'] ?? 0)),
+            'agent_fusion'  => !empty($post['agent_fusion']),
+            'agent_min'     => $min,
+            'generic_accounts' => $generic,
             'loc_tolerance' => !empty($post['loc_tolerance']),
             'alert_email'   => $email,
             'naming'        => $naming,

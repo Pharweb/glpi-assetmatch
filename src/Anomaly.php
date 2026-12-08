@@ -482,7 +482,7 @@ final class Anomaly
         foreach ($rows as $r) {
             $rule  = Rules::get((string) $r['rule']);
             $out[] = $r + [
-                'label'     => $rule['label'] ?? (string) $r['rule'],
+                'label'     => $rule['label'] ?? ((string) $r['rule'] === 'proposal' ? __('Reconciliation proposal', 'assetmatch') : (string) $r['rule']),
                 'type_name' => Data::typeName((string) $r['itemtype']),
                 'type_icon' => Data::typeIcon((string) $r['itemtype']),
                 'item_name' => $names->name((string) $r['itemtype'], (int) $r['items_id']),
@@ -508,6 +508,8 @@ final class Anomaly
             'recover'   => __('Recovered', 'assetmatch'),
             'form_in'   => __('Handover form', 'assetmatch'),
             'form_out'  => __('Return form', 'assetmatch'),
+            'proposal'    => __('Proposal accepted', 'assetmatch'),
+            'proposal_no' => __('Proposal turned down', 'assetmatch'),
             default     => $action,
         };
     }
@@ -528,7 +530,7 @@ final class Anomaly
         foreach ($rows as $r) {
             $rule  = Rules::get((string) $r['rule']);
             $out[] = $r + [
-                'label'     => $rule['label'] ?? (string) $r['rule'],
+                'label'     => $rule['label'] ?? ((string) $r['rule'] === 'proposal' ? __('Reconciliation proposal', 'assetmatch') : (string) $r['rule']),
                 'type_name' => Data::typeName((string) $r['itemtype']),
                 'type_icon' => Data::typeIcon((string) $r['itemtype']),
                 'item_name' => $names->name((string) $r['itemtype'], (int) $r['items_id']),

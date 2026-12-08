@@ -159,11 +159,21 @@ final class Dashboard
                 if ((int) ($c['assets'] ?? 0) === 0 && (int) ($c['open'] ?? 0) === 0) {
                     continue;
                 }
+                // 0.4.0: the anomalies on people count in the entity of the person,
+                // apart from those on the assets of the entity.
+                $people = 0;
+                foreach (Rules::all() as $k => $r) {
+                    if (\in_array($k, Rules::PEOPLE, true)) {
+                        $people += (int) ($c['rule_' . $k] ?? 0);
+                    }
+                }
                 $byEntity[] = [
                     'name'     => \Dropdown::getDropdownName('glpi_entities', $e),
                     'assets'   => (int) ($c['assets'] ?? 0),
                     'complete' => (int) ($c['assets'] ?? 0) > 0 ? (int) round(100 * (int) ($c['complete'] ?? 0) / (int) $c['assets']) : 0,
                     'open'     => (int) ($c['open'] ?? 0),
+                    'open_assets' => max(0, (int) ($c['open'] ?? 0) - $people),
+                    'open_people' => $people,
                     'high'     => (int) ($c['sev3'] ?? 0),
                 ];
             }
@@ -190,6 +200,9 @@ final class Dashboard
             'warranty'  => $warranty,
             'entities'  => $byEntity,
             'last_run'  => Analysis::lastRun() !== '' ? \Html::convDateTime(Analysis::lastRun()) : '',
+            // 0.4.0: statuses in use not chosen yet for the active entity; proposals to check.
+            'states_unset' => Settings::get((int) ($_SESSION['glpiactive_entity'] ?? 0))['states_active'] === [],
+            'proposals'    => Proposals::count(),
         ];
     }
 }

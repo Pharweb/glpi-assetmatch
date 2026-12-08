@@ -198,6 +198,22 @@ final class Scan
                     $this->add('silent', $type, $id, $user, $entity, '', ['seen' => $seen]);
                     $this->count($entity, 'silent');
                 }
+                // 0.4.0: status, inventory agent, generic session.
+                if ($state === Settings::NO_STATUS) {
+                    $this->add('no_status', $type, $id, $user, $entity, '', ['dynamic' => (int) $a['is_dynamic'] === 1]);
+                }
+                $family = (string) ($a['agent_family'] ?? '');
+                if ($active && $family !== '' && Agent::outdated($family, (string) $a['agent_version'], $s)) {
+                    $this->add('agent_outdated', $type, $id, $user, $entity, $family . ':' . (string) $a['agent_version'], [
+                        'family' => $family, 'version' => (string) $a['agent_version'], 'label' => (string) $a['agent_label'], 'seen' => $seen,
+                    ]);
+                }
+                if ($active && !$shared && (int) $a['detected'] === 0 && (string) $a['contact'] !== '') {
+                    $account = Data::contactAccount((string) $a['contact']);
+                    if (Data::isGeneric($account, $s)) {
+                        $this->add('generic_session', $type, $id, $user, $entity, mb_strtolower($account), ['account' => $account, 'contact' => (string) $a['contact']]);
+                    }
+                }
                 if (($user === 0 && !$shared) || (int) $a['locations_id'] === 0 || Data::serialKey((string) $a['serial']) === '') {
                     $this->incomplete[$type][$id] = true;
                 }

@@ -1,0 +1,130 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * AssetMatch plugin for GLPI
+ * -------------------------------------------------------------------------
+ *
+ * LICENSE
+ *
+ * This file is part of AssetMatch.
+ *
+ * AssetMatch is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * AssetMatch is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ * -------------------------------------------------------------------------
+ * @copyright Copyright (C) 2026 AssetMatch contributors
+ * @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ * -------------------------------------------------------------------------
+ */
+
+use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Assetmatch\Compat;
+use GlpiPlugin\Assetmatch\Data;
+use GlpiPlugin\Assetmatch\Licence;
+use GlpiPlugin\Assetmatch\Menu;
+use GlpiPlugin\Assetmatch\Proposals;
+
+// 0.4.0 - Reconciliation proposals: the person who most probably has an
+// asset without a user, from the clues found in GLPI; to accept or turn down.
+
+Session::checkLoginUser();
+Licence::requireValid();
+if (!Menu::canView()) {
+    throw new \Glpi\Exception\Http\AccessDeniedHttpException();
+}
+$web = Compat\Glpi::webDir();
+
+if (isset($_POST['act'])) {
+    if (!Menu::canEdit()) {
+        throw new \Glpi\Exception\Http\AccessDeniedHttpException();
+    }
+    $act    = (string) $_POST['act'];
+    $done   = 0;
+    $errors = [];
+    if ($act === 'reset') {
+        $n = Proposals::resetRejections();
+        Session::addMessageAfterRedirect(htmlescape(sprintf(_n('%d proposal turned down can be made again.', '%d proposals turned down can be made again.', $n, 'assetmatch'), $n)));
+    } else {
+        // Each line: "itemtype:id:proposed user:current user".
+        $lines = array_values(array_filter((array) ($_POST['ids'] ?? []), 'is_string'));
+        $data  = new Data();
+        foreach ($lines as $line) {
+            if (preg_match('/^(Computer|Phone):(\d+):(\d+):(\d+)$/', $line, $m) !== 1) {
+                continue;
+            }
+            $r = match ($act) {
+                'accept' => Proposals::accept($m[1], (int) $m[2], (int) $m[3], (int) $m[4], $data),
+                'reject' => Proposals::reject($m[1], (int) $m[2], (int) $m[3]),
+                default  => __('Unknown action.', 'assetmatch'),
+            };
+            if ($r === '') {
+                $done++;
+            } else {
+                $errors[$r] = ($errors[$r] ?? 0) + 1;
+            }
+        }
+        if ($done > 0) {
+            Session::addMessageAfterRedirect(htmlescape($act === 'accept'
+                ? sprintf(_n('%d proposal accepted: the asset is assigned.', '%d proposals accepted: the assets are assigned.', $done, 'assetmatch'), $done)
+                : sprintf(_n('%d proposal turned down.', '%d proposals turned down.', $done, 'assetmatch'), $done)));
+        }
+        foreach ($errors as $msg => $n) {
+            Session::addMessageAfterRedirect(htmlescape($n > 1 ? sprintf(__('%1$s (%2$d times)', 'assetmatch'), $msg, $n) : $msg), false, ERROR);
+        }
+        if ($lines === []) {
+            Session::addMessageAfterRedirect(htmlescape(__('Select at least one proposal.', 'assetmatch')), false, WARNING);
+        }
+    }
+    $back = $web . '/front/proposals.php';
+    $q    = (string) ($_POST['q'] ?? '');
+    if (preg_match('/^[a-z0-9=&_%.-]*$/i', $q) === 1 && $q !== '') {
+        $back .= '?' . $q;
+    }
+    Html::redirect($back);
+}
+
+$f = [
+    'level'     => array_key_exists((string) ($_GET['level'] ?? ''), Proposals::levels()) ? (string) $_GET['level'] : '',
+    'itemtype'  => in_array($_GET['itemtype'] ?? '', ['Computer', 'Phone'], true) ? (string) $_GET['itemtype'] : '',
+    'situation' => in_array($_GET['situation'] ?? '', ['nouser', 'departed'], true) ? (string) $_GET['situation'] : '',
+];
+$all  = Proposals::build();
+$byLevel = ['high' => 0, 'medium' => 0, 'low' => 0];
+foreach ($all as $p) {
+    $byLevel[$p['level']]++;
+}
+$rows = array_values(array_filter($all, static fn ($p) => ($f['level'] === '' || $p['level'] === $f['level'])
+    && ($f['itemtype'] === '' || $p['itemtype'] === $f['itemtype'])
+    && ($f['situation'] === '' || $p['situation'] === $f['situation'])));
+$per   = 50;
+$total = count($rows);
+$pages = max(1, (int) ceil($total / $per));
+$page  = min($pages, max(1, (int) ($_GET['page'] ?? 1)));
+
+Menu::header('proposals');
+TemplateRenderer::getInstance()->display('@assetmatch/proposals.html.twig', [
+    'f'          => $f,
+    'rows'       => array_slice($rows, ($page - 1) * $per, $per),
+    'total'      => $total,
+    'all'        => count($all),
+    'by_level'   => $byLevel,
+    'page'       => $page,
+    'pages'      => $pages,
+    'query'      => http_build_query(array_filter($f + ['page' => $page])),
+    'action'     => $web . '/front/proposals.php',
+    'levels'     => Proposals::levels(),
+    'clue_names' => Proposals::clueNames(),
+    'rejections' => Proposals::rejectionsCount(),
+    'can_edit'   => Menu::canEdit(),
+]);
+Menu::footer();

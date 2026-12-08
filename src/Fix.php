@@ -52,6 +52,7 @@ final class Fix
             'silent'            => (int) $s['state_silent'] > 0,
             'naming'            => !empty($d['exact']),
             'mdm_missing'       => true,
+            'no_status'         => (int) $s['state_nostatus'] > 0,
             default             => false,
         };
     }
@@ -113,6 +114,12 @@ final class Fix
                 }
 
                 return ['states_id' => (int) $s['state_silent']];
+            case 'no_status':
+                if ((int) $s['state_nostatus'] <= 0) {
+                    return __('Choose first the status for assets without a status in the configuration.', 'assetmatch');
+                }
+
+                return ['states_id' => (int) $s['state_nostatus']];
         }
 
         return __('No correction for this rule.', 'assetmatch');

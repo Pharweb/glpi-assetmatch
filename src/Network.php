@@ -64,21 +64,58 @@ final class Network
     public static function locate(string $ip, array $networks): array
     {
         $n = ip2long(trim($ip));
-        $best = ['location' => 0, 'cidr' => '', 'mask' => -1];
+        $best = ['location' => 0, 'cidr' => '', 'size' => PHP_INT_MAX];
         if ($n === false) {
             return ['location' => 0, 'cidr' => ''];
         }
         foreach ($networks as $net) {
-            $p = self::parse((string) ($net['cidr'] ?? ''));
-            if ($p === null || ($n & $p[1]) !== $p[0]) {
+            $r = self::range($net);
+            if ($r === null || $n < $r[0] || $n > $r[1]) {
                 continue;
             }
-            if ($p[1] > $best['mask']) {
-                $best = ['location' => (int) $net['location'], 'cidr' => (string) $net['cidr'], 'mask' => $p[1]];
+            // The most precise network (the smallest range) wins; on a tie, the first one.
+            if ($r[1] - $r[0] < $best['size']) {
+                $best = ['location' => (int) $net['location'], 'cidr' => (string) $net['cidr'], 'size' => $r[1] - $r[0]];
             }
         }
 
         return ['location' => $best['location'], 'cidr' => $best['cidr']];
+    }
+
+    /**
+     * 0.5.1 - First and last address of a network: a CIDR of the settings,
+     * or a range read from the Addressing plugin ("from" and "to").
+     *
+     * @param array<string, mixed> $net
+     * @return array{0: int, 1: int}|null
+     */
+    public static function range(array $net): ?array
+    {
+        if (isset($net['from'], $net['to'])) {
+            return $net['to'] >= $net['from'] ? [(int) $net['from'], (int) $net['to']] : null;
+        }
+        $p = self::parse((string) ($net['cidr'] ?? ''));
+
+        return $p === null ? null : [$p[0], $p[0] | (~$p[1] & 0xFFFFFFFF)];
+    }
+
+    /**
+     * 0.5.1 - Networks that apply to an entity: those of its settings, then
+     * those of the Addressing plugin (when its link is on).
+     *
+     * @param array<string, mixed> $s settings of the entity
+     * @return list<array<string, mixed>>
+     */
+    public static function forEntity(int $entity, array $s): array
+    {
+        static $cache = [];
+        $key = $entity . ':' . md5((string) json_encode($s['networks'] ?? []));
+        if (!isset($cache[$key])) {
+            $own = array_values(array_filter((array) ($s['networks'] ?? []), 'is_array'));
+            $cache[$key] = array_merge($own, array_values(array_filter(Addressing::forEntity($entity), static fn ($r) => $r['location'] > 0)));
+        }
+
+        return $cache[$key];
     }
 
     /**

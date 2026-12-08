@@ -51,6 +51,7 @@ Each analysis also keeps, day by day, the Windows account seen on each asset (hi
 | Session on a generic account | Computers, phones in use | Low | — |
 | Asset without a status | Computers, phones | Low | Set the status chosen for assets without a status |
 | Location different from its network | Computers, phones in use (networks set) | Low | Give the asset the location of its network |
+| Location created twice | Locations | Low | — (merge the locations in GLPI) |
 
 “Real user different” stays **under watch** for the threshold set (30 days by default) before it opens: a loan of a few days raises nothing.
 
@@ -78,7 +79,7 @@ Settings are made **by entity** (one customer per entity). An entity without its
 - **Statuses of GLPI**: statuses of the assets in use (none: all), statuses of the shared assets (their user is not checked), status set on the equipment to recover, status set on the silent assets, status set on the assets without a status. Both lists offer “(Without a status)”: choose it with your statuses in use if the inventory creates forms without a status, otherwise these assets are left out of the checks.
 - **Inventory agents and sessions**: FusionInventory counted as out of date (yes by default), minimum version of GLPI Agent (empty: all), generic Windows accounts (one per line).
 - **Alerts**: address that receives, after each analysis, the new anomalies of high severity. Empty: no e-mail.
-- **Networks of the locations**: address ranges (`192.168.10.0/24`, or a single address) and the location of each. The most precise network wins. They are used by the proposals of a location and the rule “Location different from its network”. The address comes from the network cards of the inventory, or from the last address of the agent.
+- **Networks of the locations**: address ranges (`192.168.10.0/24`, or a single address) and the location of each. The most precise network wins. They are used by the proposals of a location and the rule “Location different from its network”. The address comes from the network cards of the inventory, or from the last address of the agent. With the Addressing plugin, its ranges are read too (Configuration › Integrations): the location is the one of the range, or else the location of GLPI with the name of the range; the list shows the ranges read and those without a location found. Only the addresses of assets inventoried recently (delay of the silent assets) count. Two locations of GLPI with the same full name are treated as one location.
 - **Monthly report**: addresses (separated by commas) that receive on the 1st of each month the PDF report of the entity and its sub-entities. Empty: nothing sent.
 - **Automatic acceptance of the proposals**: assign the users proposed with a high confidence (only without an old clue nor another person close) and set the proposed locations (only when the network and the user do not disagree). A location already written is never changed automatically. Off by default. Each change is written in Follow-up › Actions (“Proposal accepted automatically”) and in the history of the asset; a summary goes to the address of the alerts.
 
@@ -149,6 +150,7 @@ AssetMatch works alone. When these plugins are active, it reads their data and n
 | AccessLife | Accounts of the person (Microsoft 365, Google Workspace, servers, Keycloak, GLPI) on their page; rule “Accounts closed, equipment still assigned”. |
 | Annuaire | Services of the person on their page. |
 | PlaceMap | Badge “On the plan” that opens the plan of the location centred on the asset. |
+| Addressing | Address ranges of each location, read as networks of the locations. |
 | DeskPolicy | Compliance of each computer with the workstation policies. |
 | Reservations (GLPI, ResaPlanner) | Assets open to reservations are treated as shared: no “without a user” anomaly. |
 

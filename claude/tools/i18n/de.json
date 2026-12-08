@@ -850,5 +850,21 @@
 "The status of the asset changed since the proposal: run the analysis again.": "Der Status des Geräts hat sich seit dem Vorschlag geändert: starten Sie die Analyse erneut.",
 "The user %1$s is in %2$s": "Der Benutzer %1$s ist in %2$s",
 "User in the MDM (Knox, Intune...)": "Benutzer im MDM (Knox, Intune…)",
-"Only when the network and the user do not disagree. A location already written is never changed.": "Nur wenn Netzwerk und Benutzer sich nicht widersprechen. Ein bereits eingetragener Standort wird nie geändert."
+"Only when the network and the user do not disagree. A location already written is never changed.": "Nur wenn Netzwerk und Benutzer sich nicht widersprechen. Ein bereits eingetragener Standort wird nie geändert.",
+"%1$s (entity %2$s)": "%1$s (Einheit %2$s)",
+"%1$s (entity %2$s, no. %3$d)": "%1$s (Einheit %2$s, Nr. %3$d)",
+"Address ranges of each location: the networks of the locations are read from it, in addition to those of the configuration.": "Adressbereiche jedes Standorts: die Netzwerke der Standorte werden dort gelesen, zusätzlich zu denen der Konfiguration.",
+"Addresses": "Adressen",
+"by its name": "nach seinem Namen",
+"Keep one of them: move its assets and people to it (Setup > Dropdowns > Locations), then delete the other. Until then, AssetMatch treats them as one place.": "Behalten Sie nur einen: verschieben Sie Geräte und Personen dorthin (Einrichten > Dropdowns > Standorte) und löschen Sie dann den anderen. Bis dahin behandelt AssetMatch sie als einen Ort.",
+"Location created twice": "Doppelt angelegter Standort",
+"location no. %d": "Standort Nr. %d",
+"Locations": "Standorte",
+"No location found: give the range a location in Addressing, or add the network above.": "Kein Standort gefunden: geben Sie dem Bereich in Addressing einen Standort, oder fügen Sie das Netzwerk oben hinzu.",
+"No range in Addressing for this entity.": "Kein Bereich in Addressing für diese Einheit.",
+"Range": "Bereich",
+"Read from the Addressing plugin": "Aus dem Plugin Addressing gelesen",
+"Same name as: %s.": "Gleicher Name wie: %s.",
+"Several locations of GLPI have the same full name, often in two entities: assets and people are spread between them, and GLPI sees two different places.": "Mehrere Standorte in GLPI tragen denselben vollständigen Namen, oft in zwei Einheiten: Geräte und Personen sind auf sie verteilt, und GLPI sieht zwei verschiedene Orte.",
+"Used in addition to the networks above, which win when they are as precise. The location is the one of the range in Addressing, or else the location of GLPI with the name of the range.": "Zusätzlich zu den Netzwerken oben verwendet, die bei gleicher Genauigkeit Vorrang haben. Der Standort ist der des Bereichs in Addressing, sonst der GLPI-Standort mit dem Namen des Bereichs."
 }

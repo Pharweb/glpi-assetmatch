@@ -28,6 +28,7 @@
  */
 
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Assetmatch\Addressing;
 use GlpiPlugin\Assetmatch\Compat;
 use GlpiPlugin\Assetmatch\Data;
 use GlpiPlugin\Assetmatch\Integrations;
@@ -74,6 +75,12 @@ TemplateRenderer::getInstance()->display('@assetmatch/settings.html.twig', [
     'sevnames'    => Rules::severities(),
     'states'      => Data::states(),
     'locations'   => Data::locationList($entity),
+    // 0.5.1: ranges read from the Addressing plugin.
+    'addressing_on'  => Integrations::on('addressing'),
+    'addressing'     => (static function () use ($entity): array {
+        $data = new Data();
+        return array_map(static fn ($r) => $r + ['location_name' => $r['location'] > 0 ? $data->locationName((int) $r['location']) : ''], Addressing::forEntity($entity));
+    })(),
     'types'       => ['Computer' => __('Computers', 'assetmatch'), 'Phone' => __('Phones', 'assetmatch')],
     'action'      => $web . '/front/settings.php',
     'variables'   => Naming::variables(),

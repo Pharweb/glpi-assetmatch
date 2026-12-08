@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.5.0\n"
+"Project-Id-Version: AssetMatch 0.5.1\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -47,6 +47,16 @@ msgstr ""
 #: front/anomalies.php front/proposals.php
 #, php-format
 msgid "%1$s (%2$d times)"
+msgstr ""
+
+#: src/Names.php
+#, php-format
+msgid "%1$s (entity %2$s)"
+msgstr ""
+
+#: src/Names.php
+#, php-format
+msgid "%1$s (entity %2$s, no. %3$d)"
 msgstr ""
 
 #: src/Proposals.php
@@ -385,6 +395,14 @@ msgstr ""
 msgid "Address of the server"
 msgstr ""
 
+#: src/Integrations.php
+msgid "Address ranges of each location: the networks of the locations are read from it, in addition to those of the configuration."
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "Addresses"
+msgstr ""
+
 #: templates/dashboard.html.twig
 msgid "Age of the assets"
 msgstr ""
@@ -617,6 +635,10 @@ msgstr ""
 
 #: templates/dashboard.html.twig
 msgid "By entity"
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "by its name"
 msgstr ""
 
 #: templates/followup.html.twig
@@ -1410,6 +1432,10 @@ msgstr ""
 msgid "Keep each PDF in the documents of the user (ticked by default)"
 msgstr ""
 
+#: src/Rules.php
+msgid "Keep one of them: move its assets and people to it (Setup > Dropdowns > Locations), then delete the other. Until then, AssetMatch treats them as one place."
+msgstr ""
+
 #: templates/form.html.twig
 msgid "Keep the PDF in the documents of the user in GLPI"
 msgstr ""
@@ -1569,8 +1595,12 @@ msgstr ""
 msgid "Link to the place of each asset on the plan of its location."
 msgstr ""
 
-#: front/export.php src/Forms.php templates/assets.html.twig templates/people.html.twig templates/settings.html.twig
+#: front/export.php src/Data.php src/Forms.php templates/assets.html.twig templates/people.html.twig templates/settings.html.twig
 msgid "Location"
+msgstr ""
+
+#: src/Rules.php
+msgid "Location created twice"
 msgstr ""
 
 #: src/Rules.php
@@ -1579,6 +1609,11 @@ msgstr ""
 
 #: src/Rules.php
 msgid "Location different from the user’s"
+msgstr ""
+
+#: src/Names.php
+#, php-format
+msgid "location no. %d"
 msgstr ""
 
 #: src/Names.php
@@ -1597,6 +1632,10 @@ msgstr ""
 #: src/Names.php
 #, php-format
 msgid "Location: %1$s → %2$s"
+msgstr ""
+
+#: src/Rules.php
+msgid "Locations"
 msgstr ""
 
 #: src/Report.php templates/proposals.html.twig
@@ -1886,6 +1925,10 @@ msgid "No line."
 msgstr ""
 
 #: templates/settings.html.twig
+msgid "No location found: give the range a location in Addressing, or add the network above."
+msgstr ""
+
+#: templates/settings.html.twig
 msgid "No location in GLPI for this entity yet."
 msgstr ""
 
@@ -1919,6 +1962,10 @@ msgstr ""
 
 #: templates/proposals.html.twig
 msgid "No proposal for these filters."
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "No range in Addressing for this entity."
 msgstr ""
 
 #: src/Names.php
@@ -2236,12 +2283,20 @@ msgstr ""
 msgid "Quality of the data"
 msgstr ""
 
+#: templates/settings.html.twig
+msgid "Range"
+msgstr ""
+
 #: templates/access.html.twig
 msgid "Read"
 msgstr ""
 
 #: templates/mdm.html.twig
 msgid "Read again every night before the analysis. The test shows the fields sent by your server, to check that IMEI, serial number and user are found."
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "Read from the Addressing plugin"
 msgstr ""
 
 #: templates/mdm.html.twig
@@ -2382,6 +2437,11 @@ msgstr ""
 
 #: src/Proposals.php
 msgid "Same location as the asset"
+msgstr ""
+
+#: src/Names.php
+#, php-format
+msgid "Same name as: %s."
 msgstr ""
 
 #: src/Rules.php
@@ -2563,6 +2623,10 @@ msgstr ""
 
 #: src/Rules.php
 msgid "Several forms of the same type have the same serial number: the asset is probably counted twice."
+msgstr ""
+
+#: src/Rules.php
+msgid "Several locations of GLPI have the same full name, often in two entities: assets and people are spread between them, and GLPI sees two different places."
 msgstr ""
 
 #: front/export.php src/Report.php templates/anomalies.html.twig templates/settings.html.twig
@@ -3090,6 +3154,10 @@ msgstr ""
 
 #: templates/mdm.html.twig
 msgid "Used by the analysis"
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "Used in addition to the networks above, which win when they are as precise. The location is the one of the range in Addressing, or else the location of GLPI with the name of the range."
 msgstr ""
 
 #: templates/person_body.html.twig

@@ -61,6 +61,9 @@ final class Integrations
                 'brings' => __('Link to the place of each asset on the plan of its location.', 'assetmatch')],
             'deskpolicy' => ['name' => 'DeskPolicy', 'icon' => 'ti ti-shield-check', 'table' => 'glpi_plugin_deskpolicy_states',
                 'brings' => __('Compliance of each computer with the workstation policies.', 'assetmatch')],
+            // 0.5.1
+            'addressing' => ['name' => 'Addressing', 'icon' => 'ti ti-network', 'table' => 'glpi_plugin_addressing_addressings',
+                'brings' => __('Address ranges of each location: the networks of the locations are read from it, in addition to those of the configuration.', 'assetmatch')],
             'resaplanner' => ['name' => 'ResaPlanner', 'icon' => 'ti ti-calendar-event', 'table' => 'glpi_reservationitems',
                 'brings' => __('Assets open to reservations, shown as shared: they are not expected to have a user.', 'assetmatch')],
         ];

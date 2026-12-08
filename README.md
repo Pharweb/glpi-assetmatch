@@ -16,7 +16,7 @@ one click after a confirmation.
 - **Assets**: the assigned user next to the user seen by the agent, the
   location, the status, the last inventory and the inventory agent (GLPI
   Agent or FusionInventory, with its version).
-- **Anomalies**: 19 rules (real user different from the assigned one, asset
+- **Anomalies**: 20 rules (real user different from the assigned one, asset
   without a user, equipment of a person who left, location different from
   the user's, SIM card without a line, line without a SIM card, line and
   phone in the names of two people, SIM card in no device, silent asset,
@@ -24,7 +24,7 @@ one click after a confirmation.
   name not following the naming rule, accounts closed with equipment still
   assigned, device in the MDM missing in GLPI, phone missing in the MDM,
   inventory agent out of date, session on a generic account, asset without
-  a status, location different from its network).
+  a status, location different from its network, location created twice).
   Each one can be corrected (GLPI rights checked, history of the item kept),
   ignored while the situation stays the same, set as an exception for good,
   or turned into a ticket; one by one or on a selection.
@@ -45,7 +45,8 @@ one click after a confirmation.
 - **Monthly report** (PDF) by entity: quality of the data, evolution over
   six months, anomalies, proposals; downloaded from the dashboard or sent by
   e-mail on the 1st of each month.
-- **Networks of the locations**: address ranges tied to a location.
+- **Networks of the locations**: address ranges tied to a location, typed
+  in the configuration or read from the Addressing plugin.
 - **MDM**: Samsung Knox Manage (Open API, read only), Microsoft Intune
   (through a Microsoft 365 connection of AccessLife, read only) or a CSV
   exported from any MDM; devices matched with the phones (IMEI or serial
@@ -56,8 +57,8 @@ one click after a confirmation.
 - **Handover and return forms** (PDF) to sign, with the logo, texts and
   signatures of each entity, kept in the documents of the user.
 - **Equipment to recover**: checklist of the people who left, printable.
-- **Links with the other PharWeb plugins** (AccessLife, Annuaire, PlaceMap,
-  DeskPolicy, reservations), read only, each one optional.
+- **Links with the other plugins** (AccessLife, Annuaire, PlaceMap,
+  DeskPolicy, reservations, Addressing), read only, each one optional.
 - **Follow-up**: journal of the actions with the values before and after,
   closed anomalies, exceptions.
 - **In the forms of GLPI**: tab **Reconciliation** on the users, computers,

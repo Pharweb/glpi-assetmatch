@@ -353,7 +353,8 @@ final class Proposals
                 $s   = Settings::get((int) $a['entities_id']);
                 $uid = (int) $a['users_id'];
                 $ulid = $uid > 0 && $data->userPresent($uid) && !Shared::is($uid) ? (int) ($data->user($uid)['locations_id'] ?? 0) : 0;
-                $net = Network::assetLocation($ips[$id] ?? [], $s['networks']);
+                // 0.5.1: networks of the Addressing plugin too, and only for an asset inventoried recently.
+                $net = Scan::fresh((string) $a['seen'], $s) ? Network::assetLocation($ips[$id] ?? [], Network::forEntity((int) $a['entities_id'], $s)) : ['location' => 0, 'ip' => '', 'cidr' => ''];
                 $lid = $net['location'] > 0 ? $net['location'] : $ulid;
                 if ($lid <= 0 || isset($rejected['location:' . $type . ':' . $id . ':' . $lid])) {
                     continue;
@@ -362,8 +363,8 @@ final class Proposals
                     'source'     => $net['location'] > 0 ? 'network' : 'user',
                     'ip'         => $net['ip'],
                     'cidr'       => $net['cidr'],
-                    'other_location' => $net['location'] > 0 && $ulid > 0 && $ulid !== $net['location'] && !$data->locationsRelated($ulid, $net['location']) ? $data->locationName($ulid) : '',
-                    'agree'      => $net['location'] > 0 && $ulid > 0 && ($ulid === $net['location'] || $data->locationsRelated($ulid, $net['location'])),
+                    'other_location' => $net['location'] > 0 && $ulid > 0 && !$data->sameLocation($ulid, $net['location']) ? $data->locationName($ulid) : '',
+                    'agree'      => $net['location'] > 0 && $ulid > 0 && $data->sameLocation($ulid, $net['location']),
                     'kind'       => 'location',
                     'itemtype'   => $type,
                     'items_id'   => (int) $id,

@@ -224,7 +224,7 @@ final class Person
                     'detected'  => !$used && (int) $a['detected'] > 0 ? $data->userName((int) $a['detected']) : '',
                     'contact'   => (string) $a['contact'],
                     'location'  => $data->locationName((int) $a['locations_id']),
-                    'loc_diff'  => (int) $a['locations_id'] > 0 && (int) $u['locations_id'] > 0 && !$data->locationsRelated((int) $a['locations_id'], (int) $u['locations_id']),
+                    'loc_diff'  => (int) $a['locations_id'] > 0 && (int) $u['locations_id'] > 0 && !$data->sameLocation((int) $a['locations_id'], (int) $u['locations_id']),
                     'state'     => Data::stateName((int) $a['states_id']),
                     'seen'      => (string) $a['seen'] !== '' ? \Html::convDateTime((string) $a['seen']) : '',
                     'agent'        => (string) $a['agent_label'],

@@ -1,6 +1,6 @@
 #!/bin/bash
-# AssetMatch 0.1.0 on SRV-GLPI: first install (Git copy of
-# Pharweb/glpi-assetmatch, main).
+# AssetMatch on SRV-GLPI: first install of the version on main (Git copy of
+# Pharweb/glpi-assetmatch, main), 0.1.0 or later.
 # Database, by the install of the plugin: six new tables
 # (glpi_plugin_assetmatch_anomalies, _exceptions, _actions, _snapshots,
 # _settings, _useraccesses, empty), one right added to the profiles
@@ -12,8 +12,7 @@
 # The plugin reads the assets of GLPI and changes nothing in them by itself:
 # only a correction clicked and confirmed in the plugin changes an item.
 # Needs the deploy key of assetmatch_key.sh (SSH alias github-assetmatch).
-# If the plugin is already on this server, or main is not 0.1.0: STOP,
-# nothing changed.
+# If the plugin is already on this server: STOP, nothing changed.
 # Without argument: checks everything, changes nothing.
 # With "apply": does it (backup first). Can be run again (marker).
 set -u
@@ -22,7 +21,7 @@ K=assetmatch
 D=$G/plugins/$K
 REF=$G/plugins/resaplanner
 B=$HOME/plugins-backup
-MARK=$B/$K-0.1.0.done
+MARK=$B/$K-install.done
 FPM=php8.5-fpm
 MODE=${1:-check}
 STAMP=$(date +%Y%m%d-%H%M%S)
@@ -61,7 +60,8 @@ case "$URL" in *github-$K*glpi-$K*) ;; *) stop "unexpected Git address: $URL";; 
 sudo git clone -q --branch main "$URL" "$TMP/$K" || stop "git clone failed ($URL): deploy key added (${K}_key.sh)?"
 V=$(sudo grep -oP "PLUGIN_ASSETMATCH_VERSION', '\K[^']+" "$TMP/$K/setup.php")
 C=$(sudo git -c safe.directory="$TMP/$K" -C "$TMP/$K" rev-parse --short HEAD)
-[ "$V" = "0.1.0" ] || stop "main is version '$V', not 0.1.0 (pull request not merged yet?)"
+[[ "$V" =~ ^0\.[0-9]+\.[0-9]+$ ]] || stop "main is version '$V', not 0.x"
+
 echo "GLPI $GV, $K $V ($C) ready, database $DB"
 
 if [ "$MODE" != "apply" ]; then
@@ -94,7 +94,7 @@ console cache:clear -n || stop "cache:clear failed"
 sleep 3
 LINE=$(console plugin:list | grep -E "^\| $K ")
 echo "$LINE"
-echo "$LINE" | grep -q '| 0.1.0 ' || stop "GLPI does not show the version 0.1.0"
+echo "$LINE" | grep -q "| $V " || stop "GLPI does not show the version $V"
 echo "$LINE" | grep -q '| Activ' || stop "$K is not active"
 echo "3. Plugin installed and activated"
 
@@ -110,4 +110,4 @@ NC=$(sudo mariadb -N "$DB" -e "SELECT COUNT(*) FROM glpi_crontasks WHERE itemtyp
 echo "   6 tables present; right on $N profiles, given to $N2 of them; 2 automatic actions"
 
 touch "$MARK"
-echo "Install of AssetMatch 0.1.0 done: type the licence key (Setup > Plugins > AssetMatch), then Assets > Recoupement du parc > Run the analysis now."
+echo "Install of AssetMatch $V done: type the licence key (Setup > Plugins > AssetMatch), then Assets > Recoupement du parc > Run the analysis now."

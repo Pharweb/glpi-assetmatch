@@ -1,0 +1,54 @@
+<root>
+   <name>AssetMatch</name>
+   <key>assetmatch</key>
+   <state>stable</state>
+   <logo>https://www.pharweb.fr/glpi-plugins/assetmatch.png</logo>
+   <description>
+      <short>
+         <en>Reconciliation of the assets: who really uses which computer, phone, SIM card and line, in which location, with the anomalies and their correction.</en>
+         <fr>Recoupement du parc : qui utilise vraiment quel ordinateur, téléphone, carte SIM et ligne, dans quel lieu, avec les anomalies et leur correction.</fr>
+         <es>Conciliación del parque: quién usa realmente qué ordenador, teléfono, tarjeta SIM y línea, en qué lugar, con las anomalías y su corrección.</es>
+         <de>Bestandsabgleich: wer welchen Computer, welches Telefon, welche SIM-Karte und Leitung an welchem Standort wirklich nutzt, mit den Anomalien und ihrer Korrektur.</de>
+      </short>
+      <long>
+         <en>AssetMatch compares what GLPI says about each asset (assigned user, location, status) with what the inventory agent really sees (person logged on, last inventory), and links the SIM cards, the lines and the people. Eleven rules find the gaps: real user different from the assigned one, asset without a user, equipment of a person who left, location different from the user's, SIM card without a line, line without a SIM card, line and phone in the names of two people, silent asset, duplicate serial number and more. Each anomaly gives its reason and its solution, and can be corrected in GLPI after a confirmation, ignored, set as an exception or turned into a ticket. Dashboard with counters, evolution and distributions, page per person, tab on the forms of GLPI, settings by entity. Works with a licence key.</en>
+         <fr>AssetMatch confronte ce que GLPI dit de chaque matériel (utilisateur attribué, lieu, statut) à ce que l'agent d'inventaire voit réellement (personne connectée, dernier inventaire), et relie les cartes SIM, les lignes et les personnes. Onze règles trouvent les écarts : utilisateur réel différent de l'attribué, matériel sans utilisateur, matériel d'une personne partie, lieu différent de celui de l'utilisateur, carte SIM sans ligne, ligne sans carte SIM, ligne et téléphone au nom de deux personnes, matériel muet, numéro de série en double, etc. Chaque anomalie donne son motif et sa solution, et peut être corrigée dans GLPI après confirmation, ignorée, mise en exception ou transformée en ticket. Tableau de bord avec compteurs, évolution et répartitions, fiche par personne, onglet sur les fiches de GLPI, réglages par entité. Fonctionne avec une clé de licence.</fr>
+         <es>AssetMatch compara lo que GLPI dice de cada equipo (usuario asignado, lugar, estado) con lo que el agente de inventario ve realmente (persona conectada, último inventario), y relaciona las tarjetas SIM, las líneas y las personas. Once reglas encuentran las diferencias: usuario real distinto del asignado, equipo sin usuario, material de una persona que se fue, lugar distinto del del usuario, tarjeta SIM sin línea, línea sin tarjeta SIM, línea y teléfono a nombre de dos personas, equipo mudo, número de serie duplicado y más. Cada anomalía da su motivo y su solución, y puede corregirse en GLPI tras una confirmación, ignorarse, ponerse en excepción o convertirse en ticket. Panel con contadores, evolución y repartos, ficha por persona, pestaña en las fichas de GLPI, ajustes por entidad. Funciona con una clave de licencia.</es>
+         <de>AssetMatch vergleicht, was GLPI über jedes Gerät sagt (zugewiesener Benutzer, Standort, Status), mit dem, was der Inventar-Agent tatsächlich sieht (angemeldete Person, letztes Inventar), und verknüpft SIM-Karten, Leitungen und Personen. Elf Regeln finden die Abweichungen: tatsächlicher Benutzer weicht vom zugewiesenen ab, Gerät ohne Benutzer, Ausrüstung einer ausgeschiedenen Person, anderer Standort als der des Benutzers, SIM-Karte ohne Leitung, Leitung ohne SIM-Karte, Leitung und Telefon auf zwei Personen, stummes Gerät, doppelte Seriennummer und mehr. Jede Anomalie nennt Grund und Lösung und kann nach einer Bestätigung in GLPI korrigiert, ignoriert, als Ausnahme gesetzt oder in ein Ticket umgewandelt werden. Dashboard mit Zählern, Entwicklung und Verteilungen, Seite pro Person, Registerkarte in den GLPI-Formularen, Einstellungen pro Einheit. Funktioniert mit einem Lizenzschlüssel.</de>
+      </long>
+   </description>
+   <homepage>https://www.pharweb.fr/</homepage>
+   <download>https://www.pharweb.fr/</download>
+   <issues>https://www.pharweb.fr/contact</issues>
+   <authors>
+      <author>PharWeb</author>
+   </authors>
+   <versions>
+      <version>
+         <num>0.1.0</num>
+         <compatibility>~11.0.0</compatibility>
+         <compatibility>~12.0.0</compatibility>
+      </version>
+   </versions>
+   <langs>
+      <lang>fr_FR</lang>
+      <lang>en_GB</lang>
+      <lang>es_ES</lang>
+      <lang>de_DE</lang>
+   </langs>
+   <license>GPL v3+</license>
+   <tags>
+      <fr>
+         <tag>inventaire</tag>
+         <tag>parc</tag>
+         <tag>recoupement</tag>
+         <tag>téléphonie</tag>
+      </fr>
+      <en>
+         <tag>inventory</tag>
+         <tag>assets</tag>
+         <tag>reconciliation</tag>
+         <tag>telephony</tag>
+      </en>
+   </tags>
+</root>

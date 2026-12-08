@@ -1,0 +1,56 @@
+/* Navigation of the plugin (same component as in the other plugins). */
+.am-nav .am-nav-main { border-bottom: 1px solid var(--tblr-border-color); }
+.am-nav .am-nav-main .nav-link { font-weight: 600; padding: .6rem .8rem; white-space: nowrap; color: var(--tblr-secondary); border-top: 3px solid transparent; }
+.am-nav .am-nav-main .nav-link:hover { color: var(--tblr-body-color); }
+.am-nav { --am-tint: color-mix(in srgb, var(--am-accent) 9%, var(--tblr-bg-surface, #fff)); }
+.am-nav .am-nav-main .nav-link.active { color: var(--tblr-body-color); border-top-color: var(--am-accent); background: var(--am-tint); border-bottom-color: var(--am-tint); }
+.am-nav .am-nav-sub { background: var(--am-tint); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; min-height: 2.5rem; }
+.am-nav .am-subtab { background: none; border: 0; border-bottom: 2px solid transparent; font-size: .8125rem; padding: .5rem .75rem; color: var(--tblr-secondary); text-decoration: none; }
+.am-nav .am-subtab:hover { color: var(--tblr-body-color); }
+.am-nav .am-subtab.active { color: var(--tblr-body-color); font-weight: 600; border-bottom-color: var(--am-accent); }
+.am-savebar { position: sticky; bottom: 0; z-index: 10; background: var(--tblr-bg-surface, #fff); border-top: 1px solid var(--tblr-border-color); padding: .75rem 1rem; margin: 0; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
+.am-nav .am-nav-main { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; min-width: 0; max-width: 100%; position: relative; }
+.am-nav { min-width: 0; max-width: 100%; }
+@media (max-width: 575.98px) { .am-savebar { margin-left: 0; margin-right: 0; } }
+
+/* Severity mark at the start of an anomaly. */
+.am-sev { display: inline-block; width: .35rem; align-self: stretch; min-height: 2.5rem; border-radius: .2rem; background: var(--tblr-azure); flex: 0 0 auto; }
+.am-sev-2 { background: var(--tblr-orange); }
+.am-sev-3 { background: var(--tblr-red); }
+
+/* Reason typed to set an anomaly aside. */
+.am-aside { width: 20rem; max-width: calc(100vw - 2rem); }
+
+/* Line charts (SVG drawn by the templates). */
+.am-chart { width: 100%; height: auto; display: block; overflow: visible; }
+.am-chart .am-grid { stroke: var(--tblr-border-color); stroke-width: 1; }
+.am-chart .am-tick { fill: var(--tblr-secondary); font-size: 11px; }
+.am-chart .am-line { fill: none; stroke: var(--am-c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.am-chart .am-area { fill: color-mix(in srgb, var(--am-c) 12%, transparent); stroke: none; }
+.am-chart .am-dot { fill: var(--tblr-bg-surface, #fff); stroke: var(--am-c); stroke-width: 2; }
+.am-chart .am-dot-last { fill: var(--am-c); }
+
+/* Horizontal bars (distributions). */
+.am-bars { display: grid; gap: .6rem; }
+.am-bar-row { display: grid; grid-template-columns: 1fr auto; gap: .2rem .5rem; align-items: center; font-size: .875rem; }
+.am-bar-row .am-bar-track { grid-column: 1 / -1; }
+.am-bar-track { height: .6rem; background: var(--tblr-bg-surface-secondary, #f1f3f6); border-radius: .3rem; overflow: hidden; }
+.am-bar { display: block; height: 100%; border-radius: .3rem; }
+.am-bar-n { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Tiles: same height on a line. */
+.am-tiles .card-body { display: flex; flex-direction: column; gap: .15rem; }
+.am-tiles .h1 { font-variant-numeric: tabular-nums; }
+
+.am-anomalies td { vertical-align: top; }
+
+/* Anomalies on a phone: one block per anomaly instead of a wide table. */
+#am-bulk { min-width: 0; max-width: 100%; }
+@media (max-width: 767.98px) {
+    .am-anomalies thead { display: none; }
+    .am-anomalies, .am-anomalies tbody, .am-anomalies tr, .am-anomalies td { display: block; width: 100%; }
+    .am-anomalies tr { border-bottom: 1px solid var(--tblr-border-color); padding: .5rem 0; position: relative; }
+    .am-anomalies td { border: 0; padding: .2rem 1rem; }
+    .am-anomalies td:first-child:has(input[type=checkbox]) { position: absolute; right: .25rem; top: .6rem; width: auto; }
+    .am-anomalies td .justify-content-end { justify-content: flex-start !important; }
+}

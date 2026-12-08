@@ -1,0 +1,261 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * AssetMatch plugin for GLPI
+ * -------------------------------------------------------------------------
+ *
+ * LICENSE
+ *
+ * This file is part of AssetMatch.
+ *
+ * AssetMatch is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * AssetMatch is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ * -------------------------------------------------------------------------
+ * @copyright Copyright (C) 2026 AssetMatch contributors
+ * @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ * -------------------------------------------------------------------------
+ */
+
+namespace GlpiPlugin\Assetmatch;
+
+/**
+ * Detection of the anomalies: reads GLPI (Data), applies the rules active
+ * in the entity of each item, and gives the list of what it found. Nothing
+ * is written here (see Anomaly::store()).
+ */
+final class Scan
+{
+    /** @var list<array{rule: string, itemtype: string, items_id: int, users_id: int, entities_id: int, key: string, data: array<string, mixed>}> */
+    private array $found = [];
+
+    /** @var array<int, array<string, int>> counters by entity */
+    private array $counters = [];
+
+    /** @var array<string, array<int, true>> incomplete assets: itemtype => ids */
+    private array $incomplete = [];
+
+    /** @var array<string, true> exceptions: "rule|itemtype|id" */
+    private array $exceptions = [];
+
+    /** @var array<string, true> fingerprints of the anomalies set aside as ignored */
+    private array $ignored = [];
+
+    public function __construct(private readonly Data $data = new Data())
+    {
+    }
+
+    /**
+     * Anomalies set aside: an exception hides the anomaly whatever the
+     * situation; an ignored one is still found, but no longer makes the asset
+     * incomplete.
+     *
+     * @param array<string, true> $exceptions
+     * @param array<string, true> $ignored
+     */
+    public function setAside(array $exceptions, array $ignored): self
+    {
+        $this->exceptions = $exceptions;
+        $this->ignored    = $ignored;
+
+        return $this;
+    }
+
+    public static function fingerprint(string $rule, string $itemtype, int $id, string $key): string
+    {
+        return sha1($rule . '|' . $itemtype . '|' . $id . '|' . $key);
+    }
+
+    /** @return list<array{rule: string, itemtype: string, items_id: int, users_id: int, entities_id: int, key: string, data: array<string, mixed>}> */
+    public function found(): array
+    {
+        return $this->found;
+    }
+
+    /** @return array<int, array<string, int>> */
+    public function counters(): array
+    {
+        return $this->counters;
+    }
+
+    public function data(): Data
+    {
+        return $this->data;
+    }
+
+    /** @param array<string, mixed> $data */
+    private function add(string $rule, string $itemtype, int $id, int $users_id, int $entity, string $key, array $data = []): void
+    {
+        if (!Settings::ruleOn($entity, $rule) || isset($this->exceptions[$rule . '|' . $itemtype . '|' . $id])) {
+            return;
+        }
+        $this->found[] = ['rule' => $rule, 'itemtype' => $itemtype, 'items_id' => $id, 'users_id' => $users_id, 'entities_id' => $entity, 'key' => $key, 'data' => $data];
+        if ($itemtype !== 'User' && !isset($this->ignored[self::fingerprint($rule, $itemtype, $id, $key)])) {
+            $this->incomplete[$itemtype][$id] = true;
+        }
+    }
+
+    private function count(int $entity, string $name, int $n = 1): void
+    {
+        $this->counters[$entity][$name] = ($this->counters[$entity][$name] ?? 0) + $n;
+    }
+
+    /** Runs every rule. */
+    public function run(): self
+    {
+        $this->found      = [];
+        $this->counters   = [];
+        $this->incomplete = [];
+        $assets           = [];
+        foreach (Settings::ASSET_TYPES as $type) {
+            $assets[$type] = $this->data->assets($type);
+        }
+        $sims  = $this->data->sims();
+        $lines = $this->data->lines();
+
+        $now   = time();
+        $owned = [];
+        foreach ($assets as $type => $rows) {
+            foreach ($rows as $id => $a) {
+                $entity = (int) $a['entities_id'];
+                $s      = Settings::get($entity);
+                if (!\in_array($type, $s['itemtypes'], true)) {
+                    continue;
+                }
+                $state  = (int) $a['states_id'];
+                $active = $s['states_active'] === [] || \in_array($state, $s['states_active'], true);
+                $shared = \in_array($state, $s['states_shared'], true);
+                $user   = (int) $a['users_id'];
+                $seen   = (string) $a['seen'];
+                $this->count($entity, 'assets');
+                $this->count($entity, 'assets_' . $type);
+
+                if ($user > 0 && !$this->data->userPresent($user)) {
+                    $this->add('departed', $type, $id, $user, $entity, (string) $user, ['user' => $user]);
+                } elseif ($active && !$shared) {
+                    $detected = (int) $a['detected'];
+                    if ($user === 0) {
+                        $this->add('no_user', $type, $id, 0, $entity, '', ['detected' => $detected, 'contact' => (string) $a['contact']]);
+                    } elseif ($detected > 0 && $detected !== $user) {
+                        $this->add('user_mismatch', $type, $id, $user, $entity, (string) $detected, ['user' => $user, 'detected' => $detected, 'contact' => (string) $a['contact']]);
+                    }
+                    if ($user > 0) {
+                        $owned[$user][$type][] = $id;
+                        $u    = $this->data->user($user);
+                        $uloc = (int) ($u['locations_id'] ?? 0);
+                        $aloc = (int) $a['locations_id'];
+                        if ($uloc > 0 && $aloc > 0 && $uloc !== $aloc && !($s['loc_tolerance'] && $this->data->locationsRelated($aloc, $uloc))) {
+                            $this->add('location_mismatch', $type, $id, $user, $entity, $aloc . '>' . $uloc, ['asset_location' => $aloc, 'user_location' => $uloc]);
+                        }
+                    }
+                }
+                if ((int) $a['is_dynamic'] === 1 && $active && $seen !== '' && strtotime($seen) < $now - $s['silent_days'] * DAY_TIMESTAMP) {
+                    $this->add('silent', $type, $id, $user, $entity, '', ['seen' => $seen]);
+                    $this->count($entity, 'silent');
+                }
+                if (($user === 0 && !$shared) || (int) $a['locations_id'] === 0 || Data::serialKey((string) $a['serial']) === '') {
+                    $this->incomplete[$type][$id] = true;
+                }
+            }
+        }
+
+        // Several assets of the same type for one person.
+        foreach ($owned as $user => $types) {
+            $u      = $this->data->user($user);
+            $entity = (int) ($u['entities_id'] ?? 0);
+            $s      = Settings::get($entity);
+            foreach ($types as $type => $ids) {
+                $max = $type === 'Computer' ? $s['max_computers'] : $s['max_phones'];
+                if (\count($ids) > $max) {
+                    sort($ids);
+                    $this->add('multiple', 'User', $user, $user, $entity, $type . ':' . implode(',', $ids), ['type' => $type, 'ids' => $ids]);
+                }
+            }
+        }
+
+        // Same serial number on several forms of a type.
+        foreach ($assets as $type => $rows) {
+            $by = [];
+            foreach ($rows as $id => $a) {
+                $k = Data::serialKey((string) $a['serial']);
+                if ($k !== '') {
+                    $by[$k][] = $id;
+                }
+            }
+            foreach ($by as $serial => $ids) {
+                if (\count($ids) < 2) {
+                    continue;
+                }
+                sort($ids);
+                $first = $rows[$ids[0]];
+                $this->add('duplicate_serial', $type, $ids[0], (int) $first['users_id'], (int) $first['entities_id'], (string) $serial, ['serial' => (string) $first['serial'], 'ids' => $ids]);
+                if (!isset($this->ignored[self::fingerprint('duplicate_serial', $type, $ids[0], (string) $serial)]) && !isset($this->exceptions['duplicate_serial|' . $type . '|' . $ids[0]])) {
+                    foreach ($ids as $id) {
+                        $this->incomplete[$type][$id] = true;
+                    }
+                }
+            }
+        }
+
+        // SIM cards and lines.
+        $linesWithSim = [];
+        foreach ($sims as $id => $sim) {
+            $entity = (int) $sim['entities_id'];
+            $line   = (int) $sim['lines_id'];
+            $holder = (int) $sim['items_id'];
+            $user   = (int) $sim['users_id'];
+            if ($line > 0) {
+                $linesWithSim[$line] = true;
+            }
+            $this->count($entity, 'sims');
+            if ($user > 0 && !$this->data->userPresent($user)) {
+                $this->add('departed', 'Item_DeviceSimcard', $id, $user, $entity, (string) $user, ['user' => $user]);
+            }
+            if ($holder > 0 && $line === 0) {
+                $this->add('sim_no_line', 'Item_DeviceSimcard', $id, $user, $entity, '', ['holder_type' => (string) $sim['itemtype'], 'holder' => $holder]);
+            }
+            if ($holder === 0 && $line > 0) {
+                $this->add('sim_no_device', 'Item_DeviceSimcard', $id, $user, $entity, (string) $line, ['line' => $line]);
+            }
+            if ($line > 0 && $holder > 0 && $sim['itemtype'] === 'Phone' && isset($lines[$line], $assets['Phone'][$holder])) {
+                $lu = (int) $lines[$line]['users_id'];
+                $pu = (int) $assets['Phone'][$holder]['users_id'];
+                if ($lu > 0 && $pu > 0 && $lu !== $pu) {
+                    $this->add('sim_line_user', 'Line', $line, $lu, (int) $lines[$line]['entities_id'], $lu . '>' . $pu, ['line_user' => $lu, 'phone_user' => $pu, 'phone' => $holder, 'sim' => $id]);
+                }
+            }
+        }
+        foreach ($lines as $id => $line) {
+            $entity = (int) $line['entities_id'];
+            $user   = (int) $line['users_id'];
+            $this->count($entity, 'lines');
+            if ($user > 0 && !$this->data->userPresent($user)) {
+                $this->add('departed', 'Line', $id, $user, $entity, (string) $user, ['user' => $user]);
+            }
+            if (!isset($linesWithSim[$id])) {
+                $this->add('line_no_sim', 'Line', $id, $user, $entity, '', []);
+            }
+        }
+
+        // Complete assets: a user (or a shared status), a location, a usable serial number, no anomaly.
+        foreach ($assets as $type => $rows) {
+            foreach ($rows as $id => $a) {
+                if (\in_array($type, Settings::get((int) $a['entities_id'])['itemtypes'], true) && !isset($this->incomplete[$type][$id])) {
+                    $this->count((int) $a['entities_id'], 'complete');
+                }
+            }
+        }
+
+        return $this;
+    }
+}

@@ -1,0 +1,253 @@
+# Publication of a version on www.pharweb.fr
+#
+# Triggered:
+#   - by a merge on main: when the version of setup.php has no tag vX.Y.Z yet,
+#     the version is published and the tag and the GitHub Release are created
+#     (notes: the section of the version in CHANGELOG.md); when the version
+#     already has its tag (change of documentation, of the workflow...),
+#     nothing is published;
+#   - by a GitHub Release created by hand (tag vX.Y.Z);
+#   - by hand (Actions > Release > Run workflow): builds the zip, and sends it
+#     only if the box is ticked.
+#
+# Steps:
+#   1. checks that the tag, setup.php and the first <num> of the catalog XML
+#      give the same version;
+#   2. builds the zip with git archive (files marked export-ignore in
+#      .gitattributes are left out) and checks its content;
+#   3. sends by SFTP, under fixed names (the HikaShop product always points
+#      to the same file, the buyers always get the last version):
+#        safe/glpi-<plugin>.zip         (private, served by HikaShop)
+#        glpi-plugins/<key>.xml         (catalog of plugins.glpi-project.org)
+#        glpi-plugins/<key>.png
+#        glpi-plugins/glpi-<plugin>.json  (version, date and time of the
+#                                         publication, shown by the shop)
+#        changelogs/glpi-<plugin>.json    (public release notes, from
+#                                         whatsnew.yml, shown on the site)
+#      each file is sent under a temporary name, then renamed;
+#   4. checks that https://www.pharweb.fr/glpi-plugins/<key>.xml gives the
+#      new version;
+#   5. creates the tag and the GitHub Release (merge on main), or attaches the
+#      zip to the Release created by hand.
+#
+# Secrets of the repository (Settings > Secrets and variables > Actions):
+#   SFTP_HOST         SFTP server
+#   SFTP_USER         SFTP account (root: media/com_hikashop/upload/)
+#   SFTP_PASSWORD     its password
+#
+# The keys of the SFTP server are read by ssh-keyscan and accepted only if
+# their SHA256 fingerprints are listed in SFTP_FINGERPRINTS below (fingerprints
+# are not secret; another server would give other fingerprints and the
+# workflow stops). To get them: ssh-keyscan <server> | ssh-keygen -lf -
+name: Release
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Send the files to www.pharweb.fr"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://www.pharweb.fr
+      # home143002943.1and1-data.host (ED25519, ECDSA, RSA)
+      SFTP_FINGERPRINTS: >-
+        SHA256:1gx2w8Rtv3wCgi7Jh8myf/KVd72cRQbow03UP8P095Q
+        SHA256:J4oM+B2g7zZWAI3DolXR1e4vdIMrGO301kEN14/slsQ
+        SHA256:psLDE8kfhoS9GWrc/GTrdlPvyKPcWcGZv2JxOCvwF3w
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versions
+        id: v
+        run: |
+          set -euo pipefail
+          KEY=$(grep -hoP '<key>\K[^<]+' *.xml | head -1)
+          XML="$KEY.xml"
+          [ -f "$XML" ] || { echo "::error::no $XML"; exit 1; }
+          UKEY=$(echo "$KEY" | tr '[:lower:]' '[:upper:]')
+          SETUP=$(grep -oP "PLUGIN_${UKEY}_VERSION', '\K[^']+" setup.php)
+          XMLV=$(grep -oP '<num>\K[^<]+' "$XML" | head -1)
+          REPO=${GITHUB_REPOSITORY#*/}
+          echo "key=$KEY repo=$REPO setup.php=$SETUP xml=$XMLV ref=$GITHUB_REF_NAME"
+          [ -n "$SETUP" ] || { echo "::error::no PLUGIN_${UKEY}_VERSION in setup.php"; exit 1; }
+          [ "$SETUP" = "$XMLV" ] || { echo "::error::setup.php ($SETUP) and $XML ($XMLV) differ"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = "release" ]; then
+            [ "$GITHUB_REF_NAME" = "v$SETUP" ] || { echo "::error::tag $GITHUB_REF_NAME, expected v$SETUP"; exit 1; }
+          fi
+          [ -f logo.png ] || { echo "::error::no logo.png"; exit 1; }
+          NAME=$(grep -hoP '<name>\K[^<]+' "$XML" | head -1)
+          PUBLISH=false
+          case "$GITHUB_EVENT_NAME" in
+            release) PUBLISH=true ;;
+            workflow_dispatch) [ "${{ inputs.upload }}" = "true" ] && PUBLISH=true ;;
+            push)
+              if git ls-remote --exit-code --tags origin "refs/tags/v$SETUP" >/dev/null; then
+                echo "v$SETUP already has its tag: nothing to publish"
+              else
+                echo "v$SETUP has no tag yet: publication"
+                PUBLISH=true
+              fi ;;
+          esac
+          echo "publish=$PUBLISH"
+          {
+            echo "key=$KEY"; echo "version=$SETUP"; echo "repo=$REPO"; echo "name=$NAME"; echo "publish=$PUBLISH"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Zip
+        env:
+          KEY: ${{ steps.v.outputs.key }}
+          VERSION: ${{ steps.v.outputs.version }}
+          REPO: ${{ steps.v.outputs.repo }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          git archive --format=zip --prefix="$KEY/" -o "dist/$REPO-$VERSION.zip" HEAD
+          unzip -l "dist/$REPO-$VERSION.zip" | awk 'NR>3{print $4}' | grep -v '^$' > dist/content.txt
+          grep -qx "$KEY/setup.php" dist/content.txt || { echo "::error::$KEY/setup.php missing in the zip"; exit 1; }
+          if grep -E "^$KEY/(\.github|\.gitignore|\.gitattributes|tests)(/|$)" dist/content.txt; then
+            echo "::error::files that should be left out are in the zip"; exit 1
+          fi
+          ls -l dist
+          sha256sum "dist/$REPO-$VERSION.zip"
+
+      - name: Release notes (whatsnew.yml)
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          REPO: ${{ steps.v.outputs.repo }}
+        run: |
+          set -euo pipefail
+          python3 -c 'import yaml' 2>/dev/null || pip install -q pyyaml
+          python3 .github/scripts/whatsnew.py whatsnew.yml "$VERSION" "dist/whatsnew.json" "$REPO"
+
+      - name: Send to www.pharweb.fr
+        if: steps.v.outputs.publish == 'true'
+        env:
+          KEY: ${{ steps.v.outputs.key }}
+          VERSION: ${{ steps.v.outputs.version }}
+          REPO: ${{ steps.v.outputs.repo }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SSHPASS: ${{ secrets.SFTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for v in SFTP_HOST SFTP_USER SSHPASS; do
+            [ -n "${!v}" ] || { echo "::error::secret $v missing"; exit 1; }
+          done
+          # values pasted with a space or a Windows line end
+          SFTP_HOST=$(printf '%s' "$SFTP_HOST" | tr -d ' \t\r\n')
+          SFTP_USER=$(printf '%s' "$SFTP_USER" | tr -d ' \t\r\n')
+          sudo apt-get install -y -qq sshpass >/dev/null
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          : > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          # the server may not answer at once: 3 attempts, 1 min apart
+          for attempt in 1 2 3; do
+            ssh-keyscan -T 20 "$SFTP_HOST" 2>/dev/null | tr -d '\r' | grep -v '^#' > dist/scan.txt || true
+            [ -s dist/scan.txt ] && break
+            [ "$attempt" = 3 ] && { echo "::error::no key read from the SFTP server (ssh-keyscan)"; exit 1; }
+            echo "::warning::no key read from the SFTP server (attempt $attempt), new attempt in 60 s"
+            sleep 60
+          done
+          while IFS= read -r line; do
+            [ -n "$line" ] || continue
+            fp=$(printf '%s\n' "$line" | ssh-keygen -lf - | awk '{print $2}')
+            type=$(printf '%s\n' "$line" | awk '{print $2}')
+            if printf '%s\n' $SFTP_FINGERPRINTS | grep -qxF "$fp"; then
+              echo "accepted: $type $fp"
+              printf '%s\n' "$line" >> ~/.ssh/known_hosts
+            else
+              echo "refused:  $type $fp"
+            fi
+          done < dist/scan.txt
+          [ -s ~/.ssh/known_hosts ] || { echo "::error::no key of the SFTP server has an expected fingerprint (SFTP_FINGERPRINTS)"; exit 1; }
+          cp "dist/$REPO-$VERSION.zip" "dist/$REPO.zip"
+          cp "$KEY.xml" "dist/$KEY.xml"
+          cp logo.png "dist/$KEY.png"
+          printf '{"version": "%s", "date": "%s"}\n' "$VERSION" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "dist/$REPO.json"
+          cat "dist/$REPO.json"
+          {
+            echo "-mkdir glpi-plugins"
+            echo "-mkdir changelogs"
+            for f in "safe/$REPO.zip:dist/$REPO.zip" "glpi-plugins/$KEY.xml:dist/$KEY.xml" "glpi-plugins/$KEY.png:dist/$KEY.png" "glpi-plugins/$REPO.json:dist/$REPO.json" "changelogs/$REPO.json:dist/whatsnew.json"; do
+              dst=${f%%:*}; src=${f#*:}
+              echo "put $src $dst.new"
+              echo "-rm $dst"
+              echo "rename $dst.new $dst"
+            done
+            echo "ls -l safe/$REPO.zip"
+            echo "ls -l glpi-plugins/$KEY.xml"
+            echo "ls -l glpi-plugins/$KEY.png"
+            echo "ls -l glpi-plugins/$REPO.json"
+            echo "ls -l changelogs/$REPO.json"
+          } > dist/batch.txt
+          cat dist/batch.txt
+          # the server may refuse a connection (several publications in the same minute): 3 attempts, 1 min apart
+          for attempt in 1 2 3; do
+            if sshpass -e sftp -o BatchMode=no -o StrictHostKeyChecking=yes -b dist/batch.txt "$SFTP_USER@$SFTP_HOST"; then
+              break
+            fi
+            [ "$attempt" = 3 ] && { echo "::error::SFTP refused 3 times"; exit 1; }
+            echo "::warning::SFTP attempt $attempt failed, new attempt in 60 s"
+            sleep 60
+          done
+
+      - name: Check the catalog XML online
+        if: steps.v.outputs.publish == 'true'
+        env:
+          KEY: ${{ steps.v.outputs.key }}
+          VERSION: ${{ steps.v.outputs.version }}
+          REPO: ${{ steps.v.outputs.repo }}
+        run: |
+          set -euo pipefail
+          ONLINE=$(curl -fsS -H 'Cache-Control: no-cache' "$SITE/glpi-plugins/$KEY.xml?t=$(date +%s)" | grep -oP '<num>\K[^<]+' | head -1)
+          echo "online: $ONLINE"
+          [ "$ONLINE" = "$VERSION" ] || { echo "::error::$SITE/glpi-plugins/$KEY.xml gives $ONLINE, expected $VERSION"; exit 1; }
+          curl -fsS -o /dev/null -w 'logo: %{http_code} %{content_type}\n' "$SITE/glpi-plugins/$KEY.png"
+          INFO=$(curl -fsS -H 'Cache-Control: no-cache' "$SITE/glpi-plugins/$REPO.json?t=$(date +%s)")
+          echo "info: $INFO"
+          echo "$INFO" | grep -q "\"version\": \"$VERSION\"" || { echo "::error::$SITE/glpi-plugins/$REPO.json does not give $VERSION"; exit 1; }
+          NOTES=$(curl -fsS -H 'Cache-Control: no-cache' "$SITE/media/com_hikashop/upload/changelogs/$REPO.json?t=$(date +%s)")
+          echo "$NOTES" | python3 -c 'import json,sys; d=json.load(sys.stdin); v=d["versions"][0]["version"]; print("release notes online:", v); sys.exit(v != sys.argv[1])' "$VERSION" || { echo "::error::release notes online do not give $VERSION"; exit 1; }
+
+      - name: Attach the zip to the GitHub Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+          REPO: ${{ steps.v.outputs.repo }}
+        run: gh release upload "$GITHUB_REF_NAME" "dist/$REPO-$VERSION.zip" --clobber
+
+      - name: Create the tag and the GitHub Release
+        if: github.event_name == 'push' && steps.v.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+          REPO: ${{ steps.v.outputs.repo }}
+          NAME: ${{ steps.v.outputs.name }}
+        run: |
+          set -euo pipefail
+          # notes: the section "## [X.Y.Z]" of CHANGELOG.md, up to the next "## ["
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" {f=1; next}
+            f && /^## \[/ {exit}
+            f {print}' CHANGELOG.md > dist/notes.md || true
+          [ -s dist/notes.md ] || echo "Version $VERSION." > dist/notes.md
+          cat dist/notes.md
+          gh release create "v$VERSION" "dist/$REPO-$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "$NAME $VERSION" --notes-file dist/notes.md

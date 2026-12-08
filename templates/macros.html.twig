@@ -1,0 +1,109 @@
+{#
+ # -------------------------------------------------------------------------
+ # AssetMatch plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of AssetMatch.
+ #
+ # AssetMatch is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # AssetMatch is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @copyright Copyright (C) 2026 AssetMatch contributors
+ # @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ # -------------------------------------------------------------------------
+ #}
+
+{# Shared pieces: list of anomalies with their actions. #}
+
+{% macro csrf() %}<input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro sev(a) %}<span class="badge bg-{{ a.sev_color }}-lt">{{ a.sev_name }}</span>{% endmacro %}
+
+{# One hidden form per anomaly, for the buttons of its row (outside any other form). #}
+{% macro rowforms(rows, action, back) %}
+   {% for a in rows %}
+      <form method="post" action="{{ action }}" id="am-a-{{ a.id }}" class="d-none"><input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="ids[]" value="{{ a.id }}"><input type="hidden" name="back" value="{{ back }}"></form>
+   {% endfor %}
+{% endmacro %}
+
+{% macro actions(a, can_edit) %}
+   {% if can_edit %}
+      <div class="d-flex flex-wrap gap-1 justify-content-end">
+         {% if a.can_fix %}
+            <button type="submit" form="am-a-{{ a.id }}" name="act" value="fix" class="btn btn-sm btn-primary" title="{{ a.fix_label }}"
+               onclick="return confirm({{ (__('Apply this correction in GLPI?', 'assetmatch') ~ '\n' ~ a.fix_label)|json_encode|e('html_attr') }});">
+               <i class="ti ti-wand me-1" aria-hidden="true"></i>{{ __('Correct', 'assetmatch') }}</button>
+         {% endif %}
+         {% if a.state in ['open', 'watch'] %}
+            <div class="dropdown">
+               <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">{{ __('Set aside', 'assetmatch') }}</button>
+               <div class="dropdown-menu dropdown-menu-end p-3 am-aside">
+                  <label class="form-label" for="am-c-{{ a.id }}">{{ __('Reason', 'assetmatch') }}</label>
+                  <textarea id="am-c-{{ a.id }}" name="comment" form="am-a-{{ a.id }}" class="form-control mb-2" rows="2"></textarea>
+                  <div class="d-flex flex-column gap-1">
+                     <button type="submit" form="am-a-{{ a.id }}" name="act" value="ignore" class="btn btn-sm btn-outline-secondary"><i class="ti ti-eye-off me-1" aria-hidden="true"></i>{{ __('Ignore while the situation stays the same', 'assetmatch') }}</button>
+                     <button type="submit" form="am-a-{{ a.id }}" name="act" value="exception" class="btn btn-sm btn-outline-secondary"><i class="ti ti-shield-off me-1" aria-hidden="true"></i>{{ __('Exception for good on this item', 'assetmatch') }}</button>
+                  </div>
+               </div>
+            </div>
+         {% elseif a.state in ['ignored', 'exception'] %}
+            <button type="submit" form="am-a-{{ a.id }}" name="act" value="reopen" class="btn btn-sm btn-outline-secondary"><i class="ti ti-arrow-back-up me-1" aria-hidden="true"></i>{{ __('Open again', 'assetmatch') }}</button>
+         {% endif %}
+         {% if a.ticket_url %}
+            <a href="{{ a.ticket_url }}" class="btn btn-sm btn-ghost-secondary"><i class="ti ti-ticket me-1" aria-hidden="true"></i>#{{ a.tickets_id }}</a>
+         {% elseif a.state in ['open', 'watch', 'ignored'] %}
+            <button type="submit" form="am-a-{{ a.id }}" name="act" value="ticket" class="btn btn-sm btn-ghost-secondary" title="{{ __('Create a ticket', 'assetmatch') }}"><i class="ti ti-ticket" aria-hidden="true"></i><span class="visually-hidden">{{ __('Create a ticket', 'assetmatch') }}</span></button>
+         {% endif %}
+      </div>
+   {% endif %}
+{% endmacro %}
+
+{# A compact list (person, tab of a form). #}
+{% macro list(rows, can_edit, show_item) %}
+   {% import _self as m %}
+   <div class="list-group list-group-flush">
+      {% for a in rows %}
+         <div class="list-group-item">
+            <div class="d-flex flex-wrap gap-2 align-items-start">
+               <span class="am-sev am-sev-{{ a.severity }}" aria-hidden="true"></span>
+               <div class="flex-grow-1" style="min-width: 14rem">
+                  <div class="fw-bold">{{ a.label }} {{ m.sev(a) }}{% if a.state != 'open' %} <span class="badge bg-secondary-lt">{{ a.state_name }}</span>{% endif %}</div>
+                  {% if show_item %}<div><i class="{{ a.type_icon }} me-1 text-secondary" aria-hidden="true"></i>{% if a.item_url %}<a href="{{ a.item_url }}">{{ a.item_name }}</a>{% else %}{{ a.item_name }}{% endif %}</div>{% endif %}
+                  {% if a.detail %}<div class="small">{{ a.detail }}</div>{% endif %}
+                  <div class="small text-secondary">{{ a.solution }}</div>
+                  {% if a.comment %}<div class="small text-secondary fst-italic">{{ __('Reason', 'assetmatch') }} : {{ a.comment }}</div>{% endif %}
+               </div>
+               {{ m.actions(a, can_edit) }}
+            </div>
+         </div>
+      {% endfor %}
+   </div>
+{% endmacro %}
+
+{% macro pager(page, pages, url, f) %}
+   {% if pages > 1 %}
+      <nav class="d-flex justify-content-center my-3" aria-label="{{ __('Pages', 'assetmatch') }}">
+         <ul class="pagination m-0">
+            {% for p in 1..pages %}
+               {% if p == 1 or p == pages or (p >= page - 2 and p <= page + 2) %}
+                  <li class="page-item {{ p == page ? 'active' : '' }}"><a class="page-link" href="{{ url }}?{{ (f|filter(v => v)|merge({'page': p}))|url_encode }}"{% if p == page %} aria-current="page"{% endif %}>{{ p }}</a></li>
+               {% elseif p == page - 3 or p == page + 3 %}
+                  <li class="page-item disabled"><span class="page-link">…</span></li>
+               {% endif %}
+            {% endfor %}
+         </ul>
+      </nav>
+   {% endif %}
+{% endmacro %}

@@ -1,0 +1,127 @@
+{#
+ # -------------------------------------------------------------------------
+ # AssetMatch plugin for GLPI
+ # -------------------------------------------------------------------------
+ #
+ # LICENSE
+ #
+ # This file is part of AssetMatch.
+ #
+ # AssetMatch is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version.
+ #
+ # AssetMatch is distributed in the hope that it will be useful,
+ # but WITHOUT ANY WARRANTY; without even the implied warranty of
+ # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ # GNU General Public License for more details.
+ #
+ # You should have received a copy of the GNU General Public License
+ # along with AssetMatch. If not, see <https://www.gnu.org/licenses/>.
+ # -------------------------------------------------------------------------
+ # @copyright Copyright (C) 2026 AssetMatch contributors
+ # @license   GPL-3.0-or-later https://www.gnu.org/licenses/gpl-3.0.html
+ # -------------------------------------------------------------------------
+ #}
+
+{# Anomalies: filters, list, actions one by one or on a selection. #}
+{% import '@assetmatch/macros.html.twig' as m %}
+
+<div class="card mb-3">
+   <form method="get" action="{{ action }}" class="card-body">
+      <div class="row g-2 align-items-end">
+         <div class="col-md-2">
+            <label class="form-label" for="am-state">{{ __('State', 'assetmatch') }}</label>
+            <select id="am-state" name="state" class="form-select">
+               {% for k, l in states %}<option value="{{ k }}" {{ f.state == k ? 'selected' : '' }}>{{ l }}</option>{% endfor %}
+            </select>
+         </div>
+         <div class="col-md-4">
+            <label class="form-label" for="am-rule">{{ __('Rule', 'assetmatch') }}</label>
+            <select id="am-rule" name="rule" class="form-select">
+               <option value="">{{ __('All the rules', 'assetmatch') }}</option>
+               {% for k, r in rules %}<option value="{{ k }}" {{ f.rule == k ? 'selected' : '' }}>{{ r.label }}</option>{% endfor %}
+            </select>
+         </div>
+         <div class="col-md-2">
+            <label class="form-label" for="am-sev">{{ __('Severity', 'assetmatch') }}</label>
+            <select id="am-sev" name="severity" class="form-select">
+               <option value="">{{ __('All', 'assetmatch') }}</option>
+               {% for k, l in sevnames|reverse(true) %}<option value="{{ k }}" {{ f.severity == k ? 'selected' : '' }}>{{ l }}</option>{% endfor %}
+            </select>
+         </div>
+         <div class="col-md-2">
+            <label class="form-label" for="am-type">{{ __('Type', 'assetmatch') }}</label>
+            <select id="am-type" name="itemtype" class="form-select">
+               <option value="">{{ __('All', 'assetmatch') }}</option>
+               {% for k, l in types %}<option value="{{ k }}" {{ f.itemtype == k ? 'selected' : '' }}>{{ l }}</option>{% endfor %}
+            </select>
+         </div>
+         <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary flex-grow-1"><i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filter', 'assetmatch') }}</button>
+            <a href="{{ action }}" class="btn btn-outline-secondary" title="{{ __('Clear the filters', 'assetmatch') }}"><i class="ti ti-x" aria-hidden="true"></i><span class="visually-hidden">{{ __('Clear the filters', 'assetmatch') }}</span></a>
+         </div>
+      </div>
+   </form>
+</div>
+
+{{ m.rowforms(rows, action, back) }}
+<form method="post" action="{{ action }}" id="am-bulk">
+   {{ m.csrf() }}
+   <input type="hidden" name="back" value="{{ back }}">
+   <div class="card">
+      <div class="card-header">
+         <h3 class="card-title"><i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>{{ __('Anomalies', 'assetmatch') }}</h3>
+         <span class="badge bg-secondary-lt ms-2">{{ total }}</span>
+      </div>
+      {% if rows is empty %}
+         <div class="empty">
+            <div class="empty-icon"><i class="ti ti-circle-check text-green" style="font-size: 3rem" aria-hidden="true"></i></div>
+            <p class="empty-title">{{ __('No anomaly matches these filters.', 'assetmatch') }}</p>
+            <p class="empty-subtitle text-secondary">{{ __('The analysis runs every night; it can also be run from the dashboard.', 'assetmatch') }}</p>
+         </div>
+      {% else %}
+         <div class="table-responsive">
+            <table class="table card-table table-vcenter mb-0 am-anomalies">
+               <thead><tr>
+                  {% if can_edit %}<th class="w-1"><input type="checkbox" class="form-check-input" aria-label="{{ __('Select all', 'assetmatch') }}" onclick="document.querySelectorAll('#am-bulk input[name=&quot;ids[]&quot;]').forEach(c => c.checked = this.checked);"></th>{% endif %}
+                  <th>{{ __('Anomaly', 'assetmatch') }}</th>
+                  <th>{{ __('Item', 'assetmatch') }}</th>
+                  <th>{{ __('Person', 'assetmatch') }}</th>
+                  <th>{{ __('Since', 'assetmatch') }}</th>
+                  <th class="text-end"><span class="visually-hidden">{{ __('Actions', 'assetmatch') }}</span></th>
+               </tr></thead>
+               <tbody>
+                  {% for a in rows %}
+                     <tr>
+                        {% if can_edit %}<td><input type="checkbox" class="form-check-input" name="ids[]" value="{{ a.id }}" aria-label="{{ __('Select', 'assetmatch') }}"></td>{% endif %}
+                        <td style="min-width: 16rem">
+                           <div class="fw-bold">{{ a.label }}</div>
+                           <div>{{ m.sev(a) }}{% if a.state != 'open' %} <span class="badge bg-secondary-lt">{{ a.state_name }}</span>{% endif %}</div>
+                           {% if a.detail %}<div class="small">{{ a.detail }}</div>{% endif %}
+                           <div class="small text-secondary">{{ a.solution }}</div>
+                           {% if a.comment %}<div class="small text-secondary fst-italic">{{ __('Reason', 'assetmatch') }} : {{ a.comment }}</div>{% endif %}
+                        </td>
+                        <td><i class="{{ a.type_icon }} me-1 text-secondary" title="{{ a.type_name }}" aria-hidden="true"></i>{% if a.item_url %}<a href="{{ a.item_url }}">{{ a.item_name }}</a>{% else %}{{ a.item_name }}{% endif %}</td>
+                        <td>{% if a.user_name %}<a href="{{ a.user_url }}">{{ a.user_name }}</a>{% endif %}</td>
+                        <td class="small text-nowrap">{{ a.first }}{% if a.end %}<br><span class="text-secondary">{{ __('Closed %s', 'assetmatch')|format(a.end) }}</span>{% endif %}</td>
+                        <td>{{ m.actions(a, can_edit) }}</td>
+                     </tr>
+                  {% endfor %}
+               </tbody>
+            </table>
+         </div>
+         {% if can_edit %}
+            <div class="am-savebar d-flex flex-wrap align-items-center gap-2">
+               <span class="small text-secondary me-1">{{ __('With the selection:', 'assetmatch') }}</span>
+               <button type="submit" name="act" value="fix" class="btn btn-primary" onclick="return confirm({{ __('Apply the correction of each selected anomaly in GLPI? Anomalies without a correction are left as they are.', 'assetmatch')|json_encode|e('html_attr') }});"><i class="ti ti-wand me-1" aria-hidden="true"></i>{{ __('Correct', 'assetmatch') }}</button>
+               <input type="text" name="comment" class="form-control" style="max-width: 18rem" placeholder="{{ __('Reason (to set aside)', 'assetmatch') }}" aria-label="{{ __('Reason (to set aside)', 'assetmatch') }}">
+               <button type="submit" name="act" value="ignore" class="btn btn-outline-secondary"><i class="ti ti-eye-off me-1" aria-hidden="true"></i>{{ __('Ignore', 'assetmatch') }}</button>
+               <button type="submit" name="act" value="exception" class="btn btn-outline-secondary"><i class="ti ti-shield-off me-1" aria-hidden="true"></i>{{ __('Exception', 'assetmatch') }}</button>
+            </div>
+         {% endif %}
+      {% endif %}
+   </div>
+</form>
+{{ m.pager(page, pages, action, f) }}

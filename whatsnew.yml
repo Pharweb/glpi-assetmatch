@@ -6,6 +6,20 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.2.0
+  date: 2026-12-08
+  new:
+    fr:
+      - "Fiches de remise et de restitution du matériel en PDF, à signer, personnalisées par entité (logo, textes, signatures) et gardées dans les documents de l’utilisateur."
+      - "Règles de nommage par type de matériel (par exemple le nom de famille en majuscules), avec renommage en un clic."
+      - "Matériel à récupérer : checklist imprimable des personnes parties avec ce qui est encore à leur nom."
+      - "Liens avec AccessLife, Annuaire, PlaceMap et DeskPolicy : comptes, services, place sur le plan, conformité des postes."
+    en:
+      - "Handover and return forms of the equipment in PDF, to sign, set by entity (logo, texts, signatures) and kept in the documents of the user."
+      - "Naming rules by type of asset (for example the last name in capitals), with rename in one click."
+      - "Equipment to recover: printable checklist of the people who left with what is still in their name."
+      - "Links with AccessLife, Annuaire, PlaceMap and DeskPolicy: accounts, services, place on the plan, compliance of the computers."
+
 - version: 0.1.0
   date: 2026-12-08
   new:

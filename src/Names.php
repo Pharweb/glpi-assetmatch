@@ -110,9 +110,30 @@ final class Names
             'sim_line_user'     => sprintf(__('Line: %1$s — phone: %2$s.', 'assetmatch'), $user($d['line_user'] ?? 0), $user($d['phone_user'] ?? 0)),
             'silent'            => sprintf(__('Last inventory: %s.', 'assetmatch'), \Html::convDateTime((string) ($d['seen'] ?? ''))),
             'multiple'          => sprintf(_n('%1$d asset of type %2$s.', '%1$d assets of type %2$s.', \count($d['ids'] ?? []), 'assetmatch'), \count($d['ids'] ?? []), Data::typeName((string) ($d['type'] ?? ''))),
+            'naming'            => !empty($d['missing'])
+                ? sprintf(__('Name “%1$s”: the rule %2$s cannot be checked, a value is missing on the user or the location.', 'assetmatch'), (string) ($d['name'] ?? ''), (string) ($d['pattern'] ?? ''))
+                : sprintf(__('Name “%1$s”, expected “%2$s” (rule %3$s).', 'assetmatch'), (string) ($d['name'] ?? ''), (string) ($d['expected'] ?? ''), (string) ($d['pattern'] ?? '')),
+            'accounts_closed'   => sprintf(_n('%d account disabled.', 'All %d accounts disabled.', (int) ($d['accounts'] ?? 0), 'assetmatch'), (int) ($d['accounts'] ?? 0)) . ' ' . self::items((array) ($d['items'] ?? [])),
             'duplicate_serial'  => sprintf(_n('Serial number %1$s on %2$d form.', 'Serial number %1$s on %2$d forms.', \count($d['ids'] ?? []), 'assetmatch'), (string) ($d['serial'] ?? ''), \count($d['ids'] ?? [])),
             default             => '',
         };
+    }
+
+    /** @param array<string, int> $items counts by type */
+    public static function items(array $items): string
+    {
+        $parts = [];
+        foreach ($items as $type => $n) {
+            $parts[] = match ((string) $type) {
+                'Computer'           => sprintf(_n('%d computer', '%d computers', (int) $n, 'assetmatch'), (int) $n),
+                'Phone'              => sprintf(_n('%d phone', '%d phones', (int) $n, 'assetmatch'), (int) $n),
+                'Item_DeviceSimcard' => sprintf(_n('%d SIM card', '%d SIM cards', (int) $n, 'assetmatch'), (int) $n),
+                'Line'               => sprintf(_n('%d line', '%d lines', (int) $n, 'assetmatch'), (int) $n),
+                default              => (string) $type,
+            };
+        }
+
+        return $parts === [] ? '' : sprintf(__('Still assigned: %s.', 'assetmatch'), implode(', ', $parts));
     }
 
     /** Change made by a correction, in words. */
@@ -128,6 +149,8 @@ final class Names
                 'locations_id' => sprintf(__('Location: %1$s → %2$s', 'assetmatch'), $old ? $data->locationName((int) $old) : '—', $value ? $data->locationName((int) $value) : '—'),
                 'states_id'    => sprintf(__('Status: %1$s → %2$s', 'assetmatch'), $old ? Data::stateName((int) $old) : '—', $value ? Data::stateName((int) $value) : '—'),
                 'tickets_id'   => sprintf(__('Ticket #%d', 'assetmatch'), (int) $value),
+                'name'         => sprintf(__('Name: %1$s → %2$s', 'assetmatch'), (string) $old, (string) $value),
+                'documents_id' => sprintf(__('Kept in the documents (#%d)', 'assetmatch'), (int) $value),
                 default        => $field,
             };
         }

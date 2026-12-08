@@ -84,6 +84,7 @@
                      <td>
                         <i class="{{ r.type_icon }} me-1 text-secondary" title="{{ r.type_name }}" aria-hidden="true"></i><span class="visually-hidden">{{ r.type_name }} : </span><a href="{{ r.url }}" class="fw-bold">{{ r.name }}</a>
                         {% if r.serial %}<div class="small text-secondary">{{ r.serial }}</div>{% endif %}
+                        {% if r.reservable or r.compliance or r.plan_url %}<div class="d-flex flex-wrap gap-1 mt-1">{{ m.links(r) }}</div>{% endif %}
                      </td>
                      <td>{% if r.user %}<a href="{{ r.user_url }}" class="{{ r.user_gone ? 'text-danger' : '' }}">{{ r.user }}</a>{% if r.user_gone %} <span class="small text-danger">({{ __('left', 'assetmatch') }})</span>{% endif %}{% else %}<span class="text-secondary">—</span>{% endif %}</td>
                      <td>

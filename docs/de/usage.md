@@ -38,6 +38,8 @@ Der vom Agenten gesehene Benutzer stammt aus dem vom Inventar gemeldeten Feld �
 | Stummes Gerät | Vom Agenten gemeldete Computer und Telefone | Mittel | Den für stumme Geräte gewählten Status setzen |
 | Mehrere Geräte desselben Typs | Personen | Niedrig | — |
 | Gleiche Seriennummer auf mehreren Formularen | Computer, Telefone | Hoch | — |
+| Name entspricht nicht der Benennungsregel | Computer, Telefone | Niedrig | In den erwarteten Namen umbenennen |
+| Konten geschlossen, Ausrüstung noch zugewiesen | Personen (mit AccessLife) | Hoch | — (Rückhol-Checkliste) |
 
 „Tatsächlicher Benutzer weicht ab“ bleibt während des eingestellten Schwellenwerts (standardmäßig 30 Tage) **unter Beobachtung**, bevor die Anomalie geöffnet wird: Eine Leihe von einigen Tagen löst nichts aus.
 
@@ -62,6 +64,38 @@ Die Einstellungen erfolgen **pro Einheit** (ein Kunde pro Einheit). Eine Einheit
 - **Schwellenwerte**: geprüfte Gerätetypen, Frist vor der Warnung „tatsächlicher Benutzer weicht ab“, Frist vor „stummes Gerät“, erlaubte Anzahl Computer und Telefone pro Person, Unterstandorte als derselbe Standort.
 - **Status von GLPI**: Status der Geräte in Betrieb (keiner: alle), Status der gemeinsam genutzten Geräte (ihr Benutzer wird nicht geprüft), Status für zurückzuholende Ausrüstung, Status für stumme Geräte.
 - **Warnungen**: Adresse, die nach jeder Analyse die neuen Anomalien mit hohem Schweregrad erhält. Leer: keine E-Mail.
+
+## Zurückzuholende Ausrüstung
+
+Verlauf › Zurückzuholen listet die ausgeschiedenen Personen (in GLPI deaktiviert oder gelöscht) und jene, deren AccessLife-Konten alle geschlossen sind, mit allem, was noch auf sie läuft. „Zurückgeholt“ entfernt den Benutzer des Elements in GLPI und setzt den für zurückzuholende Ausrüstung gewählten Status; „Alles zurückgeholt“ macht dasselbe für die ganze Person. Die Checkliste lässt sich drucken.
+
+## Übergabe- und Rückgabeprotokolle
+
+Von der Seite einer Person (oder der Registerkarte Abgleich ihres Benutzerformulars oder der Rückhol-Checkliste) erstellen „Übergabeprotokoll“ und „Rückgabeprotokoll“ ein PDF zum Unterschreiben mit der Ausrüstung auf ihren Namen: Computer, Telefone, SIM-Karten und Leitungen, mit Hersteller und Modell, Seriennummer und Inventarnummer sowie einer Spalte „Zustand / Bemerkungen“.
+
+- Die Elemente werden einzeln angehakt; Datum und eine Bemerkung werden auf das Protokoll gedruckt.
+- Das PDF kann in den Dokumenten des Benutzers in GLPI behalten werden.
+- Bei einer Rückgabe entfernt ein Kästchen gleichzeitig den Benutzer der zurückgegebenen Elemente.
+
+Konfiguration › Übergabeprotokolle stellt pro Einheit ein: Logo (PNG oder JPEG), Name und Adresse der Organisation, Farbe, Titel und Texte beider Protokolle, Beschriftungen der Unterschriften und Fußzeile. Die Texte kennen die Variablen `{person}`, `{date}`, `{organisation}`, `{entity}`. Zwei Schaltflächen zeigen vor dem Speichern eine Vorschau.
+
+## Benennungsregeln
+
+Unter Konfiguration › Regeln und Schwellenwerte legt eine Benennungsregel den erwarteten Namen eines Gerätetyps mit Variablen fest: `{LASTNAME}` (Nachname in Großbuchstaben), `{Lastname}`, `{lastname}`, `{FIRSTNAME}`, `{Firstname}`, `{firstname}`, `{F}` (Initiale des Vornamens), `{LOGIN}`, `{login}`, `{LOCATION}` (Standort des Geräts), `{N}` (eine Zahl), `{*}` (beliebig). Französische Aliase: `{NOM}`, `{Nom}`, `{nom}`, `{PRENOM}`, `{Prenom}`, `{prenom}`, `{P}`, `{p}`, `{IDENTIFIANT}`, `{identifiant}`, `{LIEU}`.
+
+Beispiele: `{LASTNAME}` ergibt „DUPONT“; `PC-{LASTNAME}-{N}` akzeptiert „PC-DUPONT-1“, „PC-DUPONT-2“… Standardmäßig werden Akzente entfernt und Leerzeichen zu Bindestrichen. Ist der erwartete Name eindeutig (ohne `{N}` oder `{*}`) und frei, bietet die Anomalie „In den erwarteten Namen umbenennen“ an.
+
+## Verknüpfungen mit den anderen Plugins
+
+AssetMatch funktioniert allein. Sind diese Plugins aktiv, liest es ihre Daten, ohne je darin zu schreiben (Konfiguration › Integrationen schaltet jede Verknüpfung ab):
+
+| Plugin | Was es bringt |
+| --- | --- |
+| AccessLife | Konten der Person (Microsoft 365, Google Workspace, Server, Keycloak, GLPI) auf ihrer Seite; Regel „Konten geschlossen, Ausrüstung noch zugewiesen“. |
+| Annuaire | Dienste der Person auf ihrer Seite. |
+| PlaceMap | Abzeichen „Auf dem Plan“, das den Plan des Standorts auf das Gerät zentriert öffnet. |
+| DeskPolicy | Konformität jedes Computers mit den Arbeitsplatzrichtlinien. |
+| Reservierungen (GLPI, ResaPlanner) | Reservierbare Geräte gelten als gemeinsam genutzt: keine Anomalie „ohne Benutzer“. |
 
 ## Rechte
 

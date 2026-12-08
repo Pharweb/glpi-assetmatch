@@ -67,6 +67,22 @@ final class Settings
             'state_silent'   => 0,
             'loc_tolerance'  => true,
             'alert_email'    => '',
+            // Naming rules: [itemtype, pattern, on].
+            'naming'         => [],
+            'naming_plain'   => true,
+            // Handover and return forms (empty texts: the default ones, in the language of the reader).
+            'form_company'     => '',
+            'form_address'     => '',
+            'form_color'       => '#1C50AE',
+            'form_logo'        => '',
+            'form_in_title'    => '',
+            'form_out_title'   => '',
+            'form_in_text'     => '',
+            'form_out_text'    => '',
+            'form_sign_person' => '',
+            'form_sign_org'    => '',
+            'form_footer'      => '',
+            'form_attach'      => true,
         ];
     }
 
@@ -171,15 +187,32 @@ final class Settings
     }
 
     /**
-     * Saves the settings of an entity from the form.
+     * Writes settings of an entity: the values given replace those that
+     * apply today (own or inherited); the others are kept.
+     *
+     * @param array<string, mixed> $patch
+     */
+    private static function write(int $entities_id, array $patch): void
+    {
+        global $DB;
+
+        $value = array_merge(self::get($entities_id), $patch);
+        $DB->updateOrInsert(self::TABLE, [
+            'value'    => json_encode($value, JSON_UNESCAPED_UNICODE),
+            'users_id' => (int) Session::getLoginUserID(),
+            'date_mod' => $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s'),
+        ], ['entities_id' => $entities_id]);
+        self::$cache = [];
+    }
+
+    /**
+     * Saves the rules and thresholds from the form.
      *
      * @param array<string, mixed> $post
      * @return string[] errors
      */
     public static function save(int $entities_id, array $post): array
     {
-        global $DB;
-
         $email = trim((string) ($post['alert_email'] ?? ''));
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return [__('The address of the alerts is not valid.', 'assetmatch')];
@@ -191,27 +224,69 @@ final class Settings
                 'severity' => max(1, min(3, (int) ($post['rule_severity'][$key] ?? $r['severity']))),
             ];
         }
+        $naming = [];
+        foreach ((array) ($post['naming_pattern'] ?? []) as $i => $pattern) {
+            $pattern = trim((string) $pattern);
+            $type    = (string) ($post['naming_type'][$i] ?? '');
+            if ($pattern === '' || !\in_array($type, self::ASSET_TYPES, true)) {
+                continue;
+            }
+            if (mb_strlen($pattern) > 120) {
+                return [__('A naming pattern is limited to 120 characters.', 'assetmatch')];
+            }
+            $naming[] = ['itemtype' => $type, 'pattern' => $pattern, 'on' => !empty($post['naming_on'][$i])];
+        }
         $ints = static fn ($v): array => array_values(array_unique(array_filter(array_map('intval', (array) $v), static fn (int $i) => $i > 0)));
-        $value = [
+        self::write($entities_id, [
             'rules'         => $rules,
             'itemtypes'     => array_values(array_intersect(self::ASSET_TYPES, (array) ($post['itemtypes'] ?? []))),
-            'user_days'     => (int) ($post['user_days'] ?? 30),
-            'silent_days'   => (int) ($post['silent_days'] ?? 30),
-            'max_computers' => (int) ($post['max_computers'] ?? 1),
-            'max_phones'    => (int) ($post['max_phones'] ?? 1),
+            'user_days'     => max(0, min(365, (int) ($post['user_days'] ?? 30))),
+            'silent_days'   => max(1, min(730, (int) ($post['silent_days'] ?? 30))),
+            'max_computers' => max(1, min(20, (int) ($post['max_computers'] ?? 1))),
+            'max_phones'    => max(1, min(20, (int) ($post['max_phones'] ?? 1))),
             'states_active' => $ints($post['states_active'] ?? []),
             'states_shared' => $ints($post['states_shared'] ?? []),
             'state_recover' => (int) ($post['state_recover'] ?? 0),
             'state_silent'  => (int) ($post['state_silent'] ?? 0),
             'loc_tolerance' => !empty($post['loc_tolerance']),
             'alert_email'   => $email,
+            'naming'        => $naming,
+            'naming_plain'  => !empty($post['naming_plain']),
+        ]);
+
+        return [];
+    }
+
+    /**
+     * Saves the settings of the handover and return forms.
+     *
+     * @param array<string, mixed> $post
+     * @return string[] errors
+     */
+    public static function saveForms(int $entities_id, array $post, string $logo = ''): array
+    {
+        $color = trim((string) ($post['form_color'] ?? '#1C50AE'));
+        if (preg_match('/^#[0-9a-fA-F]{6}$/', $color) !== 1) {
+            return [__('The colour must be written #RRGGBB.', 'assetmatch')];
+        }
+        $text = static fn (string $k, int $max): string => mb_substr(trim(str_replace("\r", '', (string) ($post[$k] ?? ''))), 0, $max);
+        $patch = [
+            'form_company'     => $text('form_company', 150),
+            'form_address'     => $text('form_address', 400),
+            'form_color'       => strtoupper($color),
+            'form_in_title'    => $text('form_in_title', 120),
+            'form_out_title'   => $text('form_out_title', 120),
+            'form_in_text'     => $text('form_in_text', 4000),
+            'form_out_text'    => $text('form_out_text', 4000),
+            'form_sign_person' => $text('form_sign_person', 80),
+            'form_sign_org'    => $text('form_sign_org', 80),
+            'form_footer'      => $text('form_footer', 200),
+            'form_attach'      => !empty($post['form_attach']),
         ];
-        $DB->updateOrInsert(self::TABLE, [
-            'value'    => json_encode($value, JSON_UNESCAPED_UNICODE),
-            'users_id' => (int) Session::getLoginUserID(),
-            'date_mod' => $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s'),
-        ], ['entities_id' => $entities_id]);
-        self::$cache = [];
+        if ($logo !== '') {
+            $patch['form_logo'] = $logo === '-' ? '' : $logo;
+        }
+        self::write($entities_id, $patch);
 
         return [];
     }

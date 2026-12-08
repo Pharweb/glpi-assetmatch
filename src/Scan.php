@@ -125,7 +125,10 @@ final class Scan
 
         $now   = time();
         $owned = [];
+        $held  = [];
         foreach ($assets as $type => $rows) {
+            // Open to reservations (GLPI, ResaPlanner): a pool, not expected to have a user.
+            $pool = Integrations::reservable($type, array_keys($rows));
             foreach ($rows as $id => $a) {
                 $entity = (int) $a['entities_id'];
                 $s      = Settings::get($entity);
@@ -134,9 +137,12 @@ final class Scan
                 }
                 $state  = (int) $a['states_id'];
                 $active = $s['states_active'] === [] || \in_array($state, $s['states_active'], true);
-                $shared = \in_array($state, $s['states_shared'], true);
+                $shared = \in_array($state, $s['states_shared'], true) || isset($pool[$id]);
                 $user   = (int) $a['users_id'];
                 $seen   = (string) $a['seen'];
+                if ($user > 0) {
+                    $held[$user][] = $type;
+                }
                 $this->count($entity, 'assets');
                 $this->count($entity, 'assets_' . $type);
 
@@ -156,6 +162,26 @@ final class Scan
                         $aloc = (int) $a['locations_id'];
                         if ($uloc > 0 && $aloc > 0 && $uloc !== $aloc && !($s['loc_tolerance'] && $this->data->locationsRelated($aloc, $uloc))) {
                             $this->add('location_mismatch', $type, $id, $user, $entity, $aloc . '>' . $uloc, ['asset_location' => $aloc, 'user_location' => $uloc]);
+                        }
+                    }
+                }
+                // Naming rules of the type.
+                if ($active) {
+                    foreach ($s['naming'] as $nr) {
+                        if (empty($nr['on']) || ($nr['itemtype'] ?? '') !== $type || (string) ($nr['pattern'] ?? '') === '') {
+                            continue;
+                        }
+                        $pattern = (string) $nr['pattern'];
+                        if (Naming::needsPerson($pattern) && ($user === 0 || !$this->data->userPresent($user))) {
+                            continue;
+                        }
+                        $values = Naming::values($user > 0 ? $this->data->user($user) : null, $this->data->locationShort((int) $a['locations_id']), (bool) $s['naming_plain']);
+                        $c      = Naming::check((string) $a['name'], $pattern, $values);
+                        if (!$c['ok']) {
+                            $this->add('naming', $type, $id, $user, $entity, $c['expected'] . '|' . (string) $a['name'], [
+                                'name' => (string) $a['name'], 'expected' => $c['expected'], 'exact' => $c['exact'] && !$c['missing'], 'missing' => $c['missing'], 'pattern' => $pattern,
+                            ]);
+                            break;
                         }
                     }
                 }
@@ -218,6 +244,9 @@ final class Scan
                 $linesWithSim[$line] = true;
             }
             $this->count($entity, 'sims');
+            if ($user > 0) {
+                $held[$user][] = 'Item_DeviceSimcard';
+            }
             if ($user > 0 && !$this->data->userPresent($user)) {
                 $this->add('departed', 'Item_DeviceSimcard', $id, $user, $entity, (string) $user, ['user' => $user]);
             }
@@ -239,11 +268,27 @@ final class Scan
             $entity = (int) $line['entities_id'];
             $user   = (int) $line['users_id'];
             $this->count($entity, 'lines');
+            if ($user > 0) {
+                $held[$user][] = 'Line';
+            }
             if ($user > 0 && !$this->data->userPresent($user)) {
                 $this->add('departed', 'Line', $id, $user, $entity, (string) $user, ['user' => $user]);
             }
             if (!isset($linesWithSim[$id])) {
                 $this->add('line_no_sim', 'Line', $id, $user, $entity, '', []);
+            }
+        }
+
+        // Accounts all closed in AccessLife, equipment still assigned in GLPI.
+        if ($held !== [] && Integrations::on('accesslife')) {
+            foreach (Integrations::accounts(array_keys($held)) as $user => $accounts) {
+                if (!$this->data->userPresent($user) || array_filter($accounts, static fn ($a) => $a['enabled']) !== []) {
+                    continue;
+                }
+                $u      = $this->data->user($user);
+                $counts = array_count_values($held[$user]);
+                ksort($counts);
+                $this->add('accounts_closed', 'User', $user, $user, (int) ($u['entities_id'] ?? 0), (string) \count($accounts), ['accounts' => \count($accounts), 'items' => $counts]);
             }
         }
 

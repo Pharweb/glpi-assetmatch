@@ -38,6 +38,8 @@ L’utilisateur vu par l’agent vient du champ « Contact » remonté par l’i
 | Matériel muet | Ordinateurs, téléphones inventoriés par l’agent | Moyenne | Poser le statut choisi pour le matériel muet |
 | Plusieurs matériels du même type | Personnes | Basse | — |
 | Même n° de série sur plusieurs fiches | Ordinateurs, téléphones | Haute | — |
+| Nom hors règle de nommage | Ordinateurs, téléphones | Basse | Renommer avec le nom attendu |
+| Comptes fermés, matériel encore attribué | Personnes (avec AccessLife) | Haute | — (checklist de récupération) |
 
 « Utilisateur réel différent » reste **sous surveillance** pendant le seuil réglé (30 jours par défaut) avant de s’ouvrir : un prêt de quelques jours ne déclenche rien.
 
@@ -62,6 +64,38 @@ Les réglages se font **par entité** (un client par entité). Une entité sans 
 - **Seuils** : types de matériel contrôlés, délai avant l’alerte « utilisateur réel différent », délai avant « matériel muet », nombre d’ordinateurs et de téléphones autorisés par personne, prise en compte des sous-lieux.
 - **Statuts de GLPI** : statuts du matériel en service (aucun : tous), statuts du matériel partagé (son utilisateur n’est pas contrôlé), statut posé sur le matériel à récupérer, statut posé sur le matériel muet.
 - **Alertes** : adresse qui reçoit, après chaque analyse, les nouvelles anomalies de gravité haute. Vide : aucun e-mail.
+
+## Matériel à récupérer
+
+Suivi › À récupérer liste les personnes parties (désactivées ou supprimées dans GLPI) et celles dont tous les comptes AccessLife sont fermés, avec tout ce qui est encore à leur nom. « Récupéré » retire l’utilisateur de l’élément dans GLPI et pose le statut choisi pour le matériel à récupérer ; « Tout récupéré » fait de même pour toute la personne. La checklist s’imprime.
+
+## Fiches de remise et de restitution
+
+Depuis la fiche d’une personne (ou l’onglet Recoupement de sa fiche utilisateur, ou la checklist de récupération), « Fiche de remise » et « Fiche de restitution » produisent un PDF à signer avec le matériel à son nom : ordinateurs, téléphones, cartes SIM et lignes, avec marque et modèle, n° de série et n° d’inventaire, et une colonne « État / remarques ».
+
+- Les éléments se cochent un par un ; la date et une remarque s’impriment sur la fiche.
+- Le PDF peut être gardé dans les documents de l’utilisateur dans GLPI.
+- Pour une restitution, une case retire en même temps l’utilisateur des éléments rendus.
+
+Configuration › Fiches de remise règle, par entité : logo (PNG ou JPEG), nom et adresse de l’organisation, couleur, titres et textes des deux fiches, libellés des signatures et pied de page. Les textes acceptent les variables `{person}`, `{date}`, `{organisation}`, `{entity}` (ou `{personne}`, `{entite}`). Deux boutons donnent un aperçu avant d’enregistrer.
+
+## Règles de nommage
+
+Dans Configuration › Règles et seuils, une règle de nommage fixe le nom attendu d’un type de matériel avec des variables : `{LASTNAME}` (nom de famille en majuscules), `{Lastname}`, `{lastname}`, `{FIRSTNAME}`, `{Firstname}`, `{firstname}`, `{F}` (initiale du prénom), `{LOGIN}`, `{login}`, `{LOCATION}` (lieu du matériel), `{N}` (un nombre), `{*}` (n’importe quoi). Équivalents en français : `{NOM}`, `{Nom}`, `{nom}`, `{PRENOM}`, `{Prenom}`, `{prenom}`, `{P}`, `{p}`, `{IDENTIFIANT}`, `{identifiant}`, `{LIEU}`.
+
+Exemples : `{NOM}` donne « DUPONT » ; `PC-{NOM}-{N}` accepte « PC-DUPONT-1 », « PC-DUPONT-2 »… Par défaut, les accents sont retirés et les espaces deviennent des tirets. Quand le nom attendu est unique (sans `{N}` ni `{*}`) et libre, l’anomalie propose « Renommer avec le nom attendu ».
+
+## Liens avec les autres plugins
+
+AssetMatch fonctionne seul. Quand ces plugins sont actifs, il lit leurs données sans jamais y écrire (Configuration › Intégrations permet de couper chaque lien) :
+
+| Plugin | Ce qu’il apporte |
+| --- | --- |
+| AccessLife | Comptes de la personne (Microsoft 365, Google Workspace, serveurs, Keycloak, GLPI) sur sa fiche ; règle « Comptes fermés, matériel encore attribué ». |
+| Annuaire | Services de la personne sur sa fiche. |
+| PlaceMap | Badge « Sur le plan » qui ouvre le plan du lieu centré sur le matériel. |
+| DeskPolicy | Conformité de chaque ordinateur aux stratégies des postes. |
+| Réservations (GLPI, ResaPlanner) | Le matériel ouvert aux réservations est traité comme partagé : pas d’anomalie « sans utilisateur ». |
 
 ## Droits
 

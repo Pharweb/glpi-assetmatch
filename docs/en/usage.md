@@ -38,6 +38,8 @@ The user seen by the agent comes from the “Contact” field sent by the invent
 | Silent asset | Computers, phones sent by the agent | Medium | Set the status chosen for silent assets |
 | Several assets of the same type | People | Low | — |
 | Same serial number on several forms | Computers, phones | High | — |
+| Name not following the naming rule | Computers, phones | Low | Rename to the expected name |
+| Accounts closed, equipment still assigned | People (with AccessLife) | High | — (recovery checklist) |
 
 “Real user different” stays **under watch** for the threshold set (30 days by default) before it opens: a loan of a few days raises nothing.
 
@@ -62,6 +64,38 @@ Settings are made **by entity** (one customer per entity). An entity without its
 - **Thresholds**: types of assets checked, delay before the “real user different” alert, delay before “silent asset”, number of computers and phones allowed per person, sub-locations counted as the same location.
 - **Statuses of GLPI**: statuses of the assets in use (none: all), statuses of the shared assets (their user is not checked), status set on the equipment to recover, status set on the silent assets.
 - **Alerts**: address that receives, after each analysis, the new anomalies of high severity. Empty: no e-mail.
+
+## Equipment to recover
+
+Follow-up › To recover lists the people who left (disabled or deleted in GLPI) and those whose AccessLife accounts are all closed, with everything still in their name. “Recovered” removes the user of the item in GLPI and sets the status chosen for the equipment to recover; “All recovered” does the same for the whole person. The checklist can be printed.
+
+## Handover and return forms
+
+From the page of a person (or the Reconciliation tab of their user form, or the recovery checklist), “Handover form” and “Return form” make a PDF to sign with the equipment in their name: computers, phones, SIM cards and lines, with make and model, serial number and inventory number, and a column “Condition / remarks”.
+
+- Items are ticked one by one; the date and a remark are printed on the form.
+- The PDF can be kept in the documents of the user in GLPI.
+- For a return, a box also removes the user of the items given back.
+
+Configuration › Handover forms sets, by entity: logo (PNG or JPEG), name and address of the organisation, colour, titles and texts of both forms, labels of the signatures and footer. The texts take the variables `{person}`, `{date}`, `{organisation}`, `{entity}`. Two buttons give a preview before saving.
+
+## Naming rules
+
+In Configuration › Rules and thresholds, a naming rule sets the expected name of a type of asset with variables: `{LASTNAME}` (last name in capitals), `{Lastname}`, `{lastname}`, `{FIRSTNAME}`, `{Firstname}`, `{firstname}`, `{F}` (initial of the first name), `{LOGIN}`, `{login}`, `{LOCATION}` (location of the asset), `{N}` (a number), `{*}` (anything). French aliases: `{NOM}`, `{Nom}`, `{nom}`, `{PRENOM}`, `{Prenom}`, `{prenom}`, `{P}`, `{p}`, `{IDENTIFIANT}`, `{identifiant}`, `{LIEU}`.
+
+Examples: `{LASTNAME}` gives “DUPONT”; `PC-{LASTNAME}-{N}` accepts “PC-DUPONT-1”, “PC-DUPONT-2”… By default, accents are removed and spaces become hyphens. When the expected name is a single one (no `{N}` or `{*}`) and free, the anomaly offers “Rename to the expected name”.
+
+## Links with the other plugins
+
+AssetMatch works alone. When these plugins are active, it reads their data and never writes in it (Configuration › Integrations turns each link off):
+
+| Plugin | What it brings |
+| --- | --- |
+| AccessLife | Accounts of the person (Microsoft 365, Google Workspace, servers, Keycloak, GLPI) on their page; rule “Accounts closed, equipment still assigned”. |
+| Annuaire | Services of the person on their page. |
+| PlaceMap | Badge “On the plan” that opens the plan of the location centred on the asset. |
+| DeskPolicy | Compliance of each computer with the workstation policies. |
+| Reservations (GLPI, ResaPlanner) | Assets open to reservations are treated as shared: no “without a user” anomaly. |
 
 ## Rights
 

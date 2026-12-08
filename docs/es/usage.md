@@ -38,6 +38,8 @@ El usuario visto por el agente procede del campo «Contacto» enviado por el inv
 | Equipo mudo | Ordenadores, teléfonos enviados por el agente | Media | Poner el estado elegido para los equipos mudos |
 | Varios equipos del mismo tipo | Personas | Baja | — |
 | Mismo n.º de serie en varias fichas | Ordenadores, teléfonos | Alta | — |
+| Nombre fuera de la regla de nombres | Ordenadores, teléfonos | Baja | Cambiar al nombre esperado |
+| Cuentas cerradas, material aún asignado | Personas (con AccessLife) | Alta | — (lista de recuperación) |
 
 «Usuario real distinto» queda **en observación** durante el umbral ajustado (30 días por defecto) antes de abrirse: un préstamo de pocos días no genera nada.
 
@@ -62,6 +64,38 @@ Los ajustes se hacen **por entidad** (un cliente por entidad). Una entidad sin a
 - **Umbrales**: tipos de equipos controlados, plazo antes de la alerta «usuario real distinto», plazo antes de «equipo mudo», número de ordenadores y teléfonos permitidos por persona, sublugares contados como el mismo lugar.
 - **Estados de GLPI**: estados de los equipos en uso (ninguno: todos), estados de los equipos compartidos (no se controla su usuario), estado puesto en el material por recuperar, estado puesto en los equipos mudos.
 - **Alertas**: dirección que recibe, tras cada análisis, las nuevas anomalías de gravedad alta. Vacío: sin correo.
+
+## Material por recuperar
+
+Seguimiento › Por recuperar lista las personas que se fueron (desactivadas o eliminadas en GLPI) y aquellas cuyas cuentas de AccessLife están todas cerradas, con todo lo que aún está a su nombre. «Recuperado» quita el usuario del elemento en GLPI y pone el estado elegido para el material por recuperar; «Todo recuperado» hace lo mismo para toda la persona. La lista se puede imprimir.
+
+## Actas de entrega y devolución
+
+Desde la ficha de una persona (o la pestaña Conciliación de su ficha de usuario, o la lista de recuperación), «Acta de entrega» y «Acta de devolución» crean un PDF para firmar con el material a su nombre: ordenadores, teléfonos, tarjetas SIM y líneas, con marca y modelo, n.º de serie y n.º de inventario, y una columna «Estado / observaciones».
+
+- Los elementos se marcan uno a uno; la fecha y una observación se imprimen en el acta.
+- El PDF puede guardarse en los documentos del usuario en GLPI.
+- Para una devolución, una casilla quita además el usuario de los elementos devueltos.
+
+Configuración › Actas de entrega ajusta, por entidad: logotipo (PNG o JPEG), nombre y dirección de la organización, color, títulos y textos de las dos actas, textos de las firmas y pie de página. Los textos admiten las variables `{person}`, `{date}`, `{organisation}`, `{entity}`. Dos botones dan una vista previa antes de guardar.
+
+## Reglas de nombres
+
+En Configuración › Reglas y umbrales, una regla de nombres fija el nombre esperado de un tipo de equipo con variables: `{LASTNAME}` (apellido en mayúsculas), `{Lastname}`, `{lastname}`, `{FIRSTNAME}`, `{Firstname}`, `{firstname}`, `{F}` (inicial del nombre), `{LOGIN}`, `{login}`, `{LOCATION}` (lugar del equipo), `{N}` (un número), `{*}` (cualquier cosa). Alias en francés: `{NOM}`, `{Nom}`, `{nom}`, `{PRENOM}`, `{Prenom}`, `{prenom}`, `{P}`, `{p}`, `{IDENTIFIANT}`, `{identifiant}`, `{LIEU}`.
+
+Ejemplos: `{LASTNAME}` da «DUPONT»; `PC-{LASTNAME}-{N}` acepta «PC-DUPONT-1», «PC-DUPONT-2»… Por defecto se quitan los acentos y los espacios se cambian por guiones. Cuando el nombre esperado es único (sin `{N}` ni `{*}`) y libre, la anomalía propone «Cambiar al nombre esperado».
+
+## Enlaces con los otros plugins
+
+AssetMatch funciona solo. Cuando estos plugins están activos, lee sus datos sin escribir nunca en ellos (Configuración › Integraciones permite cortar cada enlace):
+
+| Plugin | Qué aporta |
+| --- | --- |
+| AccessLife | Cuentas de la persona (Microsoft 365, Google Workspace, servidores, Keycloak, GLPI) en su ficha; regla «Cuentas cerradas, material aún asignado». |
+| Annuaire | Servicios de la persona en su ficha. |
+| PlaceMap | Distintivo «En el plano» que abre el plano del lugar centrado en el equipo. |
+| DeskPolicy | Conformidad de cada ordenador con las directivas de puestos. |
+| Reservas (GLPI, ResaPlanner) | Los equipos abiertos a reservas se tratan como compartidos: sin anomalía «sin usuario». |
 
 ## Derechos
 

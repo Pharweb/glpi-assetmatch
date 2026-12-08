@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.1.0\n"
+"Project-Id-Version: AssetMatch 0.2.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -14,7 +14,7 @@ msgid_plural "%1$d assets of type %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Assets.php src/Names.php src/Person.php
+#: src/Assets.php src/Forms.php src/Names.php src/Person.php src/Recovery.php
 #, php-format
 msgid "%1$s #%2$d"
 msgstr ""
@@ -24,10 +24,45 @@ msgstr ""
 msgid "%1$s (%2$d times)"
 msgstr ""
 
+#: src/Names.php
+#, php-format
+msgid "%d account disabled."
+msgid_plural "All %d accounts disabled."
+msgstr[0] ""
+msgstr[1] ""
+
 #: front/anomalies.php
 #, php-format
 msgid "%d anomaly processed."
 msgid_plural "%d anomalies processed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Names.php
+#, php-format
+msgid "%d computer"
+msgid_plural "%d computers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Forms.php
+#, php-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: front/followup.php
+#, php-format
+msgid "%d item marked as recovered."
+msgid_plural "%d items marked as recovered."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Names.php
+#, php-format
+msgid "%d line"
+msgid_plural "%d lines"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -42,6 +77,20 @@ msgstr[1] ""
 #, php-format
 msgid "%d person"
 msgid_plural "%d people"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Names.php
+#, php-format
+msgid "%d phone"
+msgid_plural "%d phones"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Names.php
+#, php-format
+msgid "%d SIM card"
+msgid_plural "%d SIM cards"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -75,6 +124,14 @@ msgstr ""
 
 #: src/Licence.php
 msgid "A licence key is needed to use this plugin."
+msgstr ""
+
+#: src/Settings.php
+msgid "A naming pattern is limited to 120 characters."
+msgstr ""
+
+#: src/Naming.php
+msgid "A number (one digit or more)"
 msgstr ""
 
 #: src/Rules.php
@@ -117,6 +174,26 @@ msgstr ""
 msgid "According to the profile"
 msgstr ""
 
+#: front/forms.php
+msgid "Accounting"
+msgstr ""
+
+#: templates/person_body.html.twig
+msgid "Accounts (AccessLife)"
+msgstr ""
+
+#: templates/followup.html.twig
+msgid "Accounts closed"
+msgstr ""
+
+#: src/Rules.php
+msgid "Accounts closed, equipment still assigned"
+msgstr ""
+
+#: src/Integrations.php
+msgid "Accounts of each person (Microsoft 365, Google Workspace, servers, Keycloak, GLPI) on their page, and the rule “accounts closed, equipment still assigned”."
+msgstr ""
+
 #: templates/followup.html.twig
 msgid "Action"
 msgstr ""
@@ -125,8 +202,12 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: templates/settings.html.twig
+#: templates/integrations.html.twig templates/settings.html.twig
 msgid "Active"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Address and contact"
 msgstr ""
 
 #: templates/dashboard.html.twig
@@ -143,6 +224,10 @@ msgstr ""
 
 #: src/Anomaly.php templates/anomalies.html.twig templates/assets.html.twig
 msgid "All"
+msgstr ""
+
+#: templates/followup.html.twig
+msgid "All recovered"
 msgstr ""
 
 #: templates/assets.html.twig
@@ -190,6 +275,10 @@ msgstr ""
 msgid "Anomaly not found."
 msgstr ""
 
+#: src/Naming.php
+msgid "Anything (any text, also empty)"
+msgstr ""
+
 #: templates/anomalies.html.twig
 msgid "Apply the correction of each selected anomaly in GLPI? Anomalies without a correction are left as they are."
 msgstr ""
@@ -215,6 +304,10 @@ msgstr ""
 msgid "Asset: %1$s — user: %2$s."
 msgstr ""
 
+#: templates/integrations.html.twig
+msgid "AssetMatch works alone. When one of these plugins is active, the reconciliation reads its data (never writes in it) to show more on the pages and to check more rules."
+msgstr ""
+
 #: src/Menu.php templates/assets.html.twig templates/dashboard.html.twig
 msgid "Assets"
 msgstr ""
@@ -225,6 +318,10 @@ msgstr ""
 
 #: templates/dashboard.html.twig
 msgid "Assets checked"
+msgstr ""
+
+#: src/Integrations.php
+msgid "Assets open to reservations, shown as shared: they are not expected to have a user."
 msgstr ""
 
 #: src/Rules.php
@@ -310,6 +407,10 @@ msgstr ""
 msgid "Closed %s"
 msgstr ""
 
+#: templates/forms.html.twig
+msgid "Colour"
+msgstr ""
+
 #: templates/dashboard.html.twig
 msgid "Complete"
 msgstr ""
@@ -318,7 +419,19 @@ msgstr ""
 msgid "Complete assets"
 msgstr ""
 
-#: src/Data.php
+#: src/Integrations.php
+msgid "Compliance of each computer with the workstation policies."
+msgstr ""
+
+#: templates/macros.html.twig
+msgid "Compliance pending"
+msgstr ""
+
+#: templates/macros.html.twig
+msgid "Compliant"
+msgstr ""
+
+#: front/forms.php src/Data.php
 msgid "Computer"
 msgstr ""
 
@@ -341,6 +454,10 @@ msgstr ""
 #: templates/dashboard.html.twig
 #, php-format
 msgid "Computers: %1$d, phones: %2$d"
+msgstr ""
+
+#: src/Forms.php
+msgid "Condition / remarks"
 msgstr ""
 
 #: src/Menu.php
@@ -375,7 +492,7 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
-#: templates/followup.html.twig
+#: src/Forms.php templates/followup.html.twig templates/form.html.twig
 msgid "Date"
 msgstr ""
 
@@ -392,6 +509,10 @@ msgstr ""
 msgid "Differs from the assigned user"
 msgstr ""
 
+#: templates/person_body.html.twig
+msgid "Disabled"
+msgstr ""
+
 #: templates/access.html.twig
 msgid "Disabled account"
 msgstr ""
@@ -404,16 +525,36 @@ msgstr ""
 msgid "E-mail address"
 msgstr ""
 
+#: templates/settings.html.twig
+msgid "Empty: no rule"
+msgstr ""
+
+#: templates/person_body.html.twig
+msgid "Enabled"
+msgstr ""
+
 #: templates/dashboard.html.twig
 msgid "Entity"
+msgstr ""
+
+#: src/Forms.php
+msgid "Equipment handover form"
 msgstr ""
 
 #: src/Rules.php
 msgid "Equipment of a person who left"
 msgstr ""
 
+#: src/Forms.php
+msgid "Equipment return form"
+msgstr ""
+
 #: templates/dashboard.html.twig
 msgid "Equipment to recover"
+msgstr ""
+
+#: src/Rules.php
+msgid "Every account of the person is disabled in AccessLife, but computers, phones, SIM cards or lines are still in their name in GLPI."
 msgstr ""
 
 #: templates/people.html.twig
@@ -426,6 +567,14 @@ msgstr ""
 
 #: templates/dashboard.html.twig
 msgid "Evolution"
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "Example"
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "Example computed for a person named Marie-Hélène Dupont, login mh.dupont, location Accueil. An empty pattern removes the rule; save to get new empty lines."
 msgstr ""
 
 #: src/Anomaly.php templates/anomalies.html.twig
@@ -456,6 +605,18 @@ msgstr ""
 msgid "Find the SIM card and place it in its device in GLPI."
 msgstr ""
 
+#: src/Naming.php
+msgid "First name in capitals"
+msgstr ""
+
+#: src/Naming.php
+msgid "First name in small letters"
+msgstr ""
+
+#: src/Naming.php
+msgid "First name, first letter in capital"
+msgstr ""
+
 #: templates/settings.html.twig
 msgid "Follow the parent again"
 msgstr ""
@@ -464,8 +625,24 @@ msgstr ""
 msgid "Follow-up"
 msgstr ""
 
+#: templates/forms.html.twig
+msgid "Footer"
+msgstr ""
+
+#: templates/form.html.twig
+msgid "For example: charger and bag given with the computer."
+msgstr ""
+
+#: src/Forms.php
+msgid "For the organisation"
+msgstr ""
+
 #: templates/followup.html.twig
 msgid "Found"
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "French aliases: {NOM}, {Nom}, {nom}, {PRENOM}, {Prenom}, {prenom}, {P}, {p}, {IDENTIFIANT}, {identifiant}, {LIEU}."
 msgstr ""
 
 #: templates/dashboard.html.twig
@@ -474,6 +651,10 @@ msgstr ""
 
 #: src/Rules.php
 msgid "Get back the asset that is no longer used, or set an exception for this person."
+msgstr ""
+
+#: src/Rules.php
+msgid "Get the equipment back with the checklist of the follow-up, or disable the person in GLPI."
 msgstr ""
 
 #: src/Rules.php
@@ -500,7 +681,7 @@ msgstr ""
 msgid "Given by"
 msgstr ""
 
-#: src/Fix.php
+#: src/Fix.php src/Recovery.php
 msgid "GLPI refused the change."
 msgstr ""
 
@@ -518,8 +699,41 @@ msgstr ""
 msgid "Guide"
 msgstr ""
 
+#: src/Forms.php
+msgid "handover"
+msgstr ""
+
+#: templates/form.html.twig
+msgid "Handover"
+msgstr ""
+
+#: templates/forms.html.twig
+#, php-format
+msgid "Handover and return forms of the entity %s: a PDF made from the page of a person, with the equipment in their name, to sign. Empty fields use the text shown in grey."
+msgstr ""
+
+#: src/Anomaly.php templates/person_body.html.twig
+msgid "Handover form"
+msgstr ""
+
+#: src/Menu.php
+msgid "Handover forms"
+msgstr ""
+
+#: front/forms.php
+msgid "Head office"
+msgstr ""
+
 #: src/Rules.php
 msgid "High"
+msgstr ""
+
+#: src/Forms.php
+msgid "I, the undersigned {person}, acknowledge that on {date} I received the equipment listed below, in working order, made available by {organisation} for my work. I undertake to take care of it, not to give or lend it to anyone, to report at once any failure, loss or theft, and to give it back at the end of my assignment or on request."
+msgstr ""
+
+#: src/Forms.php
+msgid "I, the undersigned {person}, give back on {date} to {organisation} the equipment listed below that had been entrusted to me. The condition of each item is noted jointly; any reservation is written in the column “Condition / remarks”."
 msgstr ""
 
 #: templates/anomalies.html.twig
@@ -564,13 +778,46 @@ msgstr ""
 msgid "In their name"
 msgstr ""
 
+#: src/Naming.php
+msgid "Initial of the first name, in capital"
+msgstr ""
+
+#: src/Naming.php
+msgid "Initial of the first name, in small letter"
+msgstr ""
+
+#: src/Menu.php
+msgid "Integrations"
+msgstr ""
+
+#: front/integrations.php
+msgid "Integrations saved. They apply from the next analysis."
+msgstr ""
+
+#: src/Forms.php templates/form.html.twig
+msgid "Inventory no."
+msgstr ""
+
 #: templates/person_body.html.twig
 #, php-format
 msgid "Inventory: %s"
 msgstr ""
 
-#: templates/anomalies.html.twig templates/followup.html.twig
+#: src/Forms.php templates/anomalies.html.twig templates/followup.html.twig templates/form.html.twig
 msgid "Item"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Keep each PDF in the documents of the user (ticked by default)"
+msgstr ""
+
+#: templates/form.html.twig
+msgid "Keep the PDF in the documents of the user in GLPI"
+msgstr ""
+
+#: src/Names.php
+#, php-format
+msgid "Kept in the documents (#%d)"
 msgstr ""
 
 #: src/Licence.php
@@ -579,6 +826,10 @@ msgstr ""
 
 #: src/Licence.php
 msgid "Key revoked."
+msgstr ""
+
+#: templates/form.html.twig
+msgid "Kind of form"
 msgstr ""
 
 #: src/Guide.php
@@ -604,11 +855,23 @@ msgstr ""
 msgid "Last inventory: %s."
 msgstr ""
 
+#: src/Naming.php
+msgid "Last name in capitals"
+msgstr ""
+
+#: src/Naming.php
+msgid "Last name in small letters"
+msgstr ""
+
+#: src/Naming.php
+msgid "Last name, first letter in capital"
+msgstr ""
+
 #: templates/assets.html.twig
 msgid "left"
 msgstr ""
 
-#: templates/people.html.twig templates/person_body.html.twig
+#: templates/followup.html.twig templates/people.html.twig templates/person_body.html.twig
 msgid "Left (disabled or deleted)"
 msgstr ""
 
@@ -636,7 +899,7 @@ msgstr ""
 msgid "Licence key"
 msgstr ""
 
-#: src/Data.php
+#: front/forms.php src/Data.php
 msgid "Line"
 msgstr ""
 
@@ -665,7 +928,11 @@ msgstr ""
 msgid "Link the SIM card to its line in the components of the device."
 msgstr ""
 
-#: templates/assets.html.twig templates/people.html.twig
+#: src/Integrations.php
+msgid "Link to the place of each asset on the plan of its location."
+msgstr ""
+
+#: src/Forms.php templates/assets.html.twig templates/people.html.twig
 msgid "Location"
 msgstr ""
 
@@ -682,8 +949,28 @@ msgstr ""
 msgid "Location: %1$s → %2$s"
 msgstr ""
 
+#: src/Naming.php
+msgid "Login in capitals"
+msgstr ""
+
+#: src/Naming.php
+msgid "Login in small letters"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Logo"
+msgstr ""
+
 #: src/Rules.php
 msgid "Low"
+msgstr ""
+
+#: src/Forms.php templates/form.html.twig
+msgid "Make and model"
+msgstr ""
+
+#: templates/form.html.twig
+msgid "Make the PDF"
 msgstr ""
 
 #: templates/access.html.twig
@@ -694,6 +981,10 @@ msgstr ""
 msgid "Manual"
 msgstr ""
 
+#: templates/followup.html.twig
+msgid "Mark every item of this person as recovered? Their user is removed in GLPI."
+msgstr ""
+
 #: src/Rules.php
 msgid "Medium"
 msgstr ""
@@ -702,12 +993,55 @@ msgstr ""
 msgid "Merge or delete the duplicate form in GLPI."
 msgstr ""
 
+#: src/Forms.php
+msgid "Name"
+msgstr ""
+
+#: src/Rules.php
+msgid "Name not following the naming rule"
+msgstr ""
+
+#: src/Naming.php
+msgid "Name of the location of the asset, in capitals"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Name of the organisation"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Name of the organisation — title"
+msgstr ""
+
 #: templates/people.html.twig
 msgid "Name or login"
 msgstr ""
 
+#: src/Names.php
+#, php-format
+msgid "Name “%1$s”, expected “%2$s” (rule %3$s)."
+msgstr ""
+
+#: src/Names.php
+#, php-format
+msgid "Name “%1$s”: the rule %2$s cannot be checked, a value is missing on the user or the location."
+msgstr ""
+
 #: templates/assets.html.twig
 msgid "Name, serial number, user, session"
+msgstr ""
+
+#: src/Names.php
+#, php-format
+msgid "Name: %1$s → %2$s"
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "Names without accents, spaces turned into hyphens"
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "Naming rules"
 msgstr ""
 
 #: templates/access.html.twig
@@ -716,6 +1050,10 @@ msgstr ""
 
 #: templates/access.html.twig
 msgid "No access given by person"
+msgstr ""
+
+#: templates/person_body.html.twig
+msgid "No account linked to this person in AccessLife."
 msgstr ""
 
 #: templates/followup.html.twig
@@ -758,6 +1096,14 @@ msgstr ""
 msgid "No documentation found."
 msgstr ""
 
+#: templates/form.html.twig
+msgid "No equipment in the name of this person in GLPI. Assign it first (user of the computer, phone, SIM card or line), then come back."
+msgstr ""
+
+#: src/Forms.php
+msgid "No equipment."
+msgstr ""
+
 #: templates/followup.html.twig
 msgid "No exception."
 msgstr ""
@@ -782,12 +1128,20 @@ msgstr ""
 msgid "No line."
 msgstr ""
 
+#: templates/forms.html.twig
+msgid "No logo"
+msgstr ""
+
 #: templates/item_tab.html.twig
 msgid "no matching GLPI user"
 msgstr ""
 
 #: templates/dashboard.html.twig
 msgid "No open anomaly."
+msgstr ""
+
+#: templates/followup.html.twig
+msgid "No person who left still has equipment in their name."
 msgstr ""
 
 #: templates/person_body.html.twig
@@ -818,12 +1172,28 @@ msgstr ""
 msgid "None selected: every status. Assets in stock or out of use are not expected to have a user."
 msgstr ""
 
+#: templates/macros.html.twig
+msgid "Not compliant"
+msgstr ""
+
+#: templates/integrations.html.twig
+msgid "Not installed"
+msgstr ""
+
+#: templates/followup.html.twig
+msgid "Nothing to recover."
+msgstr ""
+
 #: templates/item_tab.html.twig
 msgid "Nothing to report at the last analysis."
 msgstr ""
 
 #: templates/person_body.html.twig
 msgid "Nothing to report."
+msgstr ""
+
+#: templates/macros.html.twig
+msgid "On the plan"
 msgstr ""
 
 #: templates/settings.html.twig
@@ -862,8 +1232,20 @@ msgstr ""
 msgid "Open the configuration"
 msgstr ""
 
+#: templates/macros.html.twig
+msgid "Open to reservations: shared, not expected to have a user"
+msgstr ""
+
 #: src/Anomaly.php
 msgid "Opened again"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Organisation"
+msgstr ""
+
+#: templates/person_body.html.twig
+msgid "Page of the person"
 msgstr ""
 
 #: templates/macros.html.twig
@@ -874,23 +1256,31 @@ msgstr ""
 msgid "Pages of the guide"
 msgstr ""
 
+#: templates/settings.html.twig
+msgid "Pattern"
+msgstr ""
+
 #: src/Menu.php src/Rules.php templates/people.html.twig
 msgid "People"
+msgstr ""
+
+#: templates/followup.html.twig
+msgid "People who left (disabled or deleted in GLPI) or whose accounts are all closed, with what is still in their name."
 msgstr ""
 
 #: templates/dashboard.html.twig
 msgid "Period"
 msgstr ""
 
-#: src/Anomaly.php src/Data.php templates/access.html.twig templates/anomalies.html.twig templates/followup.html.twig templates/people.html.twig
+#: src/Anomaly.php src/Data.php src/Forms.php templates/access.html.twig templates/anomalies.html.twig templates/followup.html.twig templates/people.html.twig
 msgid "Person"
 msgstr ""
 
-#: front/person.php
+#: front/form.php front/person.php
 msgid "Person not found in the active entities."
 msgstr ""
 
-#: src/Data.php
+#: front/forms.php src/Data.php
 msgid "Phone"
 msgstr ""
 
@@ -900,6 +1290,22 @@ msgstr ""
 
 #: templates/settings.html.twig
 msgid "Phones allowed per person"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "PNG or JPEG, 1 MB at most; shown 18 mm high."
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Preview the handover form"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Preview the return form"
+msgstr ""
+
+#: templates/followup.html.twig
+msgid "Print the checklist"
 msgstr ""
 
 #: templates/access.html.twig
@@ -922,6 +1328,23 @@ msgstr ""
 msgid "Reconciliation"
 msgstr ""
 
+#: src/Anomaly.php templates/followup.html.twig
+msgid "Recovered"
+msgstr ""
+
+#: src/Forms.php
+#, php-format
+msgid "Reference %1$s — %2$s"
+msgstr ""
+
+#: src/Forms.php
+msgid "Remarks"
+msgstr ""
+
+#: templates/form.html.twig
+msgid "Remarks (printed on the form)"
+msgstr ""
+
 #: templates/followup.html.twig
 msgid "Remove"
 msgstr ""
@@ -939,12 +1362,44 @@ msgstr ""
 msgid "Remove the assignment (status “to recover”)"
 msgstr ""
 
+#: templates/forms.html.twig
+msgid "Remove the logo"
+msgstr ""
+
 #: templates/settings.html.twig
 msgid "Remove the settings of this entity? It will follow its parent again."
 msgstr ""
 
+#: templates/form.html.twig
+msgid "Remove the user of the returned items in GLPI (status “to recover” if set)"
+msgstr ""
+
+#: src/Rules.php
+msgid "Rename the asset as the rule says, or check its user."
+msgstr ""
+
+#: src/Rules.php
+msgid "Rename to the expected name"
+msgstr ""
+
+#: templates/macros.html.twig
+msgid "Reservable"
+msgstr ""
+
 #: src/Anomaly.php
 msgid "Resolved"
+msgstr ""
+
+#: src/Forms.php
+msgid "return"
+msgstr ""
+
+#: templates/form.html.twig
+msgid "Return"
+msgstr ""
+
+#: src/Anomaly.php templates/followup.html.twig templates/person_body.html.twig
+msgid "Return form"
 msgstr ""
 
 #: templates/anomalies.html.twig templates/followup.html.twig templates/settings.html.twig
@@ -967,7 +1422,7 @@ msgstr ""
 msgid "Same serial number on several forms"
 msgstr ""
 
-#: templates/access.html.twig templates/settings.html.twig
+#: templates/access.html.twig templates/forms.html.twig templates/integrations.html.twig templates/settings.html.twig
 msgid "Save"
 msgstr ""
 
@@ -984,6 +1439,10 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
+#: templates/macros.html.twig
+msgid "See its place on the plan"
+msgstr ""
+
 #: templates/access.html.twig
 msgid "see the dashboard, the people, the assets, the anomalies, the follow-up and the tabs on the forms."
 msgstr ""
@@ -992,11 +1451,11 @@ msgstr ""
 msgid "Seen by the agent"
 msgstr ""
 
-#: templates/anomalies.html.twig
+#: templates/anomalies.html.twig templates/form.html.twig
 msgid "Select"
 msgstr ""
 
-#: templates/anomalies.html.twig
+#: templates/anomalies.html.twig templates/form.html.twig
 msgid "Select all"
 msgstr ""
 
@@ -1008,12 +1467,24 @@ msgstr ""
 msgid "Send the new high anomalies to"
 msgstr ""
 
+#: src/Forms.php templates/form.html.twig
+msgid "Serial number"
+msgstr ""
+
 #: src/Names.php
 #, php-format
 msgid "Serial number %1$s on %2$d form."
 msgid_plural "Serial number %1$s on %2$d forms."
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/Integrations.php
+msgid "Server (local accounts)"
+msgstr ""
+
+#: src/Integrations.php
+msgid "Services of each person on their page."
+msgstr ""
 
 #: src/Names.php
 #, php-format
@@ -1041,6 +1512,10 @@ msgstr ""
 msgid "Settings of the entity %s. Its sub-entities without their own settings follow them."
 msgstr ""
 
+#: front/forms.php
+msgid "Settings of the forms saved."
+msgstr ""
+
 #: front/settings.php
 msgid "Settings saved. They apply from the next analysis."
 msgstr ""
@@ -1065,6 +1540,18 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
+#: src/Forms.php
+msgid "Signature"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Signature of the organisation"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Signature of the person"
+msgstr ""
+
 #: templates/assets.html.twig
 msgid "Silent"
 msgstr ""
@@ -1081,17 +1568,17 @@ msgstr ""
 msgid "Silent assets"
 msgstr ""
 
-#: src/Names.php src/Person.php
+#: src/Names.php src/Person.php src/Recovery.php
 #, php-format
 msgid "SIM #%d"
 msgstr ""
 
-#: src/Names.php
+#: src/Names.php src/Recovery.php
 #, php-format
 msgid "SIM %s"
 msgstr ""
 
-#: src/Data.php
+#: front/forms.php src/Data.php src/Forms.php
 msgid "SIM card"
 msgstr ""
 
@@ -1153,8 +1640,25 @@ msgstr ""
 msgid "Statuses of the shared assets"
 msgstr ""
 
+#: src/Names.php
+#, php-format
+msgid "Still assigned: %s."
+msgstr ""
+
 #: templates/dashboard.html.twig
 msgid "Still in the name of people who left"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Text of the handover form"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Text of the return form"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Texts and signatures"
 msgstr ""
 
 #: src/Settings.php
@@ -1173,6 +1677,10 @@ msgstr ""
 msgid "The asset is in another location than the one of its user."
 msgstr ""
 
+#: src/Settings.php
+msgid "The colour must be written #RRGGBB."
+msgstr ""
+
 #: src/Fix.php
 msgid "The detected user is no longer active."
 msgstr ""
@@ -1187,6 +1695,10 @@ msgstr ""
 msgid "The entity %s uses the default settings. Saving gives it its own settings."
 msgstr ""
 
+#: src/Fix.php
+msgid "The expected name is not a single one: rename the asset by hand."
+msgstr ""
+
 #: templates/dashboard.html.twig
 msgid "The graph fills in with the daily analyses."
 msgstr ""
@@ -1195,7 +1707,7 @@ msgstr ""
 msgid "The inventory agent sees another person logged on than the user assigned in GLPI, for longer than the threshold."
 msgstr ""
 
-#: src/Fix.php
+#: src/Fix.php src/Recovery.php
 msgid "The item no longer exists."
 msgstr ""
 
@@ -1218,8 +1730,41 @@ msgstr ""
 msgid "The licence server has not answered for more than %d days: the plugin is stopped until the next successful check."
 msgstr ""
 
+#: front/forms.php
+msgid "The logo could not be saved."
+msgstr ""
+
+#: front/forms.php
+msgid "The logo must be a PNG or JPEG image of 1 MB at most."
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "The name each asset should have, written with variables. An asset whose name does not follow the rule of its type becomes an anomaly “Name not following the naming rule”; when the expected name is a single one, it can be renamed in one click."
+msgstr ""
+
+#: src/Rules.php
+msgid "The name of the asset does not follow the naming rule set for its type, for example the last name of its user in capitals."
+msgstr ""
+
+#: src/Fix.php
+#, php-format
+msgid "The name “%s” is already used by another asset of this type: add {N} to the rule, or rename by hand."
+msgstr ""
+
+#: front/form.php
+msgid "The PDF could not be kept in the documents of GLPI (right to create documents?)."
+msgstr ""
+
+#: src/Forms.php
+msgid "The person"
+msgstr ""
+
 #: src/Rules.php
 msgid "The SIM card of a phone is linked to a line whose user is not the user of the phone."
+msgstr ""
+
+#: templates/form.html.twig
+msgid "The texts, the logo and the signatures are set in Configuration › Handover forms."
 msgstr ""
 
 #: src/Anomaly.php
@@ -1280,7 +1825,19 @@ msgstr ""
 msgid "Ticket created"
 msgstr ""
 
-#: templates/anomalies.html.twig templates/assets.html.twig
+#: templates/forms.html.twig
+msgid "Title of the handover form"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Title of the return form"
+msgstr ""
+
+#: templates/followup.html.twig
+msgid "To recover"
+msgstr ""
+
+#: src/Forms.php templates/anomalies.html.twig templates/assets.html.twig templates/settings.html.twig
 msgid "Type"
 msgstr ""
 
@@ -1309,7 +1866,7 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-#: front/anomalies.php
+#: front/anomalies.php src/Recovery.php
 msgid "Unknown action."
 msgstr ""
 
@@ -1328,6 +1885,10 @@ msgstr ""
 #: src/Licence.php
 #, php-format
 msgid "Updates and support until %s."
+msgstr ""
+
+#: templates/integrations.html.twig
+msgid "Use it"
 msgstr ""
 
 #: templates/person_body.html.twig
@@ -1361,6 +1922,14 @@ msgstr ""
 msgid "User: %1$s → %2$s"
 msgstr ""
 
+#: templates/settings.html.twig
+msgid "Variables"
+msgstr ""
+
+#: templates/forms.html.twig
+msgid "Variables: {person}, {date}, {organisation}, {entity}."
+msgstr ""
+
 #: templates/dashboard.html.twig
 msgid "Warranties ending"
 msgstr ""
@@ -1371,6 +1940,11 @@ msgstr ""
 
 #: src/Anomaly.php
 msgid "Why"
+msgstr ""
+
+#: templates/settings.html.twig
+#, php-format
+msgid "With %s"
 msgstr ""
 
 #: templates/assets.html.twig templates/people.html.twig
@@ -1401,11 +1975,16 @@ msgstr ""
 msgid "Without location"
 msgstr ""
 
+#: templates/macros.html.twig
+#, php-format
+msgid "Workstation policies: %1$d compliant, %2$d not compliant, %3$d pending"
+msgstr ""
+
 #: templates/access.html.twig
 msgid "Write"
 msgstr ""
 
-#: src/Fix.php
+#: src/Fix.php src/Recovery.php
 msgid "You cannot change this item in GLPI."
 msgstr ""
 
@@ -1423,5 +2002,9 @@ msgstr ""
 
 #: templates/followup.html.twig
 msgid "“Corrected”: changed from the plugin. “Resolved”: no longer found by the analysis."
+msgstr ""
+
+#: templates/followup.html.twig
+msgid "“Recovered” removes the user of the item in GLPI and sets the status chosen for the equipment to recover, if one is set in the configuration."
 msgstr ""
 

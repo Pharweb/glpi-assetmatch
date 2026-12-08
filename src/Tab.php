@@ -102,6 +102,9 @@ class Tab extends CommonGLPI
                 'det_url'  => $det > 0 ? $web . '/front/person.php?id=' . $det : '',
                 'contact'  => (string) ($item->fields['contact'] ?? ''),
                 'differs'  => $user > 0 && $det > 0 && $user !== $det,
+                'plan_url' => Integrations::planLinks($item::class, [(int) $item->getID()])[(int) $item->getID()] ?? '',
+                'reservable' => Integrations::reservable($item::class, [(int) $item->getID()]) !== [],
+                'compliance' => $item instanceof \Computer ? (Integrations::compliance([(int) $item->getID()])[(int) $item->getID()] ?? null) : null,
             ];
         }
         \Glpi\Application\View\TemplateRenderer::getInstance()->display('@assetmatch/item_tab.html.twig', [

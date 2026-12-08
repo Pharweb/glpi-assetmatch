@@ -26,13 +26,70 @@
  #}
 
 {# Follow-up: journal of the actions, closed anomalies, exceptions. #}
-{% set tabs = {'actions': [__('Actions', 'assetmatch'), 'ti ti-list-check'], 'closed': [__('Corrected or resolved', 'assetmatch'), 'ti ti-circle-check'], 'exceptions': [__('Exceptions', 'assetmatch'), 'ti ti-shield-off']} %}
+{% set tabs = {'recover': [__('To recover', 'assetmatch'), 'ti ti-package-import'], 'actions': [__('Actions', 'assetmatch'), 'ti ti-list-check'], 'closed': [__('Corrected or resolved', 'assetmatch'), 'ti ti-circle-check'], 'exceptions': [__('Exceptions', 'assetmatch'), 'ti ti-shield-off']} %}
 <ul class="nav nav-pills mb-3">
    {% for k, t in tabs %}
       <li class="nav-item"><a class="nav-link {{ tab == k ? 'active' : '' }}" href="{{ action }}?tab={{ k }}"{% if tab == k %} aria-current="page"{% endif %}><i class="{{ t[1] }} me-1" aria-hidden="true"></i>{{ t[0] }}</a></li>
    {% endfor %}
 </ul>
 
+{% if tab == 'recover' %}
+   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <div class="text-secondary me-auto">{{ __('People who left (disabled or deleted in GLPI) or whose accounts are all closed, with what is still in their name.', 'assetmatch') }}</div>
+      {% if recover is not empty %}<button type="button" class="btn btn-outline-secondary d-print-none" onclick="window.print();"><i class="ti ti-printer me-1" aria-hidden="true"></i>{{ __('Print the checklist', 'assetmatch') }}</button>{% endif %}
+   </div>
+   {% if recover is empty %}
+      <div class="card"><div class="empty">
+         <div class="empty-icon"><i class="ti ti-circle-check text-green" style="font-size: 3rem" aria-hidden="true"></i></div>
+         <p class="empty-title">{{ __('Nothing to recover.', 'assetmatch') }}</p>
+         <p class="empty-subtitle text-secondary">{{ __('No person who left still has equipment in their name.', 'assetmatch') }}</p>
+      </div></div>
+   {% else %}
+      <div class="row row-cards am-recover">
+         {% for p in recover %}
+            <div class="col-lg-6">
+               <div class="card h-100">
+                  <div class="card-header">
+                     <div class="flex-grow-1">
+                        <h3 class="card-title"><a href="{{ p.url }}">{{ p.name }}</a></h3>
+                        <div class="small text-secondary">{{ p.login }}{% if p.location %} · {{ p.location }}{% endif %}</div>
+                     </div>
+                     <span class="badge {{ p.why == 'left' ? 'bg-red-lt' : 'bg-orange-lt' }}">{{ p.why == 'left' ? __('Left (disabled or deleted)', 'assetmatch') : __('Accounts closed', 'assetmatch') }}</span>
+                  </div>
+                  <div class="list-group list-group-flush">
+                     {% for i in p.items %}
+                        <div class="list-group-item d-flex align-items-center gap-2">
+                           <span class="am-box d-none d-print-inline-block" aria-hidden="true"></span>
+                           <i class="{{ i.type_icon }} text-secondary" title="{{ i.type_name }}" aria-hidden="true"></i>
+                           <div class="flex-grow-1">
+                              {% if i.url %}<a href="{{ i.url }}">{{ i.name }}</a>{% else %}{{ i.name }}{% endif %}
+                              <div class="small text-secondary">{{ i.type_name }}{% if i.extra %} · {{ i.extra }}{% endif %}</div>
+                           </div>
+                           {% if can_edit %}
+                              <form method="post" action="{{ action }}" class="d-print-none"><input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                                 <button type="submit" name="recover" value="{{ i.itemtype }}:{{ i.id }}" class="btn btn-sm btn-outline-success"><i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Recovered', 'assetmatch') }}</button>
+                              </form>
+                           {% endif %}
+                        </div>
+                     {% endfor %}
+                  </div>
+                  {% if can_edit %}
+                     <div class="card-footer d-print-none d-flex flex-wrap gap-2 justify-content-end">
+                        <a href="{{ web }}/front/form.php?id={{ p.id }}&kind=out" class="btn btn-sm btn-outline-primary"><i class="ti ti-file-type-pdf me-1" aria-hidden="true"></i>{{ __('Return form', 'assetmatch') }}</a>
+                        {% if p.items|length > 1 %}
+                        <form method="post" action="{{ action }}"><input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                           <button type="submit" name="recover" value="user:{{ p.id }}" class="btn btn-sm btn-success" onclick="return confirm({{ __('Mark every item of this person as recovered? Their user is removed in GLPI.', 'assetmatch')|json_encode|e('html_attr') }});"><i class="ti ti-checks me-1" aria-hidden="true"></i>{{ __('All recovered', 'assetmatch') }}</button>
+                        </form>
+                        {% endif %}
+                     </div>
+                  {% endif %}
+               </div>
+            </div>
+         {% endfor %}
+      </div>
+      <div class="small text-secondary mt-2">{{ __('“Recovered” removes the user of the item in GLPI and sets the status chosen for the equipment to recover, if one is set in the configuration.', 'assetmatch') }}</div>
+   {% endif %}
+{% else %}
 <div class="card">
    {% if tab == 'actions' %}
       {% if actions is empty %}
@@ -102,3 +159,4 @@
       {% endif %}
    {% endif %}
 </div>
+{% endif %}

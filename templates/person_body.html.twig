@@ -34,10 +34,11 @@
          <div class="flex-grow-1" style="min-width: 12rem">
             <a href="{{ a.url }}" class="fw-bold">{{ a.name }}</a>
             {% if a.serial %}<span class="small text-secondary ms-1">{{ a.serial }}</span>{% endif %}
-            <div class="small">
+            <div class="small d-flex flex-wrap gap-1 mt-1">
                {% if a.assigned and a.used %}<span class="badge bg-green-lt">{{ __('Assigned and used', 'assetmatch') }}</span>
                {% elseif a.assigned %}<span class="badge bg-azure-lt">{{ __('Assigned', 'assetmatch') }}</span>{% if a.detected %} <span class="badge bg-orange-lt">{{ __('Used by %s', 'assetmatch')|format(a.detected) }}</span>{% endif %}
                {% else %}<span class="badge bg-orange-lt">{{ __('Used, not assigned', 'assetmatch') }}</span>{% if a.owner %} <span class="badge bg-secondary-lt">{{ __('Assigned to %s', 'assetmatch')|format(a.owner) }}</span>{% endif %}{% endif %}
+               {{ m.links(a) }}
             </div>
          </div>
          <div class="small text-secondary text-end">
@@ -57,10 +58,21 @@
          <div class="flex-grow-1">
             <h2 class="m-0">{{ p.name }}</h2>
             <div class="text-secondary">{{ p.login }}{% if p.location %} · {{ p.location }}{% endif %}{% if p.groups %} · {{ p.groups|join(', ') }}{% endif %}</div>
+            {% if p.services %}<div class="d-flex flex-wrap gap-1 mt-1">{% for s in p.services %}<span class="badge bg-teal-lt">{{ s }}</span>{% endfor %}</div>{% endif %}
          </div>
          {% if not p.present %}<span class="badge bg-red-lt fs-5">{{ __('Left (disabled or deleted)', 'assetmatch') }}</span>{% endif %}
-         <a href="{{ p.user_url }}" class="btn btn-outline-secondary"><i class="ti ti-id me-1" aria-hidden="true"></i>{{ __('User form', 'assetmatch') }}</a>
+         <div class="d-flex flex-wrap gap-2">
+            <a href="{{ web }}/front/form.php?id={{ p.id }}&kind=in" class="btn btn-outline-primary"><i class="ti ti-package-export me-1" aria-hidden="true"></i>{{ __('Handover form', 'assetmatch') }}</a>
+            <a href="{{ web }}/front/form.php?id={{ p.id }}&kind=out" class="btn btn-outline-primary"><i class="ti ti-package-import me-1" aria-hidden="true"></i>{{ __('Return form', 'assetmatch') }}</a>
+            <a href="{{ p.user_url }}" class="btn btn-outline-secondary"><i class="ti ti-id me-1" aria-hidden="true"></i>{{ __('User form', 'assetmatch') }}</a>
+         </div>
       </div>
+   </div>
+{% else %}
+   <div class="d-flex flex-wrap gap-2 mb-3">
+      <a href="{{ web }}/front/person.php?id={{ p.id }}" class="btn btn-sm btn-outline-secondary"><i class="ti ti-arrows-exchange me-1" aria-hidden="true"></i>{{ __('Page of the person', 'assetmatch') }}</a>
+      <a href="{{ web }}/front/form.php?id={{ p.id }}&kind=in" class="btn btn-sm btn-outline-primary"><i class="ti ti-package-export me-1" aria-hidden="true"></i>{{ __('Handover form', 'assetmatch') }}</a>
+      <a href="{{ web }}/front/form.php?id={{ p.id }}&kind=out" class="btn btn-sm btn-outline-primary"><i class="ti ti-package-import me-1" aria-hidden="true"></i>{{ __('Return form', 'assetmatch') }}</a>
    </div>
 {% endif %}
 
@@ -113,6 +125,24 @@
          {% endif %}
       </div>
    </div>
+   {% if p.accounts is not null %}
+      <div class="col-12">
+         <div class="card">
+            <div class="card-header"><h3 class="card-title"><i class="ti ti-key me-2" aria-hidden="true"></i>{{ __('Accounts (AccessLife)', 'assetmatch') }}</h3><span class="badge bg-secondary-lt ms-2">{{ p.accounts|length }}</span></div>
+            {% if p.accounts is empty %}<div class="card-body text-secondary">{{ __('No account linked to this person in AccessLife.', 'assetmatch') }}</div>{% else %}
+               <div class="list-group list-group-flush am-accounts">
+                  {% for a in p.accounts %}
+                     <div class="list-group-item d-flex flex-wrap gap-2 align-items-center">
+                        <span class="badge bg-azure-lt am-acc-type">{{ a.type_name }}</span>
+                        <div class="flex-grow-1">{% if a.url %}<a href="{{ a.url }}">{{ a.login }}</a>{% else %}{{ a.login }}{% endif %}{% if a.connection %} <span class="small text-secondary">· {{ a.connection }}</span>{% endif %}</div>
+                        <span class="badge {{ a.enabled ? 'bg-green-lt' : 'bg-red-lt' }}">{{ a.enabled ? __('Enabled', 'assetmatch') : __('Disabled', 'assetmatch') }}</span>
+                     </div>
+                  {% endfor %}
+               </div>
+            {% endif %}
+         </div>
+      </div>
+   {% endif %}
 </div>
 
 <div class="card mb-3">

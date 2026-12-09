@@ -6,6 +6,14 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.10.1
+  date: 2026-12-09
+  fixed:
+    fr:
+      - "L’export CSV des statuts à poser donne le bon motif pour le matériel sorti du parc."
+    en:
+      - "The CSV export of the statuses to set gives the right reason for the assets out of the inventory."
+
 - version: 0.10.0
   date: 2026-12-09
   new:

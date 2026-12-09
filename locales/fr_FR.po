@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.10.0\n"
+"Project-Id-Version: AssetMatch 0.10.1\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2351,7 +2351,7 @@ msgstr "Autre piste"
 msgid "Out of service but inventoried"
 msgstr "Hors service mais inventorié"
 
-#: templates/proposals.html.twig
+#: front/export.php templates/proposals.html.twig
 #, php-format
 msgid "Out of service, no inventory for %d years"
 msgstr "Hors service, sans inventaire depuis %d ans"

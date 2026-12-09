@@ -66,10 +66,12 @@ Eine „ausgeschiedene“ Person ist ein deaktivierter oder gelöschter GLPI-Ben
 
 ## Aktionen auf einer Anomalie
 
+Ohne Filter beginnt die Seite Anomalien mit einer Sortieransicht: eine Karte pro Regel, mit der Zahl der offenen Anomalien, den in den letzten 7 Tagen gefundenen und einer einzigen Schaltfläche. „Die N korrigieren“, wenn alle eine automatische Korrektur haben (mit Bestätigung), „Bearbeiten“, wenn nur ein Teil eine hat, „Ansehen“, wenn die Regel keine Korrektur hat. Darüber fasst eine Zeile die letzten 7 Tage zusammen: behobene Anomalien, ausgeführte Aktionen, neue Anomalien. Der Schalter „Neu“ zeigt nur die in den letzten 7 Tagen gefundenen Anomalien. In der Liste hat jede Zeile eine einzige sichtbare Schaltfläche, „Korrigieren“; die anderen Aktionen sind im Menü „⋯“.
+
 - **Korrigieren**: wendet die Korrektur nach einer Bestätigung in GLPI an. Die GLPI-Rechte der Person werden geprüft, und die Änderung erscheint im Verlauf des Elements.
-- **Zurückstellen › Ignorieren**: Die Anomalie wird zurückgestellt, solange die Lage gleich bleibt. Ändert sie sich (anderer erkannter Benutzer, anderer Standort), öffnet sich eine neue Anomalie.
-- **Zurückstellen › Ausnahme**: Die Regel gilt für dieses Element nicht mehr, unabhängig von der Lage (gemeinsam genutzter Computer, Person mit zwei erlaubten Telefonen). Ausnahmen werden unter Verlauf › Ausnahmen entfernt.
-- **Ticket erstellen**: erstellt ein GLPI-Ticket mit Grund und Lösung, verknüpft mit dem Gerät. Es wird kein Ticket automatisch erstellt.
+- **⋯ › Ignorieren**: Die Anomalie wird zurückgestellt, solange die Lage gleich bleibt. Ändert sie sich (anderer erkannter Benutzer, anderer Standort), öffnet sich eine neue Anomalie.
+- **⋯ › Ausnahme**: Die Regel gilt für dieses Element nicht mehr, unabhängig von der Lage (gemeinsam genutzter Computer, Person mit zwei erlaubten Telefonen). Ausnahmen werden unter Verlauf › Ausnahmen entfernt.
+- **⋯ › Ticket erstellen**: erstellt ein GLPI-Ticket mit Grund und Lösung, verknüpft mit dem Gerät. Es wird kein Ticket automatisch erstellt.
 
 Mit den Kontrollkästchen lassen sich mehrere Anomalien auf einmal korrigieren, ignorieren oder als Ausnahme setzen. Zum Zurückstellen ist ein Grund nötig. Zählt der Filter mehr Anomalien als die Seite, wendet das Kästchen „Alle N Abweichungen des Filters“ die Aktion auf alle an (höchstens 2.000 auf einmal). Die Filter der Listen greifen, sobald sich eine Auswahl ändert, und eine halbe Sekunde nach der letzten Taste im Suchfeld.
 

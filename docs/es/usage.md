@@ -66,10 +66,12 @@ Una persona que «se fue» es un usuario de GLPI desactivado o eliminado.
 
 ## Acciones sobre una anomalía
 
+Sin filtro, la página Anomalías empieza con una pantalla de clasificación: una tarjeta por regla, con el número de anomalías abiertas, las encontradas en los últimos 7 días y un solo botón. «Corregir los N» cuando todas tienen una corrección automática (se pide confirmación), «Tratar» cuando solo una parte la tiene, «Ver» cuando la regla no tiene corrección. Encima, una línea resume los últimos 7 días: anomalías resueltas, acciones realizadas, anomalías nuevas. El interruptor «Nuevas» deja solo las anomalías encontradas en los últimos 7 días. En la lista, cada fila tiene un solo botón visible, «Corregir»; las demás acciones están en el menú «⋯».
+
 - **Corregir**: aplica la corrección en GLPI, tras una confirmación. Se comprueban los derechos GLPI de la persona y el cambio aparece en el historial del elemento.
-- **Apartar › Ignorar**: la anomalía se aparta mientras la situación no cambie. Si cambia (otro usuario detectado, otro lugar), se abre una nueva anomalía.
-- **Apartar › Excepción**: la regla deja de aplicarse a este elemento, sea cual sea la situación (ordenador compartido, persona autorizada a tener dos teléfonos). Las excepciones se quitan en Seguimiento › Excepciones.
-- **Crear un ticket**: crea un ticket de GLPI con el motivo y la solución, vinculado al equipo. No se crea ningún ticket automáticamente.
+- **⋯ › Ignorar**: la anomalía se aparta mientras la situación no cambie. Si cambia (otro usuario detectado, otro lugar), se abre una nueva anomalía.
+- **⋯ › Excepción**: la regla deja de aplicarse a este elemento, sea cual sea la situación (ordenador compartido, persona autorizada a tener dos teléfonos). Las excepciones se quitan en Seguimiento › Excepciones.
+- **⋯ › Crear un ticket**: crea un ticket de GLPI con el motivo y la solución, vinculado al equipo. No se crea ningún ticket automáticamente.
 
 Las casillas permiten corregir, ignorar o poner en excepción varias anomalías a la vez. Para apartar se necesita un motivo. Cuando el filtro cuenta más anomalías que la página, la casilla «Las N anomalías del filtro» aplica la acción a todas (2.000 como máximo a la vez). Los filtros de las listas se aplican en cuanto cambia una opción, y medio segundo después de la última tecla en el campo de búsqueda.
 

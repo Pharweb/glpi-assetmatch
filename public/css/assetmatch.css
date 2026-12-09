@@ -107,3 +107,22 @@
 form.am-live-on .am-live-btn { display: none !important; }
 #am-results.am-loading { opacity: .55; transition: opacity .15s; }
 .am-renew-reasons .badge { font-weight: 500; }
+
+/* 0.9.0: sorting screen of the anomalies, one card per rule. */
+.am-tri { border-left: .3rem solid var(--tblr-azure); }
+.am-tri-2 { border-left-color: var(--tblr-orange); }
+.am-tri-3 { border-left-color: var(--tblr-red); }
+.am-tri-n { font-size: 1.75rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.am-week { color: var(--tblr-secondary); }
+.am-week .fw-bold { color: var(--tblr-body-color); }
+.am-a-main { min-width: 16rem; }
+.am-a-main .am-sev { min-height: 1.5rem; }
+.am-acts { flex-wrap: nowrap; }
+.am-more { padding-left: .4rem; padding-right: .4rem; }
+@media (max-width: 767.98px) {
+    #am-bulk .card-header { flex-wrap: wrap; row-gap: .5rem; }
+    #am-bulk .card-header .ms-auto { margin-left: 0 !important; }
+    #am-bulk .am-savebar { position: static; }
+    .am-anomalies tr { padding: .6rem 0; }
+    .am-acts { justify-content: flex-start !important; }
+}

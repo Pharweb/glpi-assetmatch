@@ -938,5 +938,31 @@
 "Put it back in service, or check why it is still switched on.": "Le remettre en service, ou vérifier pourquoi il est encore allumé.",
 "Status: %1$s. Last inventory: %2$s.": "Statut : %1$s. Dernier inventaire : %2$s.",
 "The asset has a status out of service (inactive, in stock...), but its agent sent an inventory recently: it is in use, and no rule checks it.": "Le matériel a un statut hors service (inactif, en stock…), mais son agent a envoyé un inventaire récemment : il est utilisé, et aucune règle ne le contrôle.",
-"Used by %s: to give to this person rather than to get back": "Utilisé par %s : à lui attribuer plutôt qu’à récupérer"
+"Used by %s: to give to this person rather than to get back": "Utilisé par %s : à lui attribuer plutôt qu’à récupérer",
+"%d action taken": [
+"%d action effectuée",
+"%d actions effectuées"
+],
+"%d anomaly settled": [
+"%d anomalie réglée",
+"%d anomalies réglées"
+],
+"%d new anomaly": [
+"%d nouvelle anomalie",
+"%d nouvelles anomalies"
+],
+"%d can be corrected": "%d corrigeables automatiquement",
+"Apply this correction in GLPI on the %d items?": "Appliquer cette correction dans GLPI sur les %d éléments ?",
+"Correct the %d": "Corriger les %d",
+"Found these last 7 days": "Trouvées ces 7 derniers jours",
+"Handle": "Traiter",
+"Last 7 days": "7 derniers jours",
+"New": "Nouvelles",
+"Only the anomalies found these last 7 days": "Seulement les anomalies trouvées ces 7 derniers jours",
+"Other actions": "Autres actions",
+"See": "Voir",
+"See first": "Voir d’abord",
+"See the actions": "Voir les actions",
+"The detail is in Follow-up > Actions.": "Le détail est dans Suivi › Actions.",
+"Ticket": "Ticket"
 }

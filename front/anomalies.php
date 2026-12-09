@@ -55,6 +55,8 @@ $filters = static fn (array $src): array => [
     'rule'     => Rules::get((string) ($src['rule'] ?? '')) !== null ? (string) $src['rule'] : '',
     'severity' => in_array((int) ($src['severity'] ?? 0), [1, 2, 3], true) ? (int) $src['severity'] : 0,
     'itemtype' => in_array($src['itemtype'] ?? '', ['Computer', 'Phone', 'Line', 'Item_DeviceSimcard', 'User', 'Location'], true) ? (string) $src['itemtype'] : '',
+    // 0.9.0: only the anomalies found in the last 7 days.
+    'new'      => !empty($src['new']) ? 1 : 0,
 ];
 
 // Actions on one anomaly or on a selection.
@@ -94,7 +96,8 @@ if (isset($_POST['act'])) {
         }
     }
     if ($done > 0 && !($act === 'ticket' && count($ids) === 1)) {
-        Session::addMessageAfterRedirect(htmlescape(sprintf(_n('%d anomaly processed.', '%d anomalies processed.', $done, 'assetmatch'), $done)));
+        // 0.9.0: say where to check what was done.
+        Session::addMessageAfterRedirect(htmlescape(sprintf(_n('%d anomaly processed.', '%d anomalies processed.', $done, 'assetmatch'), $done) . ' ' . __('The detail is in Follow-up > Actions.', 'assetmatch')));
     }
     foreach ($errors as $msg => $n) {
         Session::addMessageAfterRedirect(htmlescape($n > 1 ? sprintf(__('%1$s (%2$d times)', 'assetmatch'), $msg, $n) : $msg), false, ERROR);
@@ -135,5 +138,8 @@ TemplateRenderer::getInstance()->display('@assetmatch/anomalies.html.twig', [
     'sevnames' => Rules::severities(),
     'types'    => ['Computer' => Data::typeName('Computer'), 'Phone' => Data::typeName('Phone'), 'Item_DeviceSimcard' => Data::typeName('Item_DeviceSimcard'), 'Line' => Data::typeName('Line'), 'User' => Data::typeName('User'), 'Location' => Data::typeName('Location')],
     'can_edit' => Menu::canEdit(),
+    // 0.9.0: sorting screen (no rule chosen, open anomalies) and the week.
+    'triage'   => $f['rule'] === '' && $f['state'] === 'open' && $f['severity'] === 0 && $f['itemtype'] === '' && !$f['new'] ? Anomaly::triage() : [],
+    'week'     => Anomaly::week(),
 ]);
 Menu::footer();

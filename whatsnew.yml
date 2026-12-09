@@ -6,6 +6,16 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.9.0
+  date: 2026-12-09
+  improved:
+    fr:
+      - "La page Anomalies commence par un écran de tri : une carte par règle, avec un seul bouton (Corriger les N, Traiter ou Voir)."
+      - "Une seule action visible par ligne, les autres dans un menu, et un résumé des 7 derniers jours."
+    en:
+      - "The Anomalies page starts with a sorting screen: one card per rule, with a single button (Correct the N, Handle or See)."
+      - "One visible action per row, the others in a menu, and a summary of the last 7 days."
+
 - version: 0.8.1
   date: 2026-12-09
   fixed:

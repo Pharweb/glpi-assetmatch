@@ -8,6 +8,15 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.9.1]
+
+### Fixed
+
+- Anomalies, sorting screen: "Correct the N" (all at once) only for the rules
+  whose correction is a status (silent asset, asset without status, out of
+  service but inventoried). The other rules show "Handle", to decide row by
+  row (a departed person, a location).
+
 ## [0.9.0]
 
 ### Changed

@@ -6,6 +6,14 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.9.1
+  date: 2026-12-09
+  fixed:
+    fr:
+      - "La correction en un clic de tout un groupe d’anomalies est réservée aux changements de statut ; les autres se traitent ligne par ligne."
+    en:
+      - "The one-click correction of a whole group of anomalies is kept for status changes; the others are handled row by row."
+
 - version: 0.9.0
   date: 2026-12-09
   improved:

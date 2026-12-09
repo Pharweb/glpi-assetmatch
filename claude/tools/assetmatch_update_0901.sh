@@ -1,7 +1,7 @@
 #!/bin/bash
-# AssetMatch 0.9.0 on SRV-GLPI (from 0.8.1): the Anomalies page starts with
-# a sorting screen (one card per rule, one action), shorter rows, a "more"
-# menu and a summary of the last 7 days.
+# AssetMatch 0.9.1 on SRV-GLPI (from 0.9.0): on the sorting screen of the
+# Anomalies, "Correct the N" only for the rules whose correction is a status;
+# the other rules show "Handle".
 # Database: no change (no table, no column). The tables of the plugin are
 # saved first (mariadb-dump) in ~/plugins-backup, with the folder of the
 # plugin. The plugin changes nothing in the assets of GLPI by itself.
@@ -18,7 +18,7 @@ G=/var/www/html/glpi
 K=assetmatch
 D=$G/plugins/$K
 B=$HOME/plugins-backup
-MARK=$B/$K-0.9.0.done
+MARK=$B/$K-0.9.1.done
 FPM=php8.5-fpm
 MODE=${1:-check}
 VC=PLUGIN_ASSETMATCH_VERSION
@@ -45,9 +45,9 @@ sg fetch -q origin main || stop "git fetch failed"
 CUR=$(sg rev-parse --short HEAD)
 NEW=$(sg rev-parse --short origin/main)
 OLDV=$(grep -oP "${VC}', '\K[^']+" "$D/setup.php")
-[ "$OLDV" = "0.8.1" ] || stop "the copy in place is version $OLDV, not 0.8.1"
+[ "$OLDV" = "0.9.0" ] || stop "the copy in place is version $OLDV, not 0.9.0"
 V=$(sg show origin/main:setup.php | grep -oP "${VC}', '\K[^']+")
-[ "$V" = "0.9.0" ] || stop "origin/main is version $V, not 0.9.0 (pull request not merged yet?)"
+[ "$V" = "0.9.1" ] || stop "origin/main is version $V, not 0.9.1 (pull request not merged yet?)"
 
 OTHER=$(sg diff --name-only HEAD origin/main | grep -v -E "$ALLOWED")
 [ -z "$OTHER" ] || stop "other changes between $CUR and $NEW: $(echo $OTHER)"
@@ -73,10 +73,10 @@ NT=$(echo $TABLES | wc -w)
 mv "$B/$K-tables-$CUR.sql.gz.part" "$B/$K-tables-$CUR.sql.gz"
 echo "1. Backup: $B/$K-$CUR.tar.gz and $NT table(s) in $B/$K-tables-$CUR.sql.gz"
 
-# 2. Code 0.9.0, then OPcache emptied
+# 2. Code 0.9.1, then OPcache emptied
 sg reset -q --hard origin/main || stop "git reset failed"
 sudo chown -R www-data:www-data "$D" || stop "chown failed"
-grep -q "${VC}', '0.9.0'" "$D/setup.php" || stop "setup.php is not 0.9.0"
+grep -q "${VC}', '0.9.1'" "$D/setup.php" || stop "setup.php is not 0.9.1"
 sudo systemctl reload "$FPM" || stop "reload of $FPM failed"
 sleep 2
 echo "2. Code in place ($NEW), $FPM reloaded"
@@ -89,7 +89,7 @@ console cache:clear -n || stop "cache:clear failed"
 sleep 3
 LINE=$(console plugin:list | grep -E "^\| $K ")
 echo "$LINE"
-echo "$LINE" | grep -q '| 0.9.0 ' || stop "GLPI does not show the version 0.9.0"
+echo "$LINE" | grep -q '| 0.9.1 ' || stop "GLPI does not show the version 0.9.1"
 echo "$LINE" | grep -q '| Activ' || stop "$K is not active"
 echo "3. Plugin updated in GLPI"
 NT2=$(sudo mariadb -N "$DB" -e "SHOW TABLES LIKE 'glpi\_plugin\_${K}\_%'" | wc -l)
@@ -99,4 +99,4 @@ NC=$(sudo mariadb -N "$DB" -e "SELECT COUNT(*) FROM glpi_crontasks WHERE itemtyp
 echo "   $NT table(s) kept, 3 automatic actions"
 
 touch "$MARK"
-echo "Update 0.9.0 done: Assets > Recoupement du parc > Anomalies (Ctrl+F5)."
+echo "Update 0.9.1 done: Assets > Recoupement du parc > Anomalies (Ctrl+F5)."

@@ -34,7 +34,7 @@ use GlpiPlugin\Assetmatch\Profile;
 use GlpiPlugin\Assetmatch\Tab;
 use GlpiPlugin\Assetmatch\UserAccess;
 
-define('PLUGIN_ASSETMATCH_VERSION', '0.10.1');
+define('PLUGIN_ASSETMATCH_VERSION', '0.10.2');
 
 // Minimal GLPI version, inclusive
 define('PLUGIN_ASSETMATCH_MIN_GLPI_VERSION', '11.0.0');

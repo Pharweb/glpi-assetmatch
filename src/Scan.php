@@ -224,7 +224,8 @@ final class Scan
                 // asset inventoried recently; two locations with the same name are one.
                 // 0.8.0: an asset of a person who is there has her location (option): the network does not count.
                 $ownLoc = !empty($s['loc_from_user']) && $user > 0 && !$shared && $this->data->userPresent($user);
-                $nets = $active && !$ownLoc && (int) $a['locations_id'] > 0 && !empty($ips[$id]) && self::fresh($seen, $s) ? Network::forEntity($entity, $s) : [];
+                // 0.10.2: a loan asset (loan status, or reservable) moves: its network says nothing of its location.
+                $nets = $active && !$ownLoc && !\in_array($state, $s['states_loan'], true) && !isset($pool[$id]) && (int) $a['locations_id'] > 0 && !empty($ips[$id]) && self::fresh($seen, $s) ? Network::forEntity($entity, $s) : [];
                 if ($nets !== []) {
                     $net = Network::assetLocation($ips[$id], $nets);
                     if ($net['location'] > 0 && !$this->data->sameLocation($net['location'], (int) $a['locations_id'])) {

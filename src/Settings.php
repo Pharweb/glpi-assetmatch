@@ -89,6 +89,8 @@ final class Settings
             'max_phones'     => 1,
             'states_active'  => [],
             'states_shared'  => [],
+            // 0.10.2: loan assets: they move, their location is their lending location.
+            'states_loan'    => [],
             'state_recover'  => 0,
             'state_silent'   => 0,
             'loc_tolerance'  => true,
@@ -216,6 +218,7 @@ final class Settings
         $base['itemtypes'] = array_values(array_intersect(self::ASSET_TYPES, (array) $base['itemtypes']));
         $base['states_active'] = array_map('intval', (array) $base['states_active']);
         $base['states_shared'] = array_map('intval', (array) $base['states_shared']);
+        $base['states_loan']   = array_map('intval', (array) $base['states_loan']);
         $base['user_days']     = max(0, min(365, (int) $base['user_days']));
         $base['silent_days']   = max(1, min(730, (int) $base['silent_days']));
         $base['max_computers'] = max(1, min(20, (int) $base['max_computers']));
@@ -335,6 +338,7 @@ final class Settings
             'max_phones'    => max(1, min(20, (int) ($post['max_phones'] ?? 1))),
             'states_active' => $states($post['states_active'] ?? []),
             'states_shared' => $states($post['states_shared'] ?? []),
+            'states_loan'   => $states($post['states_loan'] ?? []),
             'state_recover' => (int) ($post['state_recover'] ?? 0),
             'state_silent'  => (int) ($post['state_silent'] ?? 0),
             'state_nostatus' => max(0, (int) ($post['state_nostatus'] ?? 0)),

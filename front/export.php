@@ -90,7 +90,11 @@ switch ($what) {
             foreach (Proposals::build()['locations'] as $p) {
                 if ($type === '' || $p['itemtype'] === $type) {
                     $rows[] = [$p['type_name'], $p['name'], $p['serial'], $p['user_name'], $p['location_name'],
-                        $p['source'] === 'network' ? sprintf(__('Network %1$s (%2$s)', 'assetmatch'), $p['cidr'], $p['ip']) : __('Location of the user', 'assetmatch'),
+                        match ($p['source']) {
+                            'network' => sprintf(__('Network %1$s (%2$s)', 'assetmatch'), $p['cidr'], $p['ip']),
+                            'name'    => __('Lending location (name of the asset)', 'assetmatch'),
+                            default   => __('Location of the user', 'assetmatch'),
+                        },
                         $p['ip'], $p['other_location'], $p['seen']];
                 }
             }

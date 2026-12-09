@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.10.1\n"
+"Project-Id-Version: AssetMatch 0.10.2\n"
 "Language: en_GB\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -305,6 +305,10 @@ msgstr "A level given here replaces, for this person, the one of their GLPI prof
 #: src/Licence.php
 msgid "A licence key is needed to use this plugin."
 msgstr "A licence key is needed to use this plugin."
+
+#: templates/settings.html.twig
+msgid "A loan asset moves: its network does not give its location. Its lending location is the location named in its name (for instance a \"Lyon\" location for \"PC-Loan-Lyon2\")."
+msgstr "A loan asset moves: its network does not give its location. Its lending location is the location named in its name (for instance a \"Lyon\" location for \"PC-Loan-Lyon2\")."
 
 #: src/Settings.php
 msgid "A naming pattern is limited to 120 characters."
@@ -1704,6 +1708,10 @@ msgstr "Left (disabled or deleted)"
 msgid "Left, with equipment"
 msgstr "Left, with equipment"
 
+#: front/export.php templates/proposals.html.twig
+msgid "Lending location (name of the asset)"
+msgstr "Lending location (name of the asset)"
+
 #: templates/access.html.twig
 msgid "Level"
 msgstr "Level"
@@ -3061,6 +3069,10 @@ msgstr "Statuses of GLPI"
 #: templates/settings.html.twig
 msgid "Statuses of the assets in use"
 msgstr "Statuses of the assets in use"
+
+#: templates/settings.html.twig
+msgid "Statuses of the loan assets"
+msgstr "Statuses of the loan assets"
 
 #: templates/settings.html.twig
 msgid "Statuses of the shared assets"

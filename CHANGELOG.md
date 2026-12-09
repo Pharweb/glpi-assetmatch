@@ -8,6 +8,18 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.10.2]
+
+### Added
+
+- Configuration › Statuses: "Statuses of the loan assets". A loan asset moves:
+  its network does not give its location, and the check "Location different
+  from the one of its network" no longer applies to it. A reservable asset is
+  handled as a loan asset.
+- Locations to set: shared assets (room, reception desk, technical computer)
+  get a proposal too; a loan asset gets its lending location, the location
+  named in its name ("PC-Loan-Lyon2" -> "Lyon").
+
 ## [0.10.1]
 
 ### Fixed

@@ -176,6 +176,8 @@
                                  <div><i class="ti ti-network me-1 text-secondary" aria-hidden="true"></i>{{ __('Network %1$s (%2$s)', 'assetmatch')|e|format('<code>' ~ p.cidr|e ~ '</code>', '<code>' ~ p.ip|e ~ '</code>')|raw }}</div>
                                  {% if p.agree %}<div class="text-green"><i class="ti ti-circle-check me-1" aria-hidden="true"></i>{{ __('Same as the user %s', 'assetmatch')|format(p.user_name) }}</div>{% endif %}
                                  {% if p.other_location %}<div class="text-danger"><i class="ti ti-arrows-split me-1" aria-hidden="true"></i>{{ __('The user %1$s is in %2$s', 'assetmatch')|format(p.user_name, p.other_location) }}</div>{% endif %}
+                              {% elseif p.source == 'name' %}
+                                 <div><i class="ti ti-tag me-1 text-secondary" aria-hidden="true"></i>{{ __('Lending location (name of the asset)', 'assetmatch') }}</div>
                               {% else %}
                                  <div><i class="ti ti-user me-1 text-secondary" aria-hidden="true"></i>{{ __('Location of the user', 'assetmatch') }} <a href="{{ p.user_url }}">{{ p.user_name }}</a></div>
                               {% endif %}

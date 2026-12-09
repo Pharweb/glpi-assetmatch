@@ -969,5 +969,8 @@
 "Out of service, no inventory for %d years": "Fuera de servicio, sin inventario desde hace %d años",
 "Proposed for an asset out of service that has sent no inventory for the number of years below (scrap, for instance).": "Propuesto para un equipo fuera de servicio que no ha enviado inventario desde el número de años indicado abajo (desecho, por ejemplo).",
 "Status of the assets out of the inventory": "Estado de los equipos dados de baja",
-"Years without inventory": "Años sin inventario"
+"Years without inventory": "Años sin inventario",
+"A loan asset moves: its network does not give its location. Its lending location is the location named in its name (for instance a \"Lyon\" location for \"PC-Loan-Lyon2\").": "Un equipo de préstamo se desplaza: su red no da su lugar. Su lugar de préstamo es el lugar citado en su nombre (por ejemplo un lugar «Lyon» para «PC-Prestamo-Lyon2»).",
+"Lending location (name of the asset)": "Lugar de préstamo (nombre del equipo)",
+"Statuses of the loan assets": "Estados de los equipos de préstamo"
 }

@@ -6,6 +6,14 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.10.2
+  date: 2026-12-09
+  new:
+    fr:
+      - "Le matériel partagé reçoit aussi une proposition de lieu ; le matériel de prêt reçoit son lieu de prêt, d’après son nom, et n’est plus jugé sur son réseau."
+    en:
+      - "Shared assets get a location proposal too; loan assets get their lending location, from their name, and are no longer judged on their network."
+
 - version: 0.10.1
   date: 2026-12-09
   fixed:

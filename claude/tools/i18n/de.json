@@ -969,5 +969,8 @@
 "Out of service, no inventory for %d years": "Außer Betrieb, seit %d Jahren ohne Inventar",
 "Proposed for an asset out of service that has sent no inventory for the number of years below (scrap, for instance).": "Vorgeschlagen für ein außer Betrieb befindliches Gerät, das seit der unten angegebenen Zahl von Jahren kein Inventar gesendet hat (z. B. Ausmusterung).",
 "Status of the assets out of the inventory": "Status der aus dem Bestand genommenen Geräte",
-"Years without inventory": "Jahre ohne Inventar"
+"Years without inventory": "Jahre ohne Inventar",
+"A loan asset moves: its network does not give its location. Its lending location is the location named in its name (for instance a \"Lyon\" location for \"PC-Loan-Lyon2\").": "Ein Leihgerät wandert: sein Netz gibt nicht seinen Standort an. Sein Verleihstandort ist der in seinem Namen genannte Standort (zum Beispiel ein Standort „Lyon“ für „PC-Leih-Lyon2“).",
+"Lending location (name of the asset)": "Verleihstandort (Name des Geräts)",
+"Statuses of the loan assets": "Status der Leihgeräte"
 }

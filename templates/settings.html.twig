@@ -126,6 +126,11 @@
                      <div class="form-hint">{{ __('Shared assets are not checked for their user.', 'assetmatch') }}</div>
                   </div>
                   <div class="col-sm-6">
+                     <label class="form-label" for="am-states_loan">{{ __('Statuses of the loan assets', 'assetmatch') }}</label>
+                     {{ m.states('states_loan', states, s.states_loan, true, __('(Without a status)', 'assetmatch')) }}
+                     <div class="form-hint">{{ __('A loan asset moves: its network does not give its location. Its lending location is the location named in its name (for instance a "Lyon" location for "PC-Loan-Lyon2").', 'assetmatch') }}</div>
+                  </div>
+                  <div class="col-sm-6">
                      <label class="form-label" for="am-state_recover">{{ __('Status of the equipment to recover', 'assetmatch') }}</label>
                      {{ m.states('state_recover', states, s.state_recover, false, __('Do not change the status', 'assetmatch')) }}
                      <div class="form-hint">{{ __('Set by the correction of the equipment of a person who left.', 'assetmatch') }}</div>

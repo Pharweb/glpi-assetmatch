@@ -178,11 +178,15 @@ final class Proposals
                     // 0.10.0: out of service and no inventory for years: proposed for the scrap status.
                     $status[$type][(int) $id] = ['state' => (int) $s['state_retired'], 'why' => 'retired'];
                 }
-                if (($s['states_active'] !== [] && !\in_array($state, $s['states_active'], true)) || \in_array($state, $s['states_shared'], true) || isset($pool[$id])) {
-                    continue;
+                // 0.10.2: a location is proposed for shared assets too; a loan asset (loan
+                // status, or reservable) gets its lending location (a location named in
+                // its name), never its network.
+                $inUse = $s['states_active'] === [] || \in_array($state, $s['states_active'], true);
+                if ($inUse && (int) $a['locations_id'] === 0) {
+                    $noLoc[$type][(int) $id] = \in_array($state, $s['states_loan'], true) || isset($pool[$id]) ? 'loan' : 'any';
                 }
-                if ((int) $a['locations_id'] === 0) {
-                    $noLoc[$type][(int) $id] = true;
+                if (!$inUse || \in_array($state, $s['states_shared'], true) || isset($pool[$id])) {
+                    continue;
                 }
                 $user = (int) $a['users_id'];
                 if ($user > 0 && $data->userPresent($user)) {
@@ -357,9 +361,17 @@ final class Proposals
         $locs = [];
         foreach ($noLoc as $type => $ids) {
             $ips = $data->ips($type, array_keys($ids));
-            foreach (array_keys($ids) as $id) {
+            foreach ($ids as $id => $how) {
                 $a   = $assets[$type][$id];
                 $s   = Settings::get((int) $a['entities_id']);
+                if ($how === 'loan') {
+                    $lid = self::locationInName((string) $a['name'], (int) $a['entities_id']);
+                    if ($lid <= 0 || isset($rejected['location:' . $type . ':' . $id . ':' . $lid])) {
+                        continue;
+                    }
+                    $locs[] = self::locationRow($data, $type, (int) $id, $a, $lid, 'name', ['location' => 0, 'ip' => '', 'cidr' => ''], 0);
+                    continue;
+                }
                 $uid = (int) $a['users_id'];
                 $ulid = $uid > 0 && $data->userPresent($uid) && !Shared::is($uid) ? (int) ($data->user($uid)['locations_id'] ?? 0) : 0;
                 // 0.5.1: networks of the Addressing plugin too, and only for an asset inventoried recently.
@@ -369,30 +381,7 @@ final class Proposals
                 if ($lid <= 0 || isset($rejected['location:' . $type . ':' . $id . ':' . $lid])) {
                     continue;
                 }
-                $locs[] = [
-                    'source'     => $lid === $net['location'] && $net['location'] > 0 ? 'network' : 'user',
-                    'ip'         => $net['ip'],
-                    'cidr'       => $net['cidr'],
-                    'other_location' => $net['location'] > 0 && $ulid > 0 && !$data->sameLocation($ulid, $net['location']) ? $data->locationName($ulid) : '',
-                    'agree'      => $net['location'] > 0 && $ulid > 0 && $data->sameLocation($ulid, $net['location']),
-                    'kind'       => 'location',
-                    'itemtype'   => $type,
-                    'items_id'   => (int) $id,
-                    'entities_id' => (int) $a['entities_id'],
-                    'name'       => trim((string) $a['name']) !== '' ? (string) $a['name'] : sprintf(__('%1$s #%2$d', 'assetmatch'), Data::typeName($type), (int) $id),
-                    'url'        => Data::formUrl($type, (int) $id),
-                    'type_name'  => Data::typeName($type),
-                    'type_icon'  => Data::typeIcon($type),
-                    'serial'     => (string) $a['serial'],
-                    'users_id'   => $uid,
-                    'user_name'  => $uid > 0 ? $data->userName($uid) : '',
-                    'user_url'   => $uid > 0 ? Compat\Glpi::webDir() . '/front/person.php?id=' . $uid : '',
-                    // 0.8.0: the user has left: shown, the location is then to check.
-                    'user_gone'  => $uid > 0 && !$data->userPresent($uid),
-                    'location_id' => $lid,
-                    'location_name' => $data->locationName($lid),
-                    'seen'       => (string) $a['seen'] !== '' ? \Html::convDate((string) $a['seen']) : '',
-                ];
+                $locs[] = self::locationRow($data, $type, (int) $id, $a, $lid, $lid === $net['location'] && $net['location'] > 0 ? 'network' : 'user', $net, $ulid);
             }
         }
         usort($locs, static fn ($x, $y) => [mb_strtolower($x['location_name']), mb_strtolower($x['name'])] <=> [mb_strtolower($y['location_name']), mb_strtolower($y['name'])]);
@@ -515,6 +504,83 @@ final class Proposals
         Anomaly::journal(['id' => 0, 'entities_id' => (int) $item->fields['entities_id'], 'rule' => 'proposal', 'itemtype' => $itemtype, 'items_id' => $id], $auto ? 'proposal_auto' : 'proposal', ['locations_id' => 0], ['locations_id' => $locations_id]);
 
         return '';
+    }
+
+    /**
+     * 0.10.2 - A row of the proposals of a location.
+     *
+     * @param array<string, mixed> $a
+     * @param array{location: int, ip: string, cidr: string} $net
+     *
+     * @return array<string, mixed>
+     */
+    private static function locationRow(Data $data, string $type, int $id, array $a, int $lid, string $source, array $net, int $ulid): array
+    {
+        $uid = (int) $a['users_id'];
+
+        return [
+            'source'     => $source,
+            'ip'         => $net['ip'],
+            'cidr'       => $net['cidr'],
+            'other_location' => $net['location'] > 0 && $ulid > 0 && !$data->sameLocation($ulid, $net['location']) ? $data->locationName($ulid) : '',
+            'agree'      => $net['location'] > 0 && $ulid > 0 && $data->sameLocation($ulid, $net['location']),
+            'kind'       => 'location',
+            'itemtype'   => $type,
+            'items_id'   => $id,
+            'entities_id' => (int) $a['entities_id'],
+            'name'       => trim((string) $a['name']) !== '' ? (string) $a['name'] : sprintf(__('%1$s #%2$d', 'assetmatch'), Data::typeName($type), $id),
+            'url'        => Data::formUrl($type, $id),
+            'type_name'  => Data::typeName($type),
+            'type_icon'  => Data::typeIcon($type),
+            'serial'     => (string) $a['serial'],
+            'users_id'   => $uid,
+            'user_name'  => $uid > 0 ? $data->userName($uid) : '',
+            'user_url'   => $uid > 0 ? Compat\Glpi::webDir() . '/front/person.php?id=' . $uid : '',
+            // 0.8.0: the user has left: shown, the location is then to check.
+            'user_gone'  => $uid > 0 && !$data->userPresent($uid),
+            'location_id' => $lid,
+            'location_name' => $data->locationName($lid),
+            'seen'       => (string) $a['seen'] !== '' ? \Html::convDate((string) $a['seen']) : '',
+        ];
+    }
+
+    /**
+     * 0.10.2 - Lending location of a loan asset: a location of its entity whose
+     * own name (at least 4 characters) starts a word of the name of the asset
+     * ("PC-Loan-Lyon2" -> "Lyon"). The longest name wins; 0 when none or
+     * when two different places match.
+     */
+    public static function locationInName(string $name, int $entity): int
+    {
+        $words = preg_split('/[^a-z0-9]+/', Data::norm($name)) ?: [];
+        $best  = 0;
+        $len   = 0;
+        $key   = '';
+        foreach (Data::locationList($entity) as $id => $full) {
+            $pos   = strrpos($full, ' > ');
+            $short = Data::locationKey($pos === false ? $full : substr($full, $pos + 3));
+            $flat  = preg_replace('/[^a-z0-9]+/', '', $short) ?? '';
+            if (strlen($flat) < 4) {
+                continue;
+            }
+            $hit = false;
+            foreach ($words as $w) {
+                if ($w !== '' && str_starts_with($w, $flat)) {
+                    $hit = true;
+                    break;
+                }
+            }
+            if (!$hit) {
+                continue;
+            }
+            if (strlen($flat) > $len) {
+                [$best, $len, $key] = [(int) $id, strlen($flat), $flat];
+            } elseif (strlen($flat) === $len && $flat !== $key) {
+                $best = 0;
+            }
+        }
+
+        return $best;
     }
 
     /** 0.5.0 - Accepts a proposal of a status. */

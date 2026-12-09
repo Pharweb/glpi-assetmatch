@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.10.1\n"
+"Project-Id-Version: AssetMatch 0.10.2\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -303,6 +303,10 @@ msgstr ""
 
 #: src/Licence.php
 msgid "A licence key is needed to use this plugin."
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "A loan asset moves: its network does not give its location. Its lending location is the location named in its name (for instance a \"Lyon\" location for \"PC-Loan-Lyon2\")."
 msgstr ""
 
 #: src/Settings.php
@@ -1703,6 +1707,10 @@ msgstr ""
 msgid "Left, with equipment"
 msgstr ""
 
+#: front/export.php templates/proposals.html.twig
+msgid "Lending location (name of the asset)"
+msgstr ""
+
 #: templates/access.html.twig
 msgid "Level"
 msgstr ""
@@ -3059,6 +3067,10 @@ msgstr ""
 
 #: templates/settings.html.twig
 msgid "Statuses of the assets in use"
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "Statuses of the loan assets"
 msgstr ""
 
 #: templates/settings.html.twig

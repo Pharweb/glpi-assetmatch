@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.6.0\n"
+"Project-Id-Version: AssetMatch 0.7.0\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -324,6 +324,10 @@ msgstr "Ein Unterstandort des Standorts des Benutzers gilt als derselbe Standort
 msgid "A ticket already exists for this anomaly."
 msgstr "Für diese Anomalie gibt es bereits ein Ticket."
 
+#: templates/settings.html.twig
+msgid "A Windows computer whose processor Windows 11 does not accept is to renew"
+msgstr "Ein Windows-Computer, dessen Prozessor Windows 11 nicht akzeptiert, ist zu ersetzen"
+
 #: templates/person_body.html.twig templates/proposals.html.twig
 msgid "Accept"
 msgstr "Annehmen"
@@ -420,6 +424,14 @@ msgstr "Adressbereiche jedes Standorts: die Netzwerke der Standorte werden dort 
 msgid "Addresses"
 msgstr "Adressen"
 
+#: src/Assets.php
+msgid "Age"
+msgstr "Alter"
+
+#: front/export.php
+msgid "Age (years)"
+msgstr "Alter (Jahre)"
+
 #: templates/settings.html.twig
 msgid "Age from the purchase date, else the date in service, else the creation of the form. 0: the age is not checked."
 msgstr "Alter nach dem Kaufdatum, sonst dem Datum der Inbetriebnahme, sonst der Erstellung des Eintrags. 0: Das Alter wird nicht geprüft."
@@ -477,6 +489,10 @@ msgstr "Deckt auch die Untereinheiten ab"
 #: templates/proposals.html.twig
 msgid "Also give the asset the location of the person"
 msgstr "Dem Gerät auch den Standort der Person geben"
+
+#: templates/dashboard.html.twig
+msgid "An agent is updated on many computers at once: by a deployment tool, a group policy or DeskPolicy, rather than anomaly by anomaly."
+msgstr "Ein Agent wird auf vielen Computern gleichzeitig aktualisiert: per Verteilungswerkzeug, Gruppenrichtlinie oder DeskPolicy, statt Abweichung für Abweichung."
 
 #: src/Rules.php
 msgid "An asset in an active status has no user in GLPI: nobody is accountable for it."
@@ -659,6 +675,14 @@ msgstr "Automatische Übernahme der Vorschläge"
 msgid "By"
 msgstr "Von"
 
+#: templates/anomalies.html.twig
+msgid "By anomaly"
+msgstr "Nach Abweichung"
+
+#: templates/anomalies.html.twig
+msgid "By asset"
+msgstr "Nach Gerät"
+
 #: templates/dashboard.html.twig
 msgid "By entity"
 msgstr "Nach Einheit"
@@ -666,6 +690,10 @@ msgstr "Nach Einheit"
 #: templates/settings.html.twig
 msgid "by its name"
 msgstr "nach seinem Namen"
+
+#: templates/dashboard.html.twig
+msgid "Can go to Windows 11"
+msgstr "Können auf Windows 11 wechseln"
 
 #: templates/followup.html.twig
 msgid "Change"
@@ -940,6 +968,10 @@ msgstr "Löschen"
 msgid "Delete this connection and the devices read from it? Nothing is changed in the MDM nor in GLPI."
 msgstr "Diese Verbindung und die daraus gelesenen Geräte löschen? Weder im MDM noch in GLPI wird etwas geändert."
 
+#: templates/dashboard.html.twig
+msgid "Deploy GLPI Agent with DeskPolicy"
+msgstr "GLPI Agent mit DeskPolicy verteilen"
+
 #: front/export.php
 msgid "Detail"
 msgstr "Detail"
@@ -1198,6 +1230,14 @@ msgstr "Französische Aliase: {NOM}, {Nom}, {nom}, {PRENOM}, {Prenom}, {prenom},
 #: front/export.php templates/proposals.html.twig
 msgid "From"
 msgstr "Quelle"
+
+#: templates/settings.html.twig
+msgid "From the lists of processors published by Microsoft. The TPM 2.0 is not in the inventory: a computer with an accepted processor may still need it."
+msgstr "Nach den von Microsoft veröffentlichten Prozessorlisten. Das TPM 2.0 ist nicht im Inventar: Ein Computer mit akzeptiertem Prozessor kann es dennoch benötigen."
+
+#: templates/dashboard.html.twig
+msgid "From the processor only: the TPM 2.0 is not in the inventory."
+msgstr "Nur nach dem Prozessor: Das TPM 2.0 ist nicht im Inventar."
 
 #: templates/dashboard.html.twig
 msgid "From the purchase date, else the date in service, else the creation of the form."
@@ -1460,6 +1500,10 @@ msgstr "Inventar-Agent aktuell"
 #: templates/settings.html.twig
 msgid "Inventory agents and sessions"
 msgstr "Inventar-Agenten und Sitzungen"
+
+#: templates/dashboard.html.twig
+msgid "Inventory agents to update"
+msgstr "Zu aktualisierende Inventar-Agenten"
 
 #: src/Forms.php templates/form.html.twig
 msgid "Inventory no."
@@ -1765,6 +1809,14 @@ msgstr "MDM-Geräte"
 msgid "Medium"
 msgstr "Mittel"
 
+#: src/Assets.php
+msgid "Memory"
+msgstr "Arbeitsspeicher"
+
+#: front/export.php
+msgid "Memory (GB)"
+msgstr "Arbeitsspeicher (GB)"
+
 #: src/Rules.php
 msgid "Merge or delete the duplicate form in GLPI."
 msgstr "Führen Sie das doppelte Formular in GLPI zusammen oder löschen Sie es."
@@ -1877,6 +1929,10 @@ msgstr "Netzwerke der Standorte"
 #: templates/mdm.html.twig
 msgid "Never read"
 msgstr "Nie gelesen"
+
+#: src/Names.php
+msgid "No"
+msgstr "Nein"
 
 #: templates/access.html.twig
 msgid "No access"
@@ -2325,6 +2381,42 @@ msgstr "Wahrscheinlich geteilte Konten"
 msgid "Probably theirs"
 msgstr "Wahrscheinlich bei dieser Person"
 
+#: front/export.php
+msgid "Processor"
+msgstr "Prozessor"
+
+#: src/Names.php
+#, php-format
+msgid "Processor %s: not found on the lists of Windows 11, to check."
+msgstr "Prozessor %s: nicht in den Listen von Windows 11 gefunden, zu prüfen."
+
+#: front/export.php
+msgid "Processor accepted by Windows 11"
+msgstr "Prozessor von Windows 11 akzeptiert"
+
+#: src/Names.php
+#, php-format
+msgid "Processor accepted by Windows 11 (%s): it can be upgraded if it has a TPM 2.0."
+msgstr "Prozessor von Windows 11 akzeptiert (%s): Ein Wechsel ist möglich, wenn ein TPM 2.0 vorhanden ist."
+
+#: src/Assets.php
+msgid "Processor not accepted by Windows 11"
+msgstr "Prozessor von Windows 11 nicht akzeptiert"
+
+#: src/Names.php
+#, php-format
+msgid "processor not accepted by Windows 11 (%s)"
+msgstr "Prozessor von Windows 11 nicht akzeptiert (%s)"
+
+#: src/Names.php
+#, php-format
+msgid "Processor not accepted by Windows 11 (%s): to replace."
+msgstr "Prozessor von Windows 11 nicht akzeptiert (%s): zu ersetzen."
+
+#: templates/dashboard.html.twig
+msgid "Processor to check"
+msgstr "Prozessor zu prüfen"
+
 #: src/Anomaly.php
 msgid "Proposal accepted"
 msgstr "Vorschlag angenommen"
@@ -2467,6 +2559,10 @@ msgstr "Benennen Sie das Gerät gemäß der Regel um oder prüfen Sie seinen Ben
 #: src/Rules.php
 msgid "Rename to the expected name"
 msgstr "In den erwarteten Namen umbenennen"
+
+#: templates/assets.html.twig templates/dashboard.html.twig
+msgid "Renewal plan (CSV)"
+msgstr "Erneuerungsplan (CSV)"
 
 #: templates/macros.html.twig
 msgid "Reservable"
@@ -2857,6 +2953,10 @@ msgstr "Noch zugewiesen: %s."
 msgid "Still in the name of people who left"
 msgstr "Noch auf ausgeschiedene Personen"
 
+#: front/export.php
+msgid "System"
+msgstr "System"
+
 #: src/Names.php
 #, php-format
 msgid "System: %1$s (inventory: %2$s)."
@@ -3164,9 +3264,17 @@ msgstr "Titel des Übergabeprotokolls"
 msgid "Title of the return form"
 msgstr "Titel des Rückgabeprotokolls"
 
+#: src/Names.php
+msgid "To check"
+msgstr "Zu prüfen"
+
 #: templates/followup.html.twig
 msgid "To recover"
 msgstr "Zurückzuholen"
+
+#: templates/dashboard.html.twig
+msgid "To replace (processor)"
+msgstr "Zu ersetzen (Prozessor)"
 
 #: front/export.php templates/proposals.html.twig
 msgid "Today"
@@ -3315,6 +3423,10 @@ msgstr "Variablen"
 msgid "Variables: {person}, {date}, {organisation}, {entity}."
 msgstr "Variablen: {person}, {date}, {organisation}, {entity}."
 
+#: templates/anomalies.html.twig
+msgid "View"
+msgstr "Ansicht"
+
 #: templates/dashboard.html.twig
 msgid "Warranties ending"
 msgstr "Auslaufende Garantien"
@@ -3335,9 +3447,17 @@ msgstr "Windows 10: Ende der erweiterten Sicherheitsupdates (ESU)"
 msgid "Windows 7, 8.1, or 10 without Extended Security Updates"
 msgstr "Windows 7, 8.1 oder 10 ohne erweiterte Sicherheitsupdates"
 
-#: src/Rules.php templates/assets.html.twig templates/dashboard.html.twig
+#: src/Assets.php src/Rules.php templates/assets.html.twig templates/dashboard.html.twig
 msgid "Windows out of support"
 msgstr "Windows ohne Support"
+
+#: templates/assets.html.twig
+msgid "Windows out of support, can go to Windows 11"
+msgstr "Windows ohne Support, Wechsel auf Windows 11 möglich"
+
+#: templates/assets.html.twig
+msgid "Windows out of support, to replace"
+msgstr "Windows ohne Support, zu ersetzen"
 
 #: templates/settings.html.twig
 #, php-format
@@ -3408,6 +3528,10 @@ msgstr "Arbeitsplatzrichtlinien: %1$d konform, %2$d nicht konform, %3$d ausstehe
 #: templates/access.html.twig
 msgid "Write"
 msgstr "Schreiben"
+
+#: src/Names.php
+msgid "Yes"
+msgstr "Ja"
 
 #: src/Fix.php src/Proposals.php src/Recovery.php
 msgid "You cannot change this item in GLPI."

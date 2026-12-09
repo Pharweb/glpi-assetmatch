@@ -806,7 +806,7 @@
 "High anomalies to handle first": "Anomalías altas que tratar primero",
 "Intune could not be read: %s": "No se pudo leer Intune: %s",
 "Intune is read with the application of this connection: nothing is stored here. The application needs the permission DeviceManagementManagedDevices.Read.All (Microsoft Graph, application, consent of an administrator).": "Intune se lee con la aplicación de esta conexión: aquí no se guarda nada. La aplicación necesita el permiso DeviceManagementManagedDevices.Read.All (Microsoft Graph, aplicación, consentimiento de un administrador).",
-"Inventoried recently without a status: the status of the assets without a status; silent for more than a year: the status of the silent assets (both chosen in the configuration). Nothing changes until you accept.": "Inventariado recientemente sin estado: el estado de los equipos sin estado; silencioso desde hace más de un año: el estado de los equipos silenciosos (ambos elegidos en la configuración). Nada cambia hasta que acepte.",
+"Inventoried recently without a status: the status of the assets without a status; silent for more than a year: the status of the silent assets; out of service with no inventory for years: the status of the assets out of the inventory (all chosen in the configuration). Nothing changes until you accept.": "Inventariado recientemente sin estado: el estado de los equipos sin estado; silencioso desde hace más de un año: el estado de los equipos silenciosos; fuera de servicio sin inventario desde hace años: el estado de los equipos dados de baja (todos elegidos en la configuración). Nada cambia mientras no acepte.",
 "Inventoried recently, without a status": "Inventariado recientemente, sin estado",
 "Last analysis of each month. Complete: assets without any open anomaly.": "Último análisis de cada mes. Completo: equipos sin ninguna anomalía abierta.",
 "Location different from its network": "Ubicación distinta de la de su red",
@@ -964,5 +964,10 @@
 "See first": "Ver primero",
 "See the actions": "Ver las acciones",
 "The detail is in Follow-up > Actions.": "El detalle está en Seguimiento › Acciones.",
-"Ticket": "Ticket"
+"Ticket": "Ticket",
+"No proposal": "Sin propuesta",
+"Out of service, no inventory for %d years": "Fuera de servicio, sin inventario desde hace %d años",
+"Proposed for an asset out of service that has sent no inventory for the number of years below (scrap, for instance).": "Propuesto para un equipo fuera de servicio que no ha enviado inventario desde el número de años indicado abajo (desecho, por ejemplo).",
+"Status of the assets out of the inventory": "Estado de los equipos dados de baja",
+"Years without inventory": "Años sin inventario"
 }

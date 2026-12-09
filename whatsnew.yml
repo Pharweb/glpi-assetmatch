@@ -6,6 +6,14 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.10.0
+  date: 2026-12-09
+  new:
+    fr:
+      - "Proposition de passer au rebut le matériel hors service qui n’a plus envoyé d’inventaire depuis plusieurs années (3 ans par défaut), à valider."
+    en:
+      - "Proposal to scrap the assets out of service that have sent no inventory for several years (3 by default), to accept."
+
 - version: 0.9.1
   date: 2026-12-09
   fixed:

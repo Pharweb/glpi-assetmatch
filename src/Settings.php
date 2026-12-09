@@ -98,6 +98,9 @@ final class Settings
             'agent_min'        => '',
             'generic_accounts' => self::GENERIC_ACCOUNTS,
             'state_nostatus'   => 0,
+            // 0.10.0: out of service and no inventory for years: status proposed (scrap).
+            'state_retired'    => 0,
+            'retire_years'     => 3,
             // 0.5.0: networks of the locations, report by e-mail, automatic acceptance.
             'networks'       => [],
             'report_email'   => '',
@@ -335,6 +338,8 @@ final class Settings
             'state_recover' => (int) ($post['state_recover'] ?? 0),
             'state_silent'  => (int) ($post['state_silent'] ?? 0),
             'state_nostatus' => max(0, (int) ($post['state_nostatus'] ?? 0)),
+            'state_retired' => max(0, (int) ($post['state_retired'] ?? 0)),
+            'retire_years'  => max(1, min(20, (int) ($post['retire_years'] ?? 3))),
             'agent_fusion'  => !empty($post['agent_fusion']),
             'agent_min'     => $min,
             'generic_accounts' => $generic,

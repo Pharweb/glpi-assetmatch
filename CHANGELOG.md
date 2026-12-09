@@ -8,6 +8,15 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.10.0]
+
+### Added
+
+- Statuses to set: a "status of the assets out of the inventory" (scrap, for
+  instance) is proposed for an asset already out of service that has sent no
+  inventory for a chosen number of years (3 by default). Configuration ›
+  Statuses; no status chosen = no proposal (default).
+
 ## [0.9.1]
 
 ### Fixed

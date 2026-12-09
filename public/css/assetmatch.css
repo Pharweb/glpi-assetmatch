@@ -102,3 +102,8 @@
    #am-net-table td:nth-child(2) { flex: 1 1 0; min-width: 0; }
    #am-net-table input, #am-net-table select { min-width: 0; width: 100%; }
 }
+
+/* 0.6.0: live filters. The Filter button is kept only without JavaScript. */
+form.am-live-on .am-live-btn { display: none !important; }
+#am-results.am-loading { opacity: .55; transition: opacity .15s; }
+.am-renew-reasons .badge { font-weight: 500; }

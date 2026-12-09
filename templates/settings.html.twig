@@ -166,6 +166,30 @@
       </div>
    </div>
 
+   {# 0.6.0: life cycle of the computers. #}
+   <div class="card mb-3" id="am-lifecycle">
+      <div class="card-header"><h3 class="card-title"><i class="ti ti-recycle me-2" aria-hidden="true"></i>{{ __('Life cycle of the computers', 'assetmatch') }}</h3></div>
+      <div class="card-body">
+         <div class="row g-4">
+            <div class="col-lg-4">
+               <label class="form-label" for="am-esu_until">{{ __('Windows 10: end of the Extended Security Updates', 'assetmatch') }}</label>
+               <input type="date" id="am-esu_until" name="esu_until" value="{{ s.esu_until }}" class="form-control" style="max-width: 12rem">
+               <div class="form-hint">{{ __('Empty: no subscription, Windows 10 is out of support since 14 October 2025. With a date, it counts as supported until then.', 'assetmatch') }}</div>
+            </div>
+            <div class="col-lg-4">
+               <label class="form-label" for="am-renew_years">{{ __('Computer to renew from (years)', 'assetmatch') }}</label>
+               <input type="number" min="0" max="20" id="am-renew_years" name="renew_years" value="{{ s.renew_years }}" class="form-control" style="max-width: 8rem">
+               <div class="form-hint">{{ __('Age from the purchase date, else the date in service, else the creation of the form. 0: the age is not checked.', 'assetmatch') }}</div>
+            </div>
+            <div class="col-lg-4">
+               <label class="form-label" for="am-renew_ram_gb">{{ __('Minimum memory (GB)', 'assetmatch') }}</label>
+               <input type="number" min="0" max="128" id="am-renew_ram_gb" name="renew_ram_gb" value="{{ s.renew_ram_gb }}" class="form-control" style="max-width: 8rem">
+               <div class="form-hint">{{ __('A computer with less memory is to renew. 0: the memory is not checked.', 'assetmatch') }}</div>
+            </div>
+         </div>
+      </div>
+   </div>
+
    <div class="card mb-3" id="am-networks">
       <div class="card-header"><h3 class="card-title"><i class="ti ti-network me-2" aria-hidden="true"></i>{{ __('Networks of the locations', 'assetmatch') }}</h3></div>
       <div class="card-body">

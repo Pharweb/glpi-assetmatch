@@ -215,6 +215,23 @@ final class Rules
                 'objects'  => __('Computers, phones', 'assetmatch'),
                 'fix'      => __('Set the status chosen for assets without a status', 'assetmatch'),
             ],
+            // 0.6.0
+            'os_unsupported' => [
+                'label'    => __('Windows out of support', 'assetmatch'),
+                'reason'   => __('The computer runs a version of Windows that no longer gets security updates from Microsoft (Windows 7, 8.1, or 10 without the Extended Security Updates).', 'assetmatch'),
+                'solution' => __('Upgrade it to Windows 11 if the hardware allows it, otherwise plan its replacement. For Windows 10 under Extended Security Updates, write their end date in the configuration.', 'assetmatch'),
+                'severity' => self::MEDIUM,
+                'objects'  => __('Computers', 'assetmatch'),
+                'fix'      => '',
+            ],
+            'renew' => [
+                'label'    => __('Computer to renew', 'assetmatch'),
+                'reason'   => __('The computer is older than the age set, or has less memory than the minimum set: it slows its user down and costs more to keep.', 'assetmatch'),
+                'solution' => __('Plan its replacement: the list by location helps to prepare the budget.', 'assetmatch'),
+                'severity' => self::LOW,
+                'objects'  => __('Computers', 'assetmatch'),
+                'fix'      => '',
+            ],
         ];
     }
 

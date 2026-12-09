@@ -79,6 +79,8 @@ final class Dashboard
 
         // Age: year of purchase, else of the form.
         $warranty = 0;
+        // 0.6.0: assets whose warranty is written in GLPI (none: the figure says "not written").
+        $warrantyKnown = 0;
         $limit    = date('Y-m-d', strtotime('+90 days'));
         $today    = date('Y-m-d');
         foreach ($ids as $type => $list) {
@@ -87,6 +89,7 @@ final class Dashboard
                 foreach ($DB->request(['SELECT' => ['items_id', 'buy_date', 'use_date', 'warranty_date', 'warranty_duration'], 'FROM' => 'glpi_infocoms', 'WHERE' => ['itemtype' => $type, 'items_id' => $chunk]]) as $r) {
                     $info[(int) $r['items_id']] = $r;
                     if (!empty($r['warranty_date']) && (int) $r['warranty_duration'] > 0) {
+                        $warrantyKnown++;
                         $end = date('Y-m-d', strtotime((string) $r['warranty_date'] . ' +' . (int) $r['warranty_duration'] . ' months'));
                         if ($end >= $today && $end <= $limit) {
                             $warranty++;
@@ -97,8 +100,8 @@ final class Dashboard
             $rows = $data->assets($type);
             foreach ($list as $id) {
                 $date = (string) ($info[$id]['buy_date'] ?? '') ?: (string) ($info[$id]['use_date'] ?? '') ?: (string) ($rows[$id]['date_creation'] ?? '');
-                $y    = $date !== '' ? (int) substr($date, 0, 4) : 0;
-                $age  = $y > 0 ? max(0, (int) date('Y') - $y) : -1;
+                // 0.6.0: whole years, as for the computers to renew.
+                $age  = Lifecycle::age($date);
                 $band = match (true) {
                     $age < 0  => __('Unknown', 'assetmatch'),
                     $age <= 1 => __('Under 2 years', 'assetmatch'),
@@ -140,6 +143,30 @@ final class Dashboard
             $rules[(string) $r['rule']] = ($rules[(string) $r['rule']] ?? 0) + 1;
         }
         arsort($rules);
+
+        // 0.6.0: computers to renew, by location (to prepare the budget).
+        $renewLoc = [];
+        $renewIds = [];
+        foreach ($DB->request([
+            'SELECT' => ['items_id'],
+            'FROM'   => Anomaly::TABLE,
+            'WHERE'  => ['state' => 'open', 'rule' => 'renew', 'itemtype' => 'Computer'] + getEntitiesRestrictCriteria(Anomaly::TABLE, '', '', false),
+        ]) as $r) {
+            $renewIds[(int) $r['items_id']] = true;
+        }
+        if ($renewIds !== []) {
+            $computers = $data->assets('Computer');
+            foreach (array_keys($renewIds) as $cid) {
+                $loc = (int) ($computers[$cid]['locations_id'] ?? 0);
+                $renewLoc[$loc] = ($renewLoc[$loc] ?? 0) + 1;
+            }
+            arsort($renewLoc);
+        }
+        $renewRows = [];
+        foreach (\array_slice($renewLoc, 0, 8, true) as $loc => $n) {
+            $renewRows[] = ['label' => $loc > 0 ? $data->locationName($loc) : __('Without location', 'assetmatch'), 'n' => $n, 'url' => Compat\Glpi::webDir() . '/front/assets.php?only=renew&location=' . $loc];
+        }
+
         $ruleRows = [];
         foreach ($rules as $k => $n) {
             $ruleRows[] = ['rule' => $k, 'label' => Rules::get($k)['label'] ?? $k, 'n' => $n];
@@ -216,8 +243,21 @@ final class Dashboard
             'locations' => $locs,
             'ages'      => $agesSorted,
             'warranty'  => $warranty,
+            'warranty_known' => $warrantyKnown,
+            'os_unsupported' => $rules['os_unsupported'] ?? 0,
+            'renew'          => $rules['renew'] ?? 0,
+            'renew_locations' => $renewRows,
             'entities'  => $byEntity,
-            'quality'   => self::quality($q, $qBase, $total),
+            'quality'   => $quality = self::quality($q, $qBase, $total),
+            // 0.6.0: what keeps the most assets from being complete.
+            'missing'   => \array_slice(array_values(array_filter(
+                (static function (array $rows): array {
+                    usort($rows, static fn ($a, $b) => $b['miss'] <=> $a['miss']);
+
+                    return $rows;
+                })($quality),
+                static fn ($r) => $r['miss'] > 0
+            )), 0, 3),
             'last_run'  => Analysis::lastRun() !== '' ? \Html::convDateTime(Analysis::lastRun()) : '',
             // 0.4.0: statuses in use not chosen yet for the active entity; proposals to check.
             'states_unset' => Settings::get((int) ($_SESSION['glpiactive_entity'] ?? 0))['states_active'] === [],
@@ -237,12 +277,12 @@ final class Dashboard
     {
         $web  = Compat\Glpi::webDir() . '/front/assets.php?only=';
         $rows = [
-            ['label' => __('With a user', 'assetmatch'), 'n' => $q['user'], 'of' => $total, 'url' => $web . 'nouser'],
-            ['label' => __('With a location', 'assetmatch'), 'n' => $q['location'], 'of' => $total, 'url' => $web . 'nolocation'],
-            ['label' => __('With a usable serial number', 'assetmatch'), 'n' => $q['serial'], 'of' => $total, 'url' => $web . 'noserial'],
-            ['label' => __('With a status', 'assetmatch'), 'n' => $q['status'], 'of' => $total, 'url' => $web . 'nostatus'],
-            ['label' => __('Inventoried recently', 'assetmatch'), 'n' => $q['fresh'], 'of' => $base['dynamic'], 'url' => $web . 'silent'],
-            ['label' => __('Inventory agent up to date', 'assetmatch'), 'n' => $q['agent'], 'of' => $base['with_agent'], 'url' => $web . 'outdated'],
+            ['label' => __('With a user', 'assetmatch'), 'n' => $q['user'], 'of' => $total, 'url' => $web . 'nouser', 'miss_label' => __('Without a user', 'assetmatch')],
+            ['label' => __('With a location', 'assetmatch'), 'n' => $q['location'], 'of' => $total, 'url' => $web . 'nolocation', 'miss_label' => __('Without a location', 'assetmatch')],
+            ['label' => __('With a usable serial number', 'assetmatch'), 'n' => $q['serial'], 'of' => $total, 'url' => $web . 'noserial', 'miss_label' => __('Without a usable serial number', 'assetmatch')],
+            ['label' => __('With a status', 'assetmatch'), 'n' => $q['status'], 'of' => $total, 'url' => $web . 'nostatus', 'miss_label' => __('Without a status', 'assetmatch')],
+            ['label' => __('Inventoried recently', 'assetmatch'), 'n' => $q['fresh'], 'of' => $base['dynamic'], 'url' => $web . 'silent', 'miss_label' => __('Silent', 'assetmatch')],
+            ['label' => __('Inventory agent up to date', 'assetmatch'), 'n' => $q['agent'], 'of' => $base['with_agent'], 'url' => $web . 'outdated', 'miss_label' => __('Inventory agent out of date', 'assetmatch')],
         ];
         foreach ($rows as &$r) {
             $r['pct']   = $r['of'] > 0 ? (int) floor(100 * $r['n'] / $r['of']) : 0;

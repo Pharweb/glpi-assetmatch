@@ -8,6 +8,41 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.6.0]
+
+### Added
+
+- New rule "Windows out of support" (medium): computers running Windows 7,
+  8.1, or Windows 10 after its end of support on 14 October 2025 (dates
+  given by Microsoft). The version comes from the name of the system, else
+  its version, else its kernel (10.0.22000 and later: Windows 11). Windows 10
+  under Extended Security Updates is not shown until the end date set in the
+  configuration. Windows Server, macOS and Linux are not judged.
+- New rule "Computer to renew" (low): older than the age set (6 years by
+  default) or with less memory than the minimum set (8 GB by default).
+- Configuration: new card "Life cycle of the computers" (end of the
+  Extended Security Updates, age, minimum memory).
+- Dashboard: card "Life cycle of the computers", with the computers to
+  renew by location; the card of the complete assets says what is missing
+  the most.
+- Assets: filters "Windows out of support" and "Computer to renew".
+- Anomalies: the action on a selection can apply to every anomaly of the
+  filter (2,000 at most at once), not only those of the page.
+
+### Changed
+
+- The filters of the lists (assets, anomalies, people, proposals) apply as
+  soon as a choice changes, and half a second after the last key in the
+  search field, without reloading the page. The Filter button stays only
+  without JavaScript.
+- Assets: the list of locations has a search box; two locations with the
+  same name show their entity.
+- Warranties ending: "—" and "Not written in GLPI" when no asset has a
+  warranty in GLPI, instead of 0.
+- People: on a shared account, the button to undo it is a small icon.
+- Age of the assets: whole years from the date, as for the computers to
+  renew.
+
 ## [0.5.1]
 
 ### Added

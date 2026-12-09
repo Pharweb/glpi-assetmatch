@@ -306,6 +306,68 @@ final class Data
     }
 
     /**
+     * 0.6.0 - Hardware of the assets: system (name, version, kernel), memory in
+     * MB, and the date that gives their age (purchase, else use, else the
+     * creation of the form) with the end of their warranty.
+     *
+     * @param array<int, array<string, mixed>> $rows assets of the type (from assets())
+     * @return array<int, array{os_name: string, os_version: string, os_kernel: string, ram_mb: int, date: string, warranty_end: string}>
+     */
+    public function hardware(string $itemtype, array $rows): array
+    {
+        global $DB;
+
+        $out = [];
+        foreach ($rows as $id => $r) {
+            $out[(int) $id] = ['os_name' => '', 'os_version' => '', 'os_kernel' => '', 'ram_mb' => 0, 'date' => (string) ($r['date_creation'] ?? ''), 'warranty_end' => ''];
+        }
+        foreach (array_chunk(array_keys($out), 1000) as $chunk) {
+            if ($DB->tableExists('glpi_items_operatingsystems')) {
+                foreach ($DB->request([
+                    'SELECT'    => ['ios.items_id', 'os.name AS os_name', 'osv.name AS os_version', 'osk.name AS os_kernel'],
+                    'FROM'      => 'glpi_items_operatingsystems AS ios',
+                    'LEFT JOIN' => [
+                        'glpi_operatingsystems AS os'                => ['ON' => ['ios' => 'operatingsystems_id', 'os' => 'id']],
+                        'glpi_operatingsystemversions AS osv'        => ['ON' => ['ios' => 'operatingsystemversions_id', 'osv' => 'id']],
+                        'glpi_operatingsystemkernelversions AS osk'  => ['ON' => ['ios' => 'operatingsystemkernelversions_id', 'osk' => 'id']],
+                    ],
+                    'WHERE'     => ['ios.itemtype' => $itemtype, 'ios.items_id' => $chunk, 'ios.is_deleted' => 0],
+                ]) as $r) {
+                    $id = (int) $r['items_id'];
+                    // Several systems on one asset: the first one named.
+                    if ($out[$id]['os_name'] === '') {
+                        $out[$id]['os_name']    = (string) $r['os_name'];
+                        $out[$id]['os_version'] = (string) $r['os_version'];
+                        $out[$id]['os_kernel']  = (string) $r['os_kernel'];
+                    }
+                }
+            }
+            if ($DB->tableExists('glpi_items_devicememories')) {
+                foreach ($DB->request([
+                    'SELECT' => ['items_id', 'SUM' => 'size AS total'],
+                    'FROM'   => 'glpi_items_devicememories',
+                    'WHERE'  => ['itemtype' => $itemtype, 'items_id' => $chunk, 'is_deleted' => 0],
+                    'GROUPBY' => 'items_id',
+                ]) as $r) {
+                    $out[(int) $r['items_id']]['ram_mb'] = (int) $r['total'];
+                }
+            }
+            foreach ($DB->request(['SELECT' => ['items_id', 'buy_date', 'use_date', 'warranty_date', 'warranty_duration'], 'FROM' => 'glpi_infocoms', 'WHERE' => ['itemtype' => $itemtype, 'items_id' => $chunk]]) as $r) {
+                $id   = (int) $r['items_id'];
+                $date = (string) ($r['buy_date'] ?? '') ?: (string) ($r['use_date'] ?? '');
+                if ($date !== '') {
+                    $out[$id]['date'] = $date;
+                }
+                if (!empty($r['warranty_date']) && (int) $r['warranty_duration'] > 0) {
+                    $out[$id]['warranty_end'] = date('Y-m-d', strtotime((string) $r['warranty_date'] . ' +' . (int) $r['warranty_duration'] . ' months'));
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * 0.5.0 - IPv4 addresses of assets: those of their network ports (from
      * the inventory) and the one the server sees for their agent.
      *

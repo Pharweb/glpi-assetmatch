@@ -92,6 +92,10 @@ final class Settings
             'report_email'   => '',
             'auto_users'     => false,
             'auto_locations' => false,
+            // 0.6.0: life cycle of the computers.
+            'esu_until'      => '',
+            'renew_years'    => 6,
+            'renew_ram_gb'   => 8,
             // Naming rules: [itemtype, pattern, on].
             'naming'         => [],
             'naming_plain'   => true,
@@ -197,6 +201,11 @@ final class Settings
         $base['silent_days']   = max(1, min(730, (int) $base['silent_days']));
         $base['max_computers'] = max(1, min(20, (int) $base['max_computers']));
         $base['max_phones']    = max(1, min(20, (int) $base['max_phones']));
+        $base['renew_years']   = max(0, min(20, (int) $base['renew_years']));
+        $base['renew_ram_gb']  = max(0, min(128, (int) $base['renew_ram_gb']));
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $base['esu_until']) !== 1) {
+            $base['esu_until'] = '';
+        }
 
         return $base;
     }
@@ -293,6 +302,10 @@ final class Settings
             }
             $report[] = $m;
         }
+        $esu = trim((string) ($post['esu_until'] ?? ''));
+        if ($esu !== '' && (preg_match('/^\d{4}-\d{2}-\d{2}$/', $esu) !== 1 || strtotime($esu) === false)) {
+            return [__('The end date of the Extended Security Updates is not valid.', 'assetmatch')];
+        }
         $generic = implode("\n", array_slice(array_values(array_unique(array_filter(array_map(static fn ($x) => mb_substr(trim($x), 0, 64), preg_split('/[\r\n,;]+/', (string) ($post['generic_accounts'] ?? '')) ?: []), static fn ($x) => $x !== ''))), 0, 50));
         self::write($entities_id, [
             'rules'         => $rules,
@@ -313,6 +326,9 @@ final class Settings
             'report_email'  => implode(', ', array_unique($report)),
             'auto_users'    => !empty($post['auto_users']),
             'auto_locations' => !empty($post['auto_locations']),
+            'esu_until'     => $esu,
+            'renew_years'   => max(0, min(20, (int) ($post['renew_years'] ?? 6))),
+            'renew_ram_gb'  => max(0, min(128, (int) ($post['renew_ram_gb'] ?? 8))),
             'loc_tolerance' => !empty($post['loc_tolerance']),
             'alert_email'   => $email,
             'naming'        => $naming,

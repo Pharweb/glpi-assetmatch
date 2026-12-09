@@ -102,6 +102,13 @@ final class Assets
                 if ($only === 'outdated' && !\in_array('agent_outdated', $an['rules'] ?? [], true)) {
                     continue;
                 }
+                // 0.6.0: life cycle.
+                if ($only === 'os' && !\in_array('os_unsupported', $an['rules'] ?? [], true)) {
+                    continue;
+                }
+                if ($only === 'renew' && !\in_array('renew', $an['rules'] ?? [], true)) {
+                    continue;
+                }
                 if ($only === 'complete' && ($an !== null || $usr === 0 || (int) $a['locations_id'] === 0 || Data::serialKey((string) $a['serial']) === '')) {
                     continue;
                 }
@@ -192,7 +199,7 @@ final class Assets
 
         return [
             'itemtype' => \in_array($get['itemtype'] ?? '', Settings::ASSET_TYPES, true) ? (string) $get['itemtype'] : '',
-            'only'     => \in_array($get['only'] ?? '', ['nouser', 'mismatch', 'anomalies', 'silent', 'fusion', 'generic', 'nostatus', 'nolocation', 'noserial', 'outdated', 'complete'], true) ? (string) $get['only'] : '',
+            'only'     => \in_array($get['only'] ?? '', ['nouser', 'mismatch', 'anomalies', 'silent', 'fusion', 'generic', 'nostatus', 'nolocation', 'noserial', 'outdated', 'complete', 'os', 'renew'], true) ? (string) $get['only'] : '',
             'q'        => \is_string($get['q'] ?? null) ? trim($get['q']) : '',
             'entity'   => $num($get['entity'] ?? ''),
             'location' => $num($get['location'] ?? ''),
@@ -225,6 +232,14 @@ final class Assets
             $entities[$e] = self::entityName($e);
         }
         asort($entities, SORT_NATURAL | SORT_FLAG_CASE);
+        // 0.6.0: two locations with the same name (two entities) are told apart by their entity.
+        $count = array_count_values($locs);
+        $all   = $data->allLocations();
+        foreach ($locs as $id => $name) {
+            if ($count[$name] > 1) {
+                $locs[$id] = $name . ' (' . self::entityName((int) ($all[$id]['entities_id'] ?? 0)) . ')';
+            }
+        }
         asort($locs, SORT_NATURAL | SORT_FLAG_CASE);
 
         return ['entities' => $entities, 'locations' => $locs, 'states' => Data::states()];

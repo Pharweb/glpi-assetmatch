@@ -6,6 +6,25 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.6.0
+  date: 2026-12-09
+  new:
+    fr:
+      - "Nouveau contrôle « Windows hors support » : Windows 7, 8.1 et 10, avec la date de fin des mises à jour étendues si vous en avez."
+      - "Nouveau contrôle « Ordinateur à renouveler » d’après l’âge et la mémoire, avec la liste par lieu pour préparer le budget."
+      - "Une action sur une sélection peut s’appliquer à toutes les anomalies du filtre."
+    en:
+      - "New check “Windows out of support”: Windows 7, 8.1 and 10, with the end date of the Extended Security Updates if you have them."
+      - "New check “Computer to renew” from the age and the memory, with the list by location to prepare the budget."
+      - "An action on a selection can apply to every anomaly of the filter."
+  improved:
+    fr:
+      - "Les filtres des listes s’appliquent pendant la saisie, sans bouton, et la liste des lieux a une recherche."
+      - "Le tableau de bord dit ce qui manque le plus au matériel pour être complet, et n’affiche plus 0 garantie quand aucune n’est renseignée."
+    en:
+      - "The filters of the lists apply while typing, without a button, and the list of locations has a search box."
+      - "The dashboard says what keeps the most assets from being complete, and no longer shows 0 warranty when none is written."
+
 - version: 0.5.1
   date: 2026-12-08
   new:

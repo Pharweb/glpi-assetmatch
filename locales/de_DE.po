@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.5.1\n"
+"Project-Id-Version: AssetMatch 0.6.0\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -206,6 +206,18 @@ msgid_plural "%d SIM cards"
 msgstr[0] "%d SIM-Karte"
 msgstr[1] "%d SIM-Karten"
 
+#: src/Names.php
+#, php-format
+msgid "%d year old"
+msgid_plural "%d years old"
+msgstr[0] "%d Jahr alt"
+msgstr[1] "%d Jahre alt"
+
+#: src/Names.php
+#, php-format
+msgid "%s GB of memory"
+msgstr "%s GB Arbeitsspeicher"
+
 #: front/people.php
 #, php-format
 msgid "%s is marked as a shared account: no longer proposed, several assets allowed (from the next analysis)."
@@ -247,6 +259,10 @@ msgstr "6 Monate"
 #: src/Dashboard.php
 msgid "6 years and more"
 msgstr "6 Jahre und mehr"
+
+#: templates/settings.html.twig
+msgid "A computer with less memory is to renew. 0: the memory is not checked."
+msgstr "Ein Computer mit weniger Arbeitsspeicher ist zu ersetzen. 0: Der Arbeitsspeicher wird nicht geprüft."
 
 #: src/Rules.php
 msgid "A device managed in the MDM matches no phone of GLPI (IMEI or serial number): it is outside the inventory."
@@ -404,6 +420,10 @@ msgstr "Adressbereiche jedes Standorts: die Netzwerke der Standorte werden dort 
 msgid "Addresses"
 msgstr "Adressen"
 
+#: templates/settings.html.twig
+msgid "Age from the purchase date, else the date in service, else the creation of the form. 0: the age is not checked."
+msgstr "Alter nach dem Kaufdatum, sonst dem Datum der Inbetriebnahme, sonst der Erstellung des Eintrags. 0: Das Alter wird nicht geprüft."
+
 #: templates/dashboard.html.twig
 msgid "Age of the assets"
 msgstr "Alter der Geräte"
@@ -428,6 +448,11 @@ msgstr "Alle"
 #: templates/followup.html.twig
 msgid "All recovered"
 msgstr "Alles zurückgeholt"
+
+#: templates/anomalies.html.twig
+#, php-format
+msgid "All the %d anomalies of the filter"
+msgstr "Alle %d Abweichungen des Filters"
 
 #: templates/assets.html.twig
 msgid "All the assets"
@@ -769,6 +794,14 @@ msgstr "Konform"
 msgid "Computer"
 msgstr "Computer"
 
+#: src/Rules.php templates/assets.html.twig
+msgid "Computer to renew"
+msgstr "Zu ersetzender Computer"
+
+#: templates/settings.html.twig
+msgid "Computer to renew from (years)"
+msgstr "Computer zu ersetzen ab (Jahren)"
+
 #: front/settings.php src/Rules.php templates/assets.html.twig templates/people.html.twig templates/person_body.html.twig templates/proposals.html.twig
 msgid "Computers"
 msgstr "Computer"
@@ -776,6 +809,14 @@ msgstr "Computer"
 #: templates/settings.html.twig
 msgid "Computers allowed per person"
 msgstr "Erlaubte Computer pro Person"
+
+#: templates/dashboard.html.twig
+msgid "Computers to renew"
+msgstr "Zu ersetzende Computer"
+
+#: templates/dashboard.html.twig
+msgid "Computers to renew, by location"
+msgstr "Zu ersetzende Computer, nach Standort"
 
 #: src/Rules.php
 msgid "Computers, phones"
@@ -983,6 +1024,10 @@ msgstr "Leer: jede Version von GLPI Agent wird akzeptiert."
 #: templates/settings.html.twig
 msgid "Empty: no rule"
 msgstr "Leer: keine Regel"
+
+#: templates/settings.html.twig
+msgid "Empty: no subscription, Windows 10 is out of support since 14 October 2025. With a date, it counts as supported until then."
+msgstr "Leer: kein Abonnement, Windows 10 wird seit dem 14. Oktober 2025 nicht mehr unterstützt. Mit einem Datum gilt es bis dahin als unterstützt."
 
 #: templates/person_body.html.twig
 msgid "Enabled"
@@ -1404,7 +1449,7 @@ msgstr "Kürzlich inventarisiert, ohne Status"
 msgid "Inventory agent"
 msgstr "Inventar-Agent"
 
-#: src/Rules.php templates/assets.html.twig
+#: src/Dashboard.php src/Rules.php templates/assets.html.twig
 msgid "Inventory agent out of date"
 msgstr "Veralteter Inventar-Agent"
 
@@ -1562,6 +1607,14 @@ msgstr "Lizenz abgelaufen: Das Plugin funktioniert weiter; Aktualisierungen und 
 #: src/Licence.php
 msgid "Licence key"
 msgstr "Lizenzschlüssel"
+
+#: templates/assets.html.twig
+msgid "Life cycle"
+msgstr "Lebenszyklus"
+
+#: templates/dashboard.html.twig templates/settings.html.twig
+msgid "Life cycle of the computers"
+msgstr "Lebenszyklus der Computer"
 
 #: front/forms.php src/Data.php
 msgid "Line"
@@ -1721,6 +1774,10 @@ msgid "Microsoft 365 connection of AccessLife"
 msgstr "Microsoft-365-Verbindung von AccessLife"
 
 #: templates/settings.html.twig
+msgid "Minimum memory (GB)"
+msgstr "Mindestarbeitsspeicher (GB)"
+
+#: templates/settings.html.twig
 msgid "Minimum version of GLPI Agent"
 msgstr "Mindestversion von GLPI Agent"
 
@@ -1731,6 +1788,10 @@ msgstr "Fehlend"
 #: templates/mdm.html.twig
 msgid "Missing in GLPI"
 msgstr "Fehlt in GLPI"
+
+#: templates/dashboard.html.twig
+msgid "Missing the most:"
+msgstr "Fehlt am häufigsten:"
 
 #: src/Report.php
 msgid "Month"
@@ -1860,6 +1921,10 @@ msgstr "Kein Gerät."
 #: src/Mdm.php
 msgid "No columns found in the first line."
 msgstr "Keine Spalten in der ersten Zeile gefunden."
+
+#: templates/dashboard.html.twig
+msgid "No computer to renew."
+msgstr "Kein Computer zu ersetzen."
 
 #: templates/person_body.html.twig
 msgid "No computer."
@@ -2026,6 +2091,10 @@ msgstr "Nicht installiert"
 msgid "Not shared"
 msgstr "Nicht geteilt"
 
+#: templates/dashboard.html.twig
+msgid "Not written in GLPI (Management tab of the assets)"
+msgstr "In GLPI nicht eingetragen (Registerkarte Verwaltung der Geräte)"
+
 #: templates/followup.html.twig
 msgid "Nothing to recover."
 msgstr "Nichts zurückzuholen."
@@ -2045,6 +2114,10 @@ msgstr "Nummer"
 #: templates/proposals.html.twig
 msgid "Old clue"
 msgstr "Alter Hinweis"
+
+#: templates/dashboard.html.twig
+msgid "Older than the age set, or less memory than the minimum (configuration)"
+msgstr "Älter als das festgelegte Alter oder weniger Arbeitsspeicher als das Minimum (Konfiguration)"
 
 #: templates/settings.html.twig
 msgid "On the first day of each month: quality of the data, evolution, anomalies and proposals of this entity and its sub-entities. Empty: no report. It can be downloaded at any time from the dashboard."
@@ -2215,6 +2288,10 @@ msgstr "Erlaubte Telefone pro Person"
 #: templates/mdm.html.twig
 msgid "Phones are matched by IMEI or serial number, computers by serial number. The user of Intune counts as a clue of the proposals."
 msgstr "Telefone werden über IMEI oder Seriennummer zugeordnet, Computer über die Seriennummer. Der Benutzer in Intune zählt als Hinweis für die Vorschläge."
+
+#: src/Rules.php
+msgid "Plan its replacement: the list by location helps to prepare the budget."
+msgstr "Den Ersatz planen: Die Liste nach Standort hilft bei der Budgetplanung."
 
 #: templates/forms.html.twig
 msgid "PNG or JPEG, 1 MB at most; shown 18 mm high."
@@ -2666,7 +2743,7 @@ msgstr "Unterschrift der Organisation"
 msgid "Signature of the person"
 msgstr "Unterschrift der Person"
 
-#: templates/assets.html.twig
+#: src/Dashboard.php templates/assets.html.twig
 msgid "Silent"
 msgstr "Stumm"
 
@@ -2780,6 +2857,16 @@ msgstr "Noch zugewiesen: %s."
 msgid "Still in the name of people who left"
 msgstr "Noch auf ausgeschiedene Personen"
 
+#: src/Names.php
+#, php-format
+msgid "System: %1$s (inventory: %2$s)."
+msgstr "System: %1$s (Inventar: %2$s)."
+
+#: src/Names.php
+#, php-format
+msgid "System: %s."
+msgstr "System: %s."
+
 #: templates/mdm.html.twig
 msgid "Test the connection"
 msgstr "Verbindung testen"
@@ -2854,6 +2941,14 @@ msgstr "Das Gerät wird von FusionInventory inventarisiert, das nicht mehr gepfl
 msgid "The colour must be written #RRGGBB."
 msgstr "Die Farbe muss als #RRGGBB geschrieben werden."
 
+#: src/Rules.php
+msgid "The computer is older than the age set, or has less memory than the minimum set: it slows its user down and costs more to keep."
+msgstr "Der Computer ist älter als das festgelegte Alter oder hat weniger Arbeitsspeicher als das festgelegte Minimum: Er bremst seinen Benutzer und ist teurer im Unterhalt."
+
+#: src/Rules.php
+msgid "The computer runs a version of Windows that no longer gets security updates from Microsoft (Windows 7, 8.1, or 10 without the Extended Security Updates)."
+msgstr "Auf dem Computer läuft eine Windows-Version, die von Microsoft keine Sicherheitsupdates mehr erhält (Windows 7, 8.1 oder 10 ohne erweiterte Sicherheitsupdates)."
+
 #: templates/mdm.html.twig
 #, php-format
 msgid "The connection belongs to the active entity: %s."
@@ -2862,6 +2957,10 @@ msgstr "Die Verbindung gehört zur aktiven Einheit: %s."
 #: src/Fix.php
 msgid "The detected user is no longer active."
 msgstr "Der erkannte Benutzer ist nicht mehr aktiv."
+
+#: src/Settings.php
+msgid "The end date of the Extended Security Updates is not valid."
+msgstr "Das Enddatum der erweiterten Sicherheitsupdates ist ungültig."
 
 #: templates/settings.html.twig
 #, php-format
@@ -3140,6 +3239,10 @@ msgstr "Bis dahin bleibt die Anomalie unter Beobachtung. 0: sofort."
 msgid "Updates and support until %s."
 msgstr "Updates und Support bis %s."
 
+#: src/Rules.php
+msgid "Upgrade it to Windows 11 if the hardware allows it, otherwise plan its replacement. For Windows 10 under Extended Security Updates, write their end date in the configuration."
+msgstr "Auf Windows 11 aktualisieren, wenn die Hardware es erlaubt, sonst den Ersatz planen. Für Windows 10 mit erweiterten Sicherheitsupdates deren Enddatum in der Konfiguration eintragen."
+
 #: templates/integrations.html.twig
 msgid "Use it"
 msgstr "Verwenden"
@@ -3225,6 +3328,18 @@ msgid "Why"
 msgstr "Warum"
 
 #: templates/settings.html.twig
+msgid "Windows 10: end of the Extended Security Updates"
+msgstr "Windows 10: Ende der erweiterten Sicherheitsupdates (ESU)"
+
+#: templates/dashboard.html.twig
+msgid "Windows 7, 8.1, or 10 without Extended Security Updates"
+msgstr "Windows 7, 8.1 oder 10 ohne erweiterte Sicherheitsupdates"
+
+#: src/Rules.php templates/assets.html.twig templates/dashboard.html.twig
+msgid "Windows out of support"
+msgstr "Windows ohne Support"
+
+#: templates/settings.html.twig
 #, php-format
 msgid "With %s"
 msgstr "Mit %s"
@@ -3261,19 +3376,19 @@ msgstr "Mit der Auswahl:"
 msgid "Within 90 days"
 msgstr "Innerhalb von 90 Tagen"
 
-#: templates/assets.html.twig
+#: src/Dashboard.php templates/assets.html.twig
 msgid "Without a location"
 msgstr "Ohne Standort"
 
-#: templates/assets.html.twig
+#: src/Dashboard.php templates/assets.html.twig
 msgid "Without a status"
 msgstr "Ohne Status"
 
-#: templates/assets.html.twig
+#: src/Dashboard.php templates/assets.html.twig
 msgid "Without a usable serial number"
 msgstr "Ohne verwertbare Seriennummer"
 
-#: templates/assets.html.twig templates/proposals.html.twig
+#: src/Dashboard.php templates/assets.html.twig templates/proposals.html.twig
 msgid "Without a user"
 msgstr "Ohne Benutzer"
 

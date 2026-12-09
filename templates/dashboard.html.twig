@@ -102,11 +102,18 @@
       </div></a>
    </div>
    <div class="col-6 col-md-4 col-xl-2">
-      <a class="card card-sm card-link h-100" href="{{ web }}/front/assets.php?only=complete"><div class="card-body">
-         <div class="text-secondary">{{ __('Complete assets', 'assetmatch') }}</div>
+      {# 0.6.0: the card says what keeps the most assets from being complete. #}
+      <div class="card card-sm h-100 position-relative"><div class="card-body">
+         <div class="text-secondary"><a href="{{ web }}/front/assets.php?only=complete" class="text-reset stretched-link">{{ __('Complete assets', 'assetmatch') }}</a></div>
          <div class="h1 m-0">{{ d.complete is null ? '—' : d.complete ~ ' %' }}</div>
          <div class="small text-secondary">{{ __('User, location and serial number consistent, no anomaly', 'assetmatch') }}</div>
-      </div></a>
+         {% if d.missing is not empty %}
+            <div class="small mt-1 am-missing position-relative" style="z-index: 2">
+               <div class="text-secondary">{{ __('Missing the most:', 'assetmatch') }}</div>
+               {% for r in d.missing %}<div class="d-flex gap-2"><a href="{{ r.url }}" class="text-truncate">{{ r.miss_label }}</a><span class="ms-auto fw-bold">{{ r.miss }}</span></div>{% endfor %}
+            </div>
+         {% endif %}
+      </div></div>
    </div>
    <div class="col-6 col-md-4 col-xl-2">
       <a class="card card-sm card-link h-100" href="{{ web }}/front/anomalies.php"><div class="card-body">
@@ -137,8 +144,14 @@
    <div class="col-6 col-md-4 col-xl-2">
       <div class="card card-sm h-100"><div class="card-body">
          <div class="text-secondary">{{ __('Warranties ending', 'assetmatch') }}</div>
-         <div class="h1 m-0">{{ d.warranty }}</div>
-         <div class="small text-secondary">{{ __('Within 90 days', 'assetmatch') }}</div>
+         {% if d.warranty_known > 0 %}
+            <div class="h1 m-0">{{ d.warranty }}</div>
+            <div class="small text-secondary">{{ __('Within 90 days', 'assetmatch') }}</div>
+         {% else %}
+            {# 0.6.0: no warranty written in GLPI: a 0 would say that all is fine. #}
+            <div class="h1 m-0 text-secondary">—</div>
+            <div class="small text-secondary">{{ __('Not written in GLPI (Management tab of the assets)', 'assetmatch') }}</div>
+         {% endif %}
       </div></div>
    </div>
 </div>
@@ -212,6 +225,31 @@
          <div class="card-body">
             {% if d.ages is empty %}<div class="text-secondary">{{ __('No asset.', 'assetmatch') }}</div>{% else %}{{ ch.bars(d.ages, 'teal', '') }}{% endif %}
             <div class="small text-secondary mt-2">{{ __('From the purchase date, else the date in service, else the creation of the form.', 'assetmatch') }}</div>
+         </div>
+      </div>
+   </div>
+</div>
+
+{# 0.6.0: life cycle of the computers. #}
+<div class="card mb-3">
+   <div class="card-header"><h3 class="card-title"><i class="ti ti-recycle me-2" aria-hidden="true"></i>{{ __('Life cycle of the computers', 'assetmatch') }}</h3></div>
+   <div class="card-body">
+      <div class="row g-4">
+         <div class="col-md-4">
+            <a href="{{ web }}/front/assets.php?only=os" class="d-block text-reset text-decoration-none mb-3">
+               <div class="text-secondary">{{ __('Windows out of support', 'assetmatch') }}</div>
+               <div class="h1 m-0 {{ d.os_unsupported > 0 ? 'text-orange' : '' }}">{{ d.os_unsupported }}</div>
+               <div class="small text-secondary">{{ __('Windows 7, 8.1, or 10 without Extended Security Updates', 'assetmatch') }}</div>
+            </a>
+            <a href="{{ web }}/front/assets.php?only=renew" class="d-block text-reset text-decoration-none">
+               <div class="text-secondary">{{ __('Computers to renew', 'assetmatch') }}</div>
+               <div class="h1 m-0">{{ d.renew }}</div>
+               <div class="small text-secondary">{{ __('Older than the age set, or less memory than the minimum (configuration)', 'assetmatch') }}</div>
+            </a>
+         </div>
+         <div class="col-md-8">
+            <div class="fw-bold mb-2">{{ __('Computers to renew, by location', 'assetmatch') }}</div>
+            {% if d.renew_locations is empty %}<div class="text-secondary">{{ __('No computer to renew.', 'assetmatch') }}</div>{% else %}{{ ch.bars(d.renew_locations, 'purple', '') }}{% endif %}
          </div>
       </div>
    </div>

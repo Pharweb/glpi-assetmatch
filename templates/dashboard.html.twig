@@ -230,6 +230,25 @@
    </div>
 </div>
 
+{# 0.7.0: inventory agents out of date, grouped: they are updated by batches, not one by one. #}
+{% if d.agents_total > 0 %}
+   <div class="card mb-3">
+      <div class="card-header">
+         <h3 class="card-title"><i class="ti ti-radar me-2" aria-hidden="true"></i>{{ __('Inventory agents to update', 'assetmatch') }}</h3>
+         <span class="badge bg-secondary-lt ms-2">{{ d.agents_total }}</span>
+      </div>
+      <div class="card-body">
+         <div class="row g-4 align-items-center">
+            <div class="col-md-7">{{ ch.bars(d.agents, 'yellow', '') }}</div>
+            <div class="col-md-5">
+               <div class="small text-secondary mb-2">{{ __('An agent is updated on many computers at once: by a deployment tool, a group policy or DeskPolicy, rather than anomaly by anomaly.', 'assetmatch') }}</div>
+               {% if d.deskpolicy_url %}<a href="{{ d.deskpolicy_url }}" class="btn btn-outline-primary"><i class="ti ti-shield-check me-1" aria-hidden="true"></i>{{ __('Deploy GLPI Agent with DeskPolicy', 'assetmatch') }}</a>{% endif %}
+            </div>
+         </div>
+      </div>
+   </div>
+{% endif %}
+
 {# 0.6.0: life cycle of the computers. #}
 <div class="card mb-3">
    <div class="card-header"><h3 class="card-title"><i class="ti ti-recycle me-2" aria-hidden="true"></i>{{ __('Life cycle of the computers', 'assetmatch') }}</h3></div>
@@ -241,6 +260,15 @@
                <div class="h1 m-0 {{ d.os_unsupported > 0 ? 'text-orange' : '' }}">{{ d.os_unsupported }}</div>
                <div class="small text-secondary">{{ __('Windows 7, 8.1, or 10 without Extended Security Updates', 'assetmatch') }}</div>
             </a>
+            {% if d.os_unsupported > 0 %}
+               {# 0.7.0: what the processor allows. #}
+               <div class="small mb-3 mt-1">
+                  <div class="d-flex"><a href="{{ web }}/front/assets.php?only=win11yes">{{ __('Can go to Windows 11', 'assetmatch') }}</a><span class="ms-auto fw-bold">{{ d.win11.yes }}</span></div>
+                  <div class="d-flex"><a href="{{ web }}/front/assets.php?only=win11no">{{ __('To replace (processor)', 'assetmatch') }}</a><span class="ms-auto fw-bold">{{ d.win11.no }}</span></div>
+                  <div class="d-flex"><span class="text-secondary">{{ __('Processor to check', 'assetmatch') }}</span><span class="ms-auto fw-bold">{{ d.win11[''] }}</span></div>
+                  <div class="text-secondary mt-1">{{ __('From the processor only: the TPM 2.0 is not in the inventory.', 'assetmatch') }}</div>
+               </div>
+            {% endif %}
             <a href="{{ web }}/front/assets.php?only=renew" class="d-block text-reset text-decoration-none">
                <div class="text-secondary">{{ __('Computers to renew', 'assetmatch') }}</div>
                <div class="h1 m-0">{{ d.renew }}</div>
@@ -248,7 +276,10 @@
             </a>
          </div>
          <div class="col-md-8">
-            <div class="fw-bold mb-2">{{ __('Computers to renew, by location', 'assetmatch') }}</div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+               <div class="fw-bold">{{ __('Computers to renew, by location', 'assetmatch') }}</div>
+               {% if d.renew > 0 or d.os_unsupported > 0 %}<a href="{{ web }}/front/export.php?what=renew" class="btn btn-sm btn-outline-secondary ms-auto"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>{{ __('Renewal plan (CSV)', 'assetmatch') }}</a>{% endif %}
+            </div>
             {% if d.renew_locations is empty %}<div class="text-secondary">{{ __('No computer to renew.', 'assetmatch') }}</div>{% else %}{{ ch.bars(d.renew_locations, 'purple', '') }}{% endif %}
          </div>
       </div>

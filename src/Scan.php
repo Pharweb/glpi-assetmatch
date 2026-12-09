@@ -36,6 +36,9 @@ namespace GlpiPlugin\Assetmatch;
  */
 final class Scan
 {
+    /** 0.7.0 - Rules of the life cycle: they do not make an asset incomplete. */
+    public const LIFECYCLE = ['os_unsupported', 'renew'];
+
     /** @var list<array{rule: string, itemtype: string, items_id: int, users_id: int, entities_id: int, key: string, data: array<string, mixed>}> */
     private array $found = [];
 
@@ -111,7 +114,9 @@ final class Scan
             return;
         }
         $this->found[] = ['rule' => $rule, 'itemtype' => $itemtype, 'items_id' => $id, 'users_id' => $users_id, 'entities_id' => $entity, 'key' => $key, 'data' => $data];
-        if (\in_array($itemtype, Settings::ASSET_TYPES, true) && !isset($this->ignored[self::fingerprint($rule, $itemtype, $id, $key)])) {
+        // 0.7.0: the life cycle (old Windows, computer to renew) says nothing about the data
+        // of the asset: it does not keep it from being complete.
+        if (\in_array($itemtype, Settings::ASSET_TYPES, true) && !\in_array($rule, self::LIFECYCLE, true) && !isset($this->ignored[self::fingerprint($rule, $itemtype, $id, $key)])) {
             $this->incomplete[$itemtype][$id] = true;
         }
     }
@@ -243,16 +248,18 @@ final class Scan
                 // 0.6.0: Windows out of support, computer to renew.
                 if ($active && isset($hw[$id])) {
                     $h   = $hw[$id];
-                    $gen = Lifecycle::windows($h['os_name'], $h['os_version'], $h['os_kernel']);
+                    $gen   = Lifecycle::windows($h['os_name'], $h['os_version'], $h['os_kernel']);
+                    // 0.7.0: processor accepted by Windows 11 (only for a Windows computer).
+                    $win11 = $gen !== '' && $gen !== '11' ? Lifecycle::win11Cpu($h['cpu']) : '';
                     if ($gen !== '' && Lifecycle::unsupported($gen, $s)) {
-                        $this->add('os_unsupported', $type, $id, $user, $entity, $gen, ['os' => Lifecycle::label($gen), 'name' => $h['os_name'], 'version' => $h['os_version']]);
+                        $this->add('os_unsupported', $type, $id, $user, $entity, $gen, ['os' => Lifecycle::label($gen), 'name' => $h['os_name'], 'version' => $h['os_version'], 'cpu' => $h['cpu'], 'win11' => $win11]);
                     }
                     $age     = Lifecycle::age($h['date']);
-                    $reasons = Lifecycle::renewReasons($age, $h['ram_mb'], $s);
+                    $reasons = Lifecycle::renewReasons($age, $h['ram_mb'], $s, $win11);
                     if ($reasons !== []) {
                         $this->add('renew', $type, $id, $user, $entity, implode(',', $reasons), [
                             'reasons' => $reasons, 'age' => $age, 'ram_gb' => $h['ram_mb'] > 0 ? round($h['ram_mb'] / 1024, 1) : 0,
-                            'os' => $gen !== '' ? Lifecycle::label($gen) : '', 'location' => (int) $a['locations_id'],
+                            'os' => $gen !== '' ? Lifecycle::label($gen) : '', 'location' => (int) $a['locations_id'], 'cpu' => $h['cpu'], 'win11' => $win11,
                         ]);
                     }
                 }

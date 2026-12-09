@@ -186,6 +186,10 @@
                <input type="number" min="0" max="128" id="am-renew_ram_gb" name="renew_ram_gb" value="{{ s.renew_ram_gb }}" class="form-control" style="max-width: 8rem">
                <div class="form-hint">{{ __('A computer with less memory is to renew. 0: the memory is not checked.', 'assetmatch') }}</div>
             </div>
+            <div class="col-12">
+               <label class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" name="renew_win11" value="1" {{ s.renew_win11 ? 'checked' : '' }}><span class="form-check-label">{{ __('A Windows computer whose processor Windows 11 does not accept is to renew', 'assetmatch') }}</span></label>
+               <div class="form-hint">{{ __('From the lists of processors published by Microsoft. The TPM 2.0 is not in the inventory: a computer with an accepted processor may still need it.', 'assetmatch') }}</div>
+            </div>
          </div>
       </div>
    </div>

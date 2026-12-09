@@ -53,6 +53,7 @@ TemplateRenderer::getInstance()->display('@assetmatch/assets.html.twig', [
     'page'   => $page,
     'pages'  => max(1, (int) ceil($list['total'] / $per)),
     'action' => $web . '/front/assets.php',
+    'web'    => $web,
     'export' => $web . '/front/export.php?' . http_build_query(['what' => 'assets'] + array_filter($f, static fn ($v) => $v !== '')),
     'choices' => Assets::choices(),
 ]);

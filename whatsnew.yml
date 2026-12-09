@@ -6,6 +6,25 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.7.0
+  date: 2026-12-09
+  new:
+    fr:
+      - "Pour chaque Windows hors support : passage possible à Windows 11 ou remplacement, d’après le processeur."
+      - "Export « Plan de renouvellement » pour préparer un budget."
+      - "Affichage des anomalies par matériel, les plus graves en premier."
+    en:
+      - "For each Windows out of support: upgrade to Windows 11 or replacement, from the processor."
+      - "Export “Renewal plan” to prepare a budget."
+      - "Anomalies shown by asset, the most severe first."
+  improved:
+    fr:
+      - "Les agents d’inventaire à mettre à jour sont regroupés sur le tableau de bord, avec un lien vers DeskPolicy."
+      - "Un ordinateur ancien n’est plus compté comme incomplet pour son âge seul."
+    en:
+      - "The inventory agents to update are grouped on the dashboard, with a link to DeskPolicy."
+      - "An old computer is no longer counted as incomplete for its age alone."
+
 - version: 0.6.0
   date: 2026-12-09
   new:

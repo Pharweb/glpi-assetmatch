@@ -59,7 +59,7 @@
                   {% endfor %}
                </optgroup>
                <optgroup label="{{ __('Life cycle', 'assetmatch') }}">
-                  {% for k, l in {'os': __('Windows out of support', 'assetmatch'), 'renew': __('Computer to renew', 'assetmatch')} %}
+                  {% for k, l in {'os': __('Windows out of support', 'assetmatch'), 'win11yes': __('Windows out of support, can go to Windows 11', 'assetmatch'), 'win11no': __('Windows out of support, to replace', 'assetmatch'), 'renew': __('Computer to renew', 'assetmatch')} %}
                      <option value="{{ k }}" {{ f.only == k ? 'selected' : '' }}>{{ l }}</option>
                   {% endfor %}
                </optgroup>
@@ -103,7 +103,10 @@
    <div class="card-header">
       <h3 class="card-title"><i class="ti ti-devices me-2" aria-hidden="true"></i>{{ __('Assets', 'assetmatch') }}</h3>
       <span class="badge bg-secondary-lt ms-2">{{ total }}</span>
-      <a href="{{ export }}" class="btn btn-sm btn-outline-secondary ms-auto"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>{{ __('Export (CSV)', 'assetmatch') }}</a>
+      <div class="ms-auto d-flex flex-wrap gap-1">
+         {% if f.only in ['renew', 'win11no', 'os'] %}<a href="{{ web }}/front/export.php?what=renew" class="btn btn-sm btn-outline-secondary"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>{{ __('Renewal plan (CSV)', 'assetmatch') }}</a>{% endif %}
+         <a href="{{ export }}" class="btn btn-sm btn-outline-secondary"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>{{ __('Export (CSV)', 'assetmatch') }}</a>
+      </div>
    </div>
    {% if rows is empty %}
       <div class="empty"><p class="empty-title">{{ __('No asset matches these filters.', 'assetmatch') }}</p></div>
@@ -139,7 +142,15 @@
                      <td class="small text-nowrap">{{ r.seen ?: (r.dynamic ? '' : __('Manual', 'assetmatch')) }}
                         {% if r.agent %}<div><span class="badge am-agent {{ r.agent_family == 'fusion' ? 'bg-orange-lt' : (r.agent_family == 'glpi' ? 'bg-teal-lt' : 'bg-secondary-lt') }}" title="{{ __('Inventory agent', 'assetmatch') }}">{{ r.agent }}</span></div>{% endif %}
                      </td>
-                     <td class="text-end">{% if r.anomalies %}<a href="{{ r.url }}" class="badge bg-{{ r.sev_color }}-lt">{{ r.anomalies }}</a>{% endif %}</td>
+                     <td class="text-end">
+                        {% if r.anomalies %}
+                           <a href="{{ r.url }}" class="badge bg-{{ r.sev_color }}-lt">{{ r.anomalies }}</a>
+                           {# 0.7.0: what is wrong, in the same line. #}
+                           <div class="d-flex flex-wrap gap-1 justify-content-end mt-1 am-rule-pills">
+                              {% for x in r.rule_list %}<a href="{{ web }}/front/anomalies.php?rule={{ x.rule }}" class="badge bg-secondary-lt text-reset fw-normal">{{ x.label }}</a>{% endfor %}
+                           </div>
+                        {% endif %}
+                     </td>
                   </tr>
                {% endfor %}
             </tbody>

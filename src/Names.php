@@ -157,11 +157,30 @@ final class Names
     {
         $os  = (string) ($d['os'] ?? '');
         $raw = trim((string) ($d['name'] ?? '') . ' ' . (string) ($d['version'] ?? ''));
-        if ($raw === '' || mb_stripos($raw, $os) !== false) {
-            return sprintf(__('System: %s.', 'assetmatch'), $raw !== '' ? $raw : $os);
+        $out = $raw === '' || mb_stripos($raw, $os) !== false
+            ? sprintf(__('System: %s.', 'assetmatch'), $raw !== '' ? $raw : $os)
+            : sprintf(__('System: %1$s (inventory: %2$s).', 'assetmatch'), $os, $raw);
+        // 0.7.0: can it go to Windows 11, from its processor?
+        $cpu = (string) ($d['cpu'] ?? '');
+        if ($cpu !== '') {
+            $out .= ' ' . sprintf(match ((string) ($d['win11'] ?? '')) {
+                'yes'   => __('Processor accepted by Windows 11 (%s): it can be upgraded if it has a TPM 2.0.', 'assetmatch'),
+                'no'    => __('Processor not accepted by Windows 11 (%s): to replace.', 'assetmatch'),
+                default => __('Processor %s: not found on the lists of Windows 11, to check.', 'assetmatch'),
+            }, $cpu);
         }
 
-        return sprintf(__('System: %1$s (inventory: %2$s).', 'assetmatch'), $os, $raw);
+        return $out;
+    }
+
+    /** 0.7.0 - Label of the answer "processor accepted by Windows 11". */
+    public static function win11Label(string $v): string
+    {
+        return match ($v) {
+            'yes'   => __('Yes', 'assetmatch'),
+            'no'    => __('No', 'assetmatch'),
+            default => __('To check', 'assetmatch'),
+        };
     }
 
     /**
@@ -180,6 +199,9 @@ final class Names
         }
         if ((string) ($d['os'] ?? '') !== '') {
             $parts[] = (string) $d['os'];
+        }
+        if (\in_array('cpu', (array) ($d['reasons'] ?? []), true)) {
+            $parts[] = sprintf(__('processor not accepted by Windows 11 (%s)', 'assetmatch'), (string) ($d['cpu'] ?? ''));
         }
 
         return $parts !== [] ? implode(', ', $parts) . '.' : '';

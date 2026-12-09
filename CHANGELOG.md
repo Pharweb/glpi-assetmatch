@@ -8,6 +8,30 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.7.0]
+
+### Added
+
+- Windows 11 from the processor, after the lists published by Microsoft
+  (Intel Core 8th generation and later, Core Ultra, Pentium Gold/Silver and
+  recent Celeron; AMD Ryzen 2000 desktop and later, apart from the Ryzen
+  2000 with graphics): shown on "Windows out of support", on the dashboard
+  (can go to Windows 11 / to replace / to check) and as filters of the
+  assets. The TPM 2.0 is not in the inventory.
+- "Computer to renew": new reason "processor not accepted by Windows 11"
+  (option of the configuration, on by default).
+- Export "Renewal plan (CSV)": computers to renew or with a Windows out of
+  support, with age, memory, system, processor, entity, location, user.
+- Anomalies: view "By asset" (one line per asset, all its anomalies, most
+  severe first); the list of the assets shows the anomalies of each asset.
+- Dashboard: card "Inventory agents to update", by family, with a link to
+  DeskPolicy when it is installed.
+
+### Changed
+
+- "Windows out of support" and "Computer to renew" no longer make an asset
+  incomplete: they are about its age, not its data.
+
 ## [0.6.0]
 
 ### Added

@@ -162,6 +162,33 @@ final class Dashboard
             }
             arsort($renewLoc);
         }
+        // 0.7.0: Windows out of support by what the processor allows; out-of-date agents by family.
+        $win11  = ['yes' => 0, 'no' => 0, '' => 0];
+        $agents = [];
+        foreach ($DB->request([
+            'SELECT' => ['rule', 'data'],
+            'FROM'   => Anomaly::TABLE,
+            'WHERE'  => ['state' => 'open', 'rule' => ['os_unsupported', 'agent_outdated']] + getEntitiesRestrictCriteria(Anomaly::TABLE, '', '', false),
+        ]) as $r) {
+            $d = json_decode((string) $r['data'], true) ?: [];
+            if ($r['rule'] === 'os_unsupported') {
+                $k = (string) ($d['win11'] ?? '');
+                $win11[isset($win11[$k]) ? $k : '']++;
+            } else {
+                $fam = (string) ($d['family'] ?? '');
+                $agents[$fam] = ($agents[$fam] ?? 0) + 1;
+            }
+        }
+        arsort($agents);
+        $agentRows = [];
+        foreach ($agents as $fam => $n) {
+            $agentRows[] = [
+                'label' => Agent::familyName($fam),
+                'n'     => $n,
+                'url'   => Compat\Glpi::webDir() . '/front/assets.php?only=' . ($fam === Agent::FUSION ? 'fusion' : 'outdated'),
+            ];
+        }
+
         $renewRows = [];
         foreach (\array_slice($renewLoc, 0, 8, true) as $loc => $n) {
             $renewRows[] = ['label' => $loc > 0 ? $data->locationName($loc) : __('Without location', 'assetmatch'), 'n' => $n, 'url' => Compat\Glpi::webDir() . '/front/assets.php?only=renew&location=' . $loc];
@@ -247,6 +274,11 @@ final class Dashboard
             'os_unsupported' => $rules['os_unsupported'] ?? 0,
             'renew'          => $rules['renew'] ?? 0,
             'renew_locations' => $renewRows,
+            'win11'          => $win11,
+            'agents'         => $agentRows,
+            'agents_total'   => array_sum($agents),
+            // DeskPolicy installs GLPI Agent on the computers: link to it when it is there.
+            'deskpolicy_url' => Integrations::on('deskpolicy') ? str_replace('/plugins/assetmatch', '/plugins/deskpolicy', Compat\Glpi::webDir()) . '/front/dashboard.php' : '',
             'entities'  => $byEntity,
             'quality'   => $quality = self::quality($q, $qBase, $total),
             // 0.6.0: what keeps the most assets from being complete.

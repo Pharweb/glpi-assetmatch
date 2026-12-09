@@ -96,6 +96,7 @@ final class Settings
             'esu_until'      => '',
             'renew_years'    => 6,
             'renew_ram_gb'   => 8,
+            'renew_win11'    => true,
             // Naming rules: [itemtype, pattern, on].
             'naming'         => [],
             'naming_plain'   => true,
@@ -329,6 +330,7 @@ final class Settings
             'esu_until'     => $esu,
             'renew_years'   => max(0, min(20, (int) ($post['renew_years'] ?? 6))),
             'renew_ram_gb'  => max(0, min(128, (int) ($post['renew_ram_gb'] ?? 8))),
+            'renew_win11'   => !empty($post['renew_win11']),
             'loc_tolerance' => !empty($post['loc_tolerance']),
             'alert_email'   => $email,
             'naming'        => $naming,

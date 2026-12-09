@@ -47,7 +47,7 @@ final class Assets
         $types = \in_array($f['itemtype'] ?? '', Settings::ASSET_TYPES, true) ? [(string) $f['itemtype']] : Settings::ASSET_TYPES;
         $anoms = [];
         foreach ($DB->request([
-            'SELECT' => ['itemtype', 'items_id', 'rule', 'severity'],
+            'SELECT' => ['itemtype', 'items_id', 'rule', 'severity', 'data'],
             'FROM'   => Anomaly::TABLE,
             'WHERE'  => ['state' => 'open', 'itemtype' => $types] + getEntitiesRestrictCriteria(Anomaly::TABLE, '', '', false),
         ]) as $r) {
@@ -55,6 +55,14 @@ final class Assets
             $anoms[$k]['n']       = ($anoms[$k]['n'] ?? 0) + 1;
             $anoms[$k]['max']     = max($anoms[$k]['max'] ?? 0, (int) $r['severity']);
             $anoms[$k]['rules'][] = (string) $r['rule'];
+            // 0.7.0: Windows out of support, can it go to Windows 11?
+            if ($r['rule'] === 'os_unsupported') {
+                $anoms[$k]['win11'] = (string) ((json_decode((string) $r['data'], true) ?: [])['win11'] ?? '');
+            }
+        }
+        $ruleLabels = [];
+        foreach (Rules::all() as $rk => $rr) {
+            $ruleLabels[$rk] = $rr['label'];
         }
         $q    = mb_strtolower(trim((string) ($f['q'] ?? '')));
         $only = (string) ($f['only'] ?? '');
@@ -109,6 +117,13 @@ final class Assets
                 if ($only === 'renew' && !\in_array('renew', $an['rules'] ?? [], true)) {
                     continue;
                 }
+                // 0.7.0: Windows out of support, by what its processor allows.
+                if ($only === 'win11yes' && ($an['win11'] ?? null) !== 'yes') {
+                    continue;
+                }
+                if ($only === 'win11no' && ($an['win11'] ?? null) !== 'no') {
+                    continue;
+                }
                 if ($only === 'complete' && ($an !== null || $usr === 0 || (int) $a['locations_id'] === 0 || Data::serialKey((string) $a['serial']) === '')) {
                     continue;
                 }
@@ -158,6 +173,9 @@ final class Assets
                     'mdm'        => isset($mdm[$id]) ? ($mdm[$id]['last_seen'] ? \Html::convDate((string) $mdm[$id]['last_seen']) : '—') : '',
                     'anomalies' => $an['n'] ?? 0,
                     'sev_color' => $an ? Rules::severityColor($an['max']) : '',
+                    // 0.7.0: what is wrong with the asset, in one line.
+                    'sev_max'   => (int) ($an['max'] ?? 0),
+                    'rule_list' => array_map(static fn ($rk) => ['rule' => $rk, 'label' => $ruleLabels[$rk] ?? $rk], array_values(array_unique($an['rules'] ?? []))),
                 ];
             }
         }
@@ -171,12 +189,75 @@ final class Assets
             'seen'      => [$r['seen_raw'] === '', $r['seen_raw'], mb_strtolower($r['name'])],
             'anomalies' => [$r['anomalies'], mb_strtolower($r['name'])],
             'entity'    => [mb_strtolower($r['entity']), mb_strtolower($r['name'])],
+            // 0.7.0: the assets to process first: highest severity, then most anomalies.
+            'priority'  => [-$r['sev_max'], -$r['anomalies'], mb_strtolower($r['name'])],
             default     => [$r['anomalies'] === 0, $r['type_name'], mb_strtolower($r['name'])],
         };
         $desc = ($f['dir'] ?? '') === 'desc';
         usort($rows, static fn ($a, $b) => $desc ? $key($b) <=> $key($a) : $key($a) <=> $key($b));
 
         return ['rows' => \array_slice($rows, max(0, $offset), $limit), 'total' => \count($rows)];
+    }
+
+    /**
+     * 0.7.0 - Renewal plan: the computers to renew or with a Windows out of
+     * support (open anomalies), with what is needed to prepare a budget.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function renewalPlan(): array
+    {
+        global $DB;
+
+        $items = [];
+        foreach ($DB->request([
+            'SELECT' => ['items_id', 'rule', 'data'],
+            'FROM'   => Anomaly::TABLE,
+            'WHERE'  => ['state' => 'open', 'itemtype' => 'Computer', 'rule' => Scan::LIFECYCLE] + getEntitiesRestrictCriteria(Anomaly::TABLE, '', '', false),
+        ]) as $r) {
+            $d = json_decode((string) $r['data'], true) ?: [];
+            $items[(int) $r['items_id']][(string) $r['rule']] = $d;
+        }
+        if ($items === []) {
+            return [];
+        }
+        $data = new Data(Person::entities());
+        $rows = array_intersect_key($data->assets('Computer'), $items);
+        $hw   = $data->hardware('Computer', $rows);
+        $why  = [
+            'cpu'    => __('Processor not accepted by Windows 11', 'assetmatch'),
+            'age'    => __('Age', 'assetmatch'),
+            'memory' => __('Memory', 'assetmatch'),
+        ];
+        $out = [];
+        foreach ($rows as $id => $a) {
+            $h       = $hw[$id];
+            $gen     = Lifecycle::windows($h['os_name'], $h['os_version'], $h['os_kernel']);
+            $win11   = $gen !== '' && $gen !== '11' ? Lifecycle::win11Cpu($h['cpu']) : '';
+            $reasons = array_map(static fn ($k) => $why[$k] ?? $k, (array) ($items[$id]['renew']['reasons'] ?? []));
+            if (isset($items[$id]['os_unsupported'])) {
+                array_unshift($reasons, __('Windows out of support', 'assetmatch'));
+            }
+            $age = Lifecycle::age($h['date']);
+            $usr = (int) $a['users_id'];
+            $out[] = [
+                'name'     => (string) $a['name'],
+                'serial'   => (string) $a['serial'],
+                'entity'   => self::entityName((int) $a['entities_id']),
+                'location' => $data->locationName((int) $a['locations_id']),
+                'user'     => $usr > 0 ? $data->userName($usr) : '',
+                'age'      => $age >= 0 ? (string) $age : '',
+                'ram'      => $h['ram_mb'] > 0 ? (string) round($h['ram_mb'] / 1024, 1) : '',
+                'os'       => trim($h['os_name'] . ' ' . $h['os_version']),
+                'cpu'      => $h['cpu'],
+                'win11'    => $gen === '11' ? '' : Names::win11Label($win11),
+                'reasons'  => implode(', ', $reasons),
+                'seen'     => (string) $a['seen'] !== '' ? \Html::convDate((string) $a['seen']) : '',
+            ];
+        }
+        usort($out, static fn ($x, $y) => [mb_strtolower($x['entity']), mb_strtolower($x['location']), mb_strtolower($x['name'])] <=> [mb_strtolower($y['entity']), mb_strtolower($y['location']), mb_strtolower($y['name'])]);
+
+        return $out;
     }
 
     /** Name of an entity (cached). */
@@ -199,12 +280,12 @@ final class Assets
 
         return [
             'itemtype' => \in_array($get['itemtype'] ?? '', Settings::ASSET_TYPES, true) ? (string) $get['itemtype'] : '',
-            'only'     => \in_array($get['only'] ?? '', ['nouser', 'mismatch', 'anomalies', 'silent', 'fusion', 'generic', 'nostatus', 'nolocation', 'noserial', 'outdated', 'complete', 'os', 'renew'], true) ? (string) $get['only'] : '',
+            'only'     => \in_array($get['only'] ?? '', ['nouser', 'mismatch', 'anomalies', 'silent', 'fusion', 'generic', 'nostatus', 'nolocation', 'noserial', 'outdated', 'complete', 'os', 'renew', 'win11yes', 'win11no'], true) ? (string) $get['only'] : '',
             'q'        => \is_string($get['q'] ?? null) ? trim($get['q']) : '',
             'entity'   => $num($get['entity'] ?? ''),
             'location' => $num($get['location'] ?? ''),
             'state'    => $num($get['state'] ?? ''),
-            'sort'     => \in_array($get['sort'] ?? '', ['name', 'user', 'detected', 'location', 'state', 'seen', 'anomalies', 'entity'], true) ? (string) $get['sort'] : '',
+            'sort'     => \in_array($get['sort'] ?? '', ['name', 'user', 'detected', 'location', 'state', 'seen', 'anomalies', 'entity', 'priority'], true) ? (string) $get['sort'] : '',
             'dir'      => ($get['dir'] ?? '') === 'desc' ? 'desc' : '',
         ];
     }

@@ -115,11 +115,15 @@ final class Lifecycle
      * Reasons to renew a computer: age and memory against the thresholds.
      *
      * @param array<string, mixed> $s settings of the entity
-     * @return list<string> 'age', 'memory'
+     * @return list<string> 'cpu', 'age', 'memory'
      */
-    public static function renewReasons(int $age, int $ramMb, array $s): array
+    public static function renewReasons(int $age, int $ramMb, array $s, string $win11 = ''): array
     {
         $out   = [];
+        // 0.7.0: a processor that Windows 11 does not accept cannot get a supported Windows.
+        if (!empty($s['renew_win11']) && $win11 === 'no') {
+            $out[] = 'cpu';
+        }
         $years = (int) ($s['renew_years'] ?? 0);
         $gb    = (int) ($s['renew_ram_gb'] ?? 0);
         if ($years > 0 && $age >= $years) {
@@ -131,6 +135,88 @@ final class Lifecycle
         }
 
         return $out;
+    }
+
+    /**
+     * 0.7.0 - The processor is on the lists of Microsoft for Windows 11
+     * (learn.microsoft.com, "Windows 11 supported Intel / AMD processors"):
+     * 'yes', 'no', or '' when the name does not tell. Only the processor is
+     * read: the TPM 2.0 and the secure boot are not in the inventory.
+     *
+     * Intel: Core of the 8th generation and later, Core Ultra; Pentium Gold
+     * and Silver, Celeron N4000/J4005 and later. AMD: Ryzen 2000 desktop
+     * (Zen+) and later, apart from the Ryzen 2000 with graphics (G, U, H:
+     * Zen), Ryzen 1000 and older families (FX, A, Athlon) not listed.
+     */
+    public static function win11Cpu(string $cpu): string
+    {
+        $c = mb_strtolower(preg_replace('/\((r|tm)\)|\bcpu\b|@.*$/i', ' ', $cpu) ?? '');
+        $c = trim(preg_replace('/\s+/', ' ', $c) ?? '');
+        if ($c === '') {
+            return '';
+        }
+        // AMD first: "Quad-Core" in the name of an AMD processor is not an Intel Core.
+        $amd = str_contains($c, 'amd') || str_contains($c, 'ryzen') || str_contains($c, 'athlon');
+        if (!$amd && (str_contains($c, 'intel') || preg_match('/\b(pentium|celeron|xeon|atom)\b|\bcore\s*(i[3579]|2|m|ultra)/', $c) === 1)) {
+            if (str_contains($c, 'core ultra')) {
+                return 'yes';
+            }
+            if (preg_match('/core\s*2|pentium\s*(4|d\b|dual)|\batom\b|celeron\s*(d|m)\b/', $c) === 1) {
+                return 'no';
+            }
+            if (preg_match('/(\d+)(?:st|nd|rd|th) gen/', $c, $m) === 1) {
+                return (int) $m[1] >= 8 ? 'yes' : 'no';
+            }
+            if (preg_match('/core\s*i[3579]-(\d{4,5})([a-z]*)/', $c, $m) === 1) {
+                $d   = $m[1];
+                $gen = \strlen($d) === 5 || ($d[0] === '1' && str_starts_with($m[2], 'g')) ? (int) substr($d, 0, 2) : (int) $d[0];
+
+                return $gen >= 8 ? 'yes' : 'no';
+            }
+            if (preg_match('/core\s*m\d?-(\d)y/', $c, $m) === 1) {
+                return (int) $m[1] >= 8 ? 'yes' : 'no';
+            }
+            if (preg_match('/pentium\s*(gold|silver)|celeron\s*([nj]4\d{2}[05]|[nj][56]\d{3}|n4[1-5]\d\d)|pentium\s*g[56]\d{3}|celeron\s*g[4-6]9\d\d/', $c) === 1) {
+                return 'yes';
+            }
+            if (preg_match('/pentium\s*(g[1-4]\d{2,3}|g\d{3}\b|[jn][23]\d{3}|j4205|n4200|e\d{4})|celeron\s*([jn][123]\d{3}|g1\d{3}|n2\d{3})/', $c) === 1) {
+                return 'no';
+            }
+
+            return '';
+        }
+        if ($amd) {
+            if (str_contains($c, 'ryzen')) {
+                if (str_contains($c, 'ryzen ai')) {
+                    return 'yes';
+                }
+                if (preg_match('/ryzen\s*\d\s*(?:pro\s*)?(\d{3,4})([a-z]*)/', $c, $m) === 1) {
+                    $model = $m[1];
+                    if (\strlen($model) === 3) {
+                        return 'yes';
+                    }
+                    $series = (int) $model[0];
+                    if ($series >= 3) {
+                        return 'yes';
+                    }
+                    if ($series === 2) {
+                        return preg_match('/^(g|ge|u|h|hs)$/', $m[2]) === 1 ? 'no' : 'yes';
+                    }
+
+                    return 'no';
+                }
+
+                return '';
+            }
+            if (preg_match('/athlon\s*(silver|gold)/', $c) === 1) {
+                return '';
+            }
+            if (preg_match('/\bfx\b|fx-|\ba\d{1,2}-|athlon|phenom|sempron|turion|\be-\d/', $c) === 1) {
+                return 'no';
+            }
+        }
+
+        return '';
     }
 
     /** Whole years between a date (Y-m-d...) and today; -1 when unknown. */

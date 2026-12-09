@@ -311,7 +311,7 @@ final class Data
      * creation of the form) with the end of their warranty.
      *
      * @param array<int, array<string, mixed>> $rows assets of the type (from assets())
-     * @return array<int, array{os_name: string, os_version: string, os_kernel: string, ram_mb: int, date: string, warranty_end: string}>
+     * @return array<int, array{os_name: string, os_version: string, os_kernel: string, ram_mb: int, cpu: string, date: string, warranty_end: string}>
      */
     public function hardware(string $itemtype, array $rows): array
     {
@@ -319,7 +319,7 @@ final class Data
 
         $out = [];
         foreach ($rows as $id => $r) {
-            $out[(int) $id] = ['os_name' => '', 'os_version' => '', 'os_kernel' => '', 'ram_mb' => 0, 'date' => (string) ($r['date_creation'] ?? ''), 'warranty_end' => ''];
+            $out[(int) $id] = ['os_name' => '', 'os_version' => '', 'os_kernel' => '', 'ram_mb' => 0, 'cpu' => '', 'date' => (string) ($r['date_creation'] ?? ''), 'warranty_end' => ''];
         }
         foreach (array_chunk(array_keys($out), 1000) as $chunk) {
             if ($DB->tableExists('glpi_items_operatingsystems')) {
@@ -350,6 +350,21 @@ final class Data
                     'GROUPBY' => 'items_id',
                 ]) as $r) {
                     $out[(int) $r['items_id']]['ram_mb'] = (int) $r['total'];
+                }
+            }
+            // 0.7.0: processor (the first one), for Windows 11.
+            if ($DB->tableExists('glpi_items_deviceprocessors')) {
+                foreach ($DB->request([
+                    'SELECT'    => ['idp.items_id', 'dp.designation'],
+                    'FROM'      => 'glpi_items_deviceprocessors AS idp',
+                    'LEFT JOIN' => ['glpi_deviceprocessors AS dp' => ['ON' => ['idp' => 'deviceprocessors_id', 'dp' => 'id']]],
+                    'WHERE'     => ['idp.itemtype' => $itemtype, 'idp.items_id' => $chunk, 'idp.is_deleted' => 0],
+                    'ORDER'     => 'idp.id',
+                ]) as $r) {
+                    $id = (int) $r['items_id'];
+                    if ($out[$id]['cpu'] === '') {
+                        $out[$id]['cpu'] = (string) $r['designation'];
+                    }
                 }
             }
             foreach ($DB->request(['SELECT' => ['items_id', 'buy_date', 'use_date', 'warranty_date', 'warranty_duration'], 'FROM' => 'glpi_infocoms', 'WHERE' => ['itemtype' => $itemtype, 'items_id' => $chunk]]) as $r) {

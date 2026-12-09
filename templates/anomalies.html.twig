@@ -75,6 +75,11 @@
       <div class="card-header">
          <h3 class="card-title"><i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>{{ __('Anomalies', 'assetmatch') }}</h3>
          <span class="badge bg-secondary-lt ms-2">{{ total }}</span>
+         {# 0.7.0: the same anomalies, one line per asset. #}
+         <div class="btn-group btn-group-sm ms-3" role="group" aria-label="{{ __('View', 'assetmatch') }}">
+            <span class="btn btn-primary active" aria-current="page"><i class="ti ti-list me-1" aria-hidden="true"></i>{{ __('By anomaly', 'assetmatch') }}</span>
+            <a href="{{ web }}/front/assets.php?only=anomalies&sort=priority" class="btn btn-outline-secondary"><i class="ti ti-devices me-1" aria-hidden="true"></i>{{ __('By asset', 'assetmatch') }}</a>
+         </div>
          <a href="{{ export }}" class="btn btn-sm btn-outline-secondary ms-auto"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>{{ __('Export (CSV)', 'assetmatch') }}</a>
       </div>
       {% if rows is empty %}

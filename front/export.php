@@ -55,6 +55,15 @@ switch ($what) {
                 $r['detected'], $r['contact'], $r['location'], $r['no_status'] ? __('No status', 'assetmatch') : $r['state'], $r['seen'], $r['agent'], $r['anomalies']];
         }
         break;
+    // 0.7.0: renewal plan (computers to renew or with a Windows out of support).
+    case 'renew':
+        $head = [__('Asset', 'assetmatch'), __('Serial number', 'assetmatch'), __('Entity', 'assetmatch'), __('Location', 'assetmatch'), __('Assigned user', 'assetmatch'),
+            __('Age (years)', 'assetmatch'), __('Memory (GB)', 'assetmatch'), __('System', 'assetmatch'), __('Processor', 'assetmatch'),
+            __('Processor accepted by Windows 11', 'assetmatch'), __('Why', 'assetmatch'), __('Last inventory', 'assetmatch')];
+        foreach (Assets::renewalPlan() as $r) {
+            $rows[] = [$r['name'], $r['serial'], $r['entity'], $r['location'], $r['user'], $r['age'], $r['ram'], $r['os'], $r['cpu'], $r['win11'], $r['reasons'], $r['seen']];
+        }
+        break;
     case 'anomalies':
         $f = [
             'state'    => array_key_exists((string) ($_GET['state'] ?? ''), Anomaly::states()) ? (string) $_GET['state'] : 'open',

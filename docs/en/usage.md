@@ -52,12 +52,16 @@ Each analysis also keeps, day by day, the Windows account seen on each asset (hi
 | Asset without a status | Computers, phones | Low | Set the status chosen for assets without a status |
 | Location different from its network | Computers, phones in use (networks set) | Low | Give the asset the location of its network |
 | Location created twice | Locations | Low | — (merge the locations in GLPI) |
+| Windows out of support | Computers | Medium | — (upgrade to Windows 11 or replace) |
+| Computer to renew | Computers | Low | — (plan the replacement) |
 
 “Real user different” stays **under watch** for the threshold set (30 days by default) before it opens: a loan of a few days raises nothing.
 
 A person who “left” is a GLPI user disabled or deleted.
 
 “Inventory agent out of date” shows the assets inventoried by FusionInventory, no longer maintained, or by a GLPI Agent older than the minimum version chosen. “Session on a generic account” shows a session on a shared Windows account (Utilisateur, Admin…): nobody can be identified as the user of the computer.
+
+“Windows out of support” shows a computer running Windows 7, 8.1 or 10: Microsoft ended the support of Windows 7 on 14 January 2020, of Windows 8.1 on 10 January 2023 and of Windows 10 on 14 October 2025 (source: microsoft.com/windows/end-of-support). A Windows 10 under Extended Security Updates (ESU) is not shown until the end date written in the configuration. The version comes from the name of the system in the inventory, else its version, else its kernel (10.0.22000 and later: Windows 11). Windows Server, macOS and Linux are not judged. “Computer to renew” shows a computer older than the age chosen (6 years by default, from the purchase date, else the date in service, else the creation of the form) or with less memory than the minimum chosen (8 GB by default). The dashboard groups them by location to prepare the budget.
 
 ## Actions on an anomaly
 
@@ -66,7 +70,7 @@ A person who “left” is a GLPI user disabled or deleted.
 - **Set aside › Exception**: the rule no longer applies to this item, whatever the situation (shared computer, person allowed two phones). Exceptions are removed in Follow-up › Exceptions.
 - **Create a ticket**: creates a GLPI ticket with the reason and the solution, linked to the asset. No ticket is created automatically.
 
-The check boxes correct, ignore or set as exceptions several anomalies at once. A reason is required to set aside.
+The check boxes correct, ignore or set as exceptions several anomalies at once. A reason is required to set aside. When the filter counts more anomalies than the page, the box “All the N anomalies of the filter” applies the action to all of them (2,000 at most at once). The filters of the lists apply as soon as a choice changes, and half a second after the last key in the search field.
 
 An anomaly no longer found by the analysis becomes “Resolved”.
 
@@ -78,6 +82,7 @@ Settings are made **by entity** (one customer per entity). An entity without its
 - **Thresholds**: types of assets checked, delay before the “real user different” alert, delay before “silent asset”, number of computers and phones allowed per person, sub-locations counted as the same location.
 - **Statuses of GLPI**: statuses of the assets in use (none: all), statuses of the shared assets (their user is not checked), status set on the equipment to recover, status set on the silent assets, status set on the assets without a status. Both lists offer “(Without a status)”: choose it with your statuses in use if the inventory creates forms without a status, otherwise these assets are left out of the checks.
 - **Inventory agents and sessions**: FusionInventory counted as out of date (yes by default), minimum version of GLPI Agent (empty: all), generic Windows accounts (one per line).
+- **Life cycle of the computers**: end date of the Extended Security Updates of Windows 10 (empty: no subscription), age from which a computer is to renew, minimum memory. 0: the criterion is not checked.
 - **Alerts**: address that receives, after each analysis, the new anomalies of high severity. Empty: no e-mail.
 - **Networks of the locations**: address ranges (`192.168.10.0/24`, or a single address) and the location of each. The most precise network wins. They are used by the proposals of a location and the rule “Location different from its network”. The address comes from the network cards of the inventory, or from the last address of the agent. With the Addressing plugin, its ranges are read too (Configuration › Integrations): the location is the one of the range, or else the location of GLPI with the name of the range; the list shows the ranges read and those without a location found. Only the addresses of assets inventoried recently (delay of the silent assets) count. Two locations of GLPI with the same full name are treated as one location.
 - **Monthly report**: addresses (separated by commas) that receive on the 1st of each month the PDF report of the entity and its sub-entities. Empty: nothing sent.

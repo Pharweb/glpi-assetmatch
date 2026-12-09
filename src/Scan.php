@@ -151,6 +151,8 @@ final class Scan
             $pool = Integrations::reservable($type, array_keys($rows));
             // 0.5.0: addresses of the assets, for the networks of the locations.
             $ips  = $this->data->ips($type, array_keys($rows));
+            // 0.6.0: system, memory and age of the computers.
+            $hw   = $type === 'Computer' ? $this->data->hardware($type, $rows) : [];
             foreach ($rows as $id => $a) {
                 $entity = (int) $a['entities_id'];
                 $s      = Settings::get($entity);
@@ -236,6 +238,22 @@ final class Scan
                     $account = Data::contactAccount((string) $a['contact']);
                     if (Data::isGeneric($account, $s)) {
                         $this->add('generic_session', $type, $id, $user, $entity, mb_strtolower($account), ['account' => $account, 'contact' => (string) $a['contact']]);
+                    }
+                }
+                // 0.6.0: Windows out of support, computer to renew.
+                if ($active && isset($hw[$id])) {
+                    $h   = $hw[$id];
+                    $gen = Lifecycle::windows($h['os_name'], $h['os_version'], $h['os_kernel']);
+                    if ($gen !== '' && Lifecycle::unsupported($gen, $s)) {
+                        $this->add('os_unsupported', $type, $id, $user, $entity, $gen, ['os' => Lifecycle::label($gen), 'name' => $h['os_name'], 'version' => $h['os_version']]);
+                    }
+                    $age     = Lifecycle::age($h['date']);
+                    $reasons = Lifecycle::renewReasons($age, $h['ram_mb'], $s);
+                    if ($reasons !== []) {
+                        $this->add('renew', $type, $id, $user, $entity, implode(',', $reasons), [
+                            'reasons' => $reasons, 'age' => $age, 'ram_gb' => $h['ram_mb'] > 0 ? round($h['ram_mb'] / 1024, 1) : 0,
+                            'os' => $gen !== '' ? Lifecycle::label($gen) : '', 'location' => (int) $a['locations_id'],
+                        ]);
                     }
                 }
                 if (($user === 0 && !$shared) || (int) $a['locations_id'] === 0 || Data::serialKey((string) $a['serial']) === '') {

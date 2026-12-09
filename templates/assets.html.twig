@@ -29,7 +29,7 @@
 {% import '@assetmatch/macros.html.twig' as m %}
 
 <div class="card mb-3">
-   <form method="get" action="{{ action }}" class="card-body">
+   <form method="get" action="{{ action }}" class="card-body" data-am-live>
       <input type="hidden" name="sort" value="{{ f.sort }}"><input type="hidden" name="dir" value="{{ f.dir }}">
       <div class="row g-2 align-items-end">
          <div class="col-md-4 col-xl-3">
@@ -58,6 +58,11 @@
                      <option value="{{ k }}" {{ f.only == k ? 'selected' : '' }}>{{ l }}</option>
                   {% endfor %}
                </optgroup>
+               <optgroup label="{{ __('Life cycle', 'assetmatch') }}">
+                  {% for k, l in {'os': __('Windows out of support', 'assetmatch'), 'renew': __('Computer to renew', 'assetmatch')} %}
+                     <option value="{{ k }}" {{ f.only == k ? 'selected' : '' }}>{{ l }}</option>
+                  {% endfor %}
+               </optgroup>
             </select>
          </div>
          {% if choices.entities|length > 1 %}
@@ -71,7 +76,7 @@
          {% endif %}
          <div class="col-md-4 col-xl-2">
             <label class="form-label" for="am-location">{{ __('Location', 'assetmatch') }}</label>
-            <select id="am-location" name="location" class="form-select">
+            <select id="am-location" name="location" class="form-select" data-am-search>
                <option value="">{{ __('All', 'assetmatch') }}</option>
                <option value="0" {{ f.location == '0' ? 'selected' : '' }}>{{ __('(Without a location)', 'assetmatch') }}</option>
                {% for k, l in choices.locations %}<option value="{{ k }}" {{ f.location == k ~ '' ? 'selected' : '' }}>{{ l }}</option>{% endfor %}
@@ -86,13 +91,14 @@
             </select>
          </div>
          <div class="col-auto d-flex gap-1 ms-auto">
-            <button type="submit" class="btn btn-primary"><i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filter', 'assetmatch') }}</button>
+            <button type="submit" class="btn btn-primary am-live-btn"><i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filter', 'assetmatch') }}</button>
             <a href="{{ action }}" class="btn btn-outline-secondary" title="{{ __('Clear the filters', 'assetmatch') }}"><i class="ti ti-x" aria-hidden="true"></i><span class="visually-hidden">{{ __('Clear the filters', 'assetmatch') }}</span></a>
          </div>
       </div>
    </form>
 </div>
 
+<div id="am-results">
 <div class="card">
    <div class="card-header">
       <h3 class="card-title"><i class="ti ti-devices me-2" aria-hidden="true"></i>{{ __('Assets', 'assetmatch') }}</h3>
@@ -142,3 +148,4 @@
    {% endif %}
 </div>
 {{ m.pager(page, pages, action, f) }}
+</div>

@@ -34,7 +34,7 @@ use GlpiPlugin\Assetmatch\Profile;
 use GlpiPlugin\Assetmatch\Tab;
 use GlpiPlugin\Assetmatch\UserAccess;
 
-define('PLUGIN_ASSETMATCH_VERSION', '0.5.1');
+define('PLUGIN_ASSETMATCH_VERSION', '0.6.0');
 
 // Minimal GLPI version, inclusive
 define('PLUGIN_ASSETMATCH_MIN_GLPI_VERSION', '11.0.0');
@@ -51,6 +51,8 @@ function plugin_init_assetmatch(): void
 
     // Buttons that save a long form stay visible at the bottom of the window (pages of the plugin).
     $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['assetmatch'][] = 'js/pw-sticky.js';
+    // 0.6.0: filters applied while typing, lists with a search box (pages of the plugin).
+    $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['assetmatch'][] = 'js/assetmatch.js';
 
     if (!Plugin::isPluginActive('assetmatch')) {
         return;

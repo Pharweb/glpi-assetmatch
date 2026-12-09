@@ -52,12 +52,16 @@ Cada análisis guarda además, día a día, la cuenta de Windows vista en cada e
 | Equipo sin estado | Ordenadores, teléfonos | Baja | Asignar el estado elegido para los equipos sin estado |
 | Ubicación distinta de la de su red | Ordenadores, teléfonos en servicio (redes definidas) | Baja | Dar al equipo la ubicación de su red |
 | Ubicación creada dos veces | Ubicaciones | Baja | — (fusionar las ubicaciones en GLPI) |
+| Windows fuera de soporte | Ordenadores | Media | — (actualizar a Windows 11 o sustituir) |
+| Ordenador que renovar | Ordenadores | Baja | — (prever la sustitución) |
 
 «Usuario real distinto» queda **en observación** durante el umbral ajustado (30 días por defecto) antes de abrirse: un préstamo de pocos días no genera nada.
 
 Una persona que «se fue» es un usuario de GLPI desactivado o eliminado.
 
 «Agente de inventario obsoleto» señala los equipos inventariados por FusionInventory, que ya no se mantiene, o por un GLPI Agent más antiguo que la versión mínima elegida. «Sesión con una cuenta genérica» señala una sesión con una cuenta de Windows compartida (Utilisateur, Admin…): no se puede identificar a nadie como usuario del equipo.
+
+«Windows fuera de soporte» señala un ordenador con Windows 7, 8.1 o 10: Microsoft terminó el soporte de Windows 7 el 14 de enero de 2020, de Windows 8.1 el 10 de enero de 2023 y de Windows 10 el 14 de octubre de 2025 (fuente: microsoft.com/windows/end-of-support). Un Windows 10 con actualizaciones de seguridad extendidas (ESU) no se señala hasta la fecha de fin indicada en la configuración. La versión viene del nombre del sistema en el inventario, si no de su versión, si no de su núcleo (10.0.22000 y posterior: Windows 11). Windows Server, macOS y Linux no se evalúan. «Ordenador que renovar» señala un ordenador más antiguo que la edad elegida (6 años por defecto, según la fecha de compra, si no la de puesta en servicio, si no la creación de la ficha) o con menos memoria que el mínimo elegido (8 GB por defecto). El panel los agrupa por lugar para preparar el presupuesto.
 
 ## Acciones sobre una anomalía
 
@@ -66,7 +70,7 @@ Una persona que «se fue» es un usuario de GLPI desactivado o eliminado.
 - **Apartar › Excepción**: la regla deja de aplicarse a este elemento, sea cual sea la situación (ordenador compartido, persona autorizada a tener dos teléfonos). Las excepciones se quitan en Seguimiento › Excepciones.
 - **Crear un ticket**: crea un ticket de GLPI con el motivo y la solución, vinculado al equipo. No se crea ningún ticket automáticamente.
 
-Las casillas permiten corregir, ignorar o poner en excepción varias anomalías a la vez. Para apartar se necesita un motivo.
+Las casillas permiten corregir, ignorar o poner en excepción varias anomalías a la vez. Para apartar se necesita un motivo. Cuando el filtro cuenta más anomalías que la página, la casilla «Las N anomalías del filtro» aplica la acción a todas (2.000 como máximo a la vez). Los filtros de las listas se aplican en cuanto cambia una opción, y medio segundo después de la última tecla en el campo de búsqueda.
 
 Una anomalía que el análisis ya no encuentra pasa a «Resuelta».
 
@@ -78,6 +82,7 @@ Los ajustes se hacen **por entidad** (un cliente por entidad). Una entidad sin a
 - **Umbrales**: tipos de equipos controlados, plazo antes de la alerta «usuario real distinto», plazo antes de «equipo mudo», número de ordenadores y teléfonos permitidos por persona, sublugares contados como el mismo lugar.
 - **Estados de GLPI**: estados de los equipos en uso (ninguno: todos), estados de los equipos compartidos (no se controla su usuario), estado puesto en el material por recuperar, estado puesto en los equipos mudos, estado puesto en los equipos sin estado. Las dos listas ofrecen «(Sin estado)»: elíjalo con sus estados en servicio si el inventario crea fichas sin estado; si no, esos equipos quedan fuera de los controles.
 - **Agentes de inventario y sesiones**: FusionInventory contado como obsoleto (sí por defecto), versión mínima de GLPI Agent (vacío: todas), cuentas genéricas de Windows (una por línea).
+- **Ciclo de vida de los ordenadores**: fecha de fin de las actualizaciones de seguridad extendidas de Windows 10 (vacío: sin suscripción), edad a partir de la cual un ordenador debe renovarse, memoria mínima. 0: no se comprueba el criterio.
 - **Alertas**: dirección que recibe, tras cada análisis, las nuevas anomalías de gravedad alta. Vacío: sin correo.
 - **Redes de las ubicaciones**: rangos de direcciones (`192.168.10.0/24`, o una sola dirección) y la ubicación de cada uno. Prevalece la red más precisa. Sirven para las propuestas de ubicación y la regla «Ubicación distinta de la de su red». La dirección viene de las tarjetas de red del inventario, o de la última dirección del agente. Con el plugin Addressing, sus rangos también se leen (Configuración › Integraciones): la ubicación es la del rango, o si no la ubicación de GLPI con el nombre del rango; la lista muestra los rangos leídos y los que no tienen ubicación encontrada. Solo cuentan las direcciones de los equipos inventariados recientemente (plazo de los equipos silenciosos). Dos ubicaciones de GLPI con el mismo nombre completo se tratan como una sola.
 - **Informe mensual**: direcciones (separadas por comas) que reciben el día 1 de cada mes el informe PDF de la entidad y sus subentidades. Vacío: sin envío.

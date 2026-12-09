@@ -29,7 +29,7 @@
 {% import '@assetmatch/macros.html.twig' as m %}
 
 <div class="card mb-3">
-   <form method="get" action="{{ action }}" class="card-body">
+   <form method="get" action="{{ action }}" class="card-body" data-am-live>
       <input type="hidden" name="sort" value="{{ f.sort }}"><input type="hidden" name="dir" value="{{ f.dir }}">
       <div class="row g-2 align-items-end">
          <div class="col-md-4">
@@ -49,13 +49,14 @@
             {{ location|raw }}
          </div>
          <div class="col-md-2 d-flex gap-1">
-            <button type="submit" class="btn btn-primary flex-grow-1"><i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filter', 'assetmatch') }}</button>
+            <button type="submit" class="btn btn-primary am-live-btn flex-grow-1"><i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filter', 'assetmatch') }}</button>
             <a href="{{ action }}" class="btn btn-outline-secondary" title="{{ __('Clear the filters', 'assetmatch') }}"><i class="ti ti-x" aria-hidden="true"></i><span class="visually-hidden">{{ __('Clear the filters', 'assetmatch') }}</span></a>
          </div>
       </div>
    </form>
 </div>
 
+<div id="am-results">
 <div class="card">
    <div class="card-header">
       <h3 class="card-title"><i class="ti ti-users me-2" aria-hidden="true"></i>{{ __('People', 'assetmatch') }}</h3>
@@ -97,7 +98,8 @@
                            {% if r.likely or r.shared %}
                               <form method="post" action="{{ action }}" class="m-0">{{ m.csrf() }}<input type="hidden" name="users_id" value="{{ r.id }}"><input type="hidden" name="back" value="{{ back }}">
                                  <button type="submit" name="shared" value="{{ r.shared ? '0' : '1' }}" class="btn btn-sm {{ r.shared ? 'btn-ghost-secondary' : 'btn-outline-purple' }} text-nowrap" title="{{ r.shared ? __('This account is a person: check it again', 'assetmatch') : __('Not a person: no longer proposed, several assets allowed', 'assetmatch') }}">
-                                    <i class="ti {{ r.shared ? 'ti-user' : 'ti-users-group' }} me-1" aria-hidden="true"></i>{{ r.shared ? __('Not shared', 'assetmatch') : __('Mark as shared', 'assetmatch') }}</button>
+                                    {# 0.6.0: on a shared account, a small button to undo, the badge already says it. #}
+                                    {% if r.shared %}<i class="ti ti-arrow-back-up" aria-hidden="true"></i><span class="visually-hidden">{{ __('Not shared', 'assetmatch') }}</span>{% else %}<i class="ti ti-users-group me-1" aria-hidden="true"></i>{{ __('Mark as shared', 'assetmatch') }}{% endif %}</button>
                               </form>
                            {% endif %}
                         </td>
@@ -111,3 +113,4 @@
    {% endif %}
 </div>
 {{ m.pager(page, pages, action, f) }}
+</div>

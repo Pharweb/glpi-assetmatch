@@ -43,6 +43,20 @@ if (!Menu::canView()) {
 }
 $web = Compat\Glpi::webDir();
 
+/**
+ * Filters of the list, read from the request (GET for the page; 0.6.0: POST
+ * too, for an action on every anomaly of the filter).
+ *
+ * @param array<string, mixed> $src
+ * @return array{state: string, rule: string, severity: int, itemtype: string}
+ */
+$filters = static fn (array $src): array => [
+    'state'    => array_key_exists((string) ($src['state'] ?? ''), Anomaly::states()) ? (string) $src['state'] : 'open',
+    'rule'     => Rules::get((string) ($src['rule'] ?? '')) !== null ? (string) $src['rule'] : '',
+    'severity' => in_array((int) ($src['severity'] ?? 0), [1, 2, 3], true) ? (int) $src['severity'] : 0,
+    'itemtype' => in_array($src['itemtype'] ?? '', ['Computer', 'Phone', 'Line', 'Item_DeviceSimcard', 'User', 'Location'], true) ? (string) $src['itemtype'] : '',
+];
+
 // Actions on one anomaly or on a selection.
 if (isset($_POST['act'])) {
     if (!Menu::canEdit()) {
@@ -50,6 +64,10 @@ if (isset($_POST['act'])) {
     }
     $act     = (string) $_POST['act'];
     $ids     = array_values(array_filter(array_map('intval', (array) ($_POST['ids'] ?? [])), static fn (int $i) => $i > 0));
+    // 0.6.0: every anomaly of the filter, not only those of the page (2,000 at most at once).
+    if (!empty($_POST['all']) && in_array((string) $_POST['act'], ['fix', 'ignore', 'exception'], true)) {
+        $ids = array_map(static fn (array $r): int => (int) $r['id'], Anomaly::search($filters((array) ($_POST['filter'] ?? [])), 2000, 0)['rows']);
+    }
     $comment = trim((string) ($_POST['comment'] ?? ''));
     $done    = 0;
     $errors  = [];
@@ -95,12 +113,7 @@ if (isset($_POST['act'])) {
     Html::redirect($back);
 }
 
-$f = [
-    'state'    => array_key_exists((string) ($_GET['state'] ?? ''), Anomaly::states()) ? (string) $_GET['state'] : 'open',
-    'rule'     => Rules::get((string) ($_GET['rule'] ?? '')) !== null ? (string) $_GET['rule'] : '',
-    'severity' => in_array((int) ($_GET['severity'] ?? 0), [1, 2, 3], true) ? (int) $_GET['severity'] : 0,
-    'itemtype' => in_array($_GET['itemtype'] ?? '', ['Computer', 'Phone', 'Line', 'Item_DeviceSimcard', 'User', 'Location'], true) ? (string) $_GET['itemtype'] : '',
-];
+$f = $filters($_GET);
 $per  = 50;
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $list = Anomaly::search($f, $per, ($page - 1) * $per);

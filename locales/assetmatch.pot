@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.5.1\n"
+"Project-Id-Version: AssetMatch 0.6.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -205,6 +205,18 @@ msgid_plural "%d SIM cards"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/Names.php
+#, php-format
+msgid "%d year old"
+msgid_plural "%d years old"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Names.php
+#, php-format
+msgid "%s GB of memory"
+msgstr ""
+
 #: front/people.php
 #, php-format
 msgid "%s is marked as a shared account: no longer proposed, several assets allowed (from the next analysis)."
@@ -245,6 +257,10 @@ msgstr ""
 
 #: src/Dashboard.php
 msgid "6 years and more"
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "A computer with less memory is to renew. 0: the memory is not checked."
 msgstr ""
 
 #: src/Rules.php
@@ -403,6 +419,10 @@ msgstr ""
 msgid "Addresses"
 msgstr ""
 
+#: templates/settings.html.twig
+msgid "Age from the purchase date, else the date in service, else the creation of the form. 0: the age is not checked."
+msgstr ""
+
 #: templates/dashboard.html.twig
 msgid "Age of the assets"
 msgstr ""
@@ -426,6 +446,11 @@ msgstr ""
 
 #: templates/followup.html.twig
 msgid "All recovered"
+msgstr ""
+
+#: templates/anomalies.html.twig
+#, php-format
+msgid "All the %d anomalies of the filter"
 msgstr ""
 
 #: templates/assets.html.twig
@@ -768,12 +793,28 @@ msgstr ""
 msgid "Computer"
 msgstr ""
 
+#: src/Rules.php templates/assets.html.twig
+msgid "Computer to renew"
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "Computer to renew from (years)"
+msgstr ""
+
 #: front/settings.php src/Rules.php templates/assets.html.twig templates/people.html.twig templates/person_body.html.twig templates/proposals.html.twig
 msgid "Computers"
 msgstr ""
 
 #: templates/settings.html.twig
 msgid "Computers allowed per person"
+msgstr ""
+
+#: templates/dashboard.html.twig
+msgid "Computers to renew"
+msgstr ""
+
+#: templates/dashboard.html.twig
+msgid "Computers to renew, by location"
 msgstr ""
 
 #: src/Rules.php
@@ -981,6 +1022,10 @@ msgstr ""
 
 #: templates/settings.html.twig
 msgid "Empty: no rule"
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "Empty: no subscription, Windows 10 is out of support since 14 October 2025. With a date, it counts as supported until then."
 msgstr ""
 
 #: templates/person_body.html.twig
@@ -1403,7 +1448,7 @@ msgstr ""
 msgid "Inventory agent"
 msgstr ""
 
-#: src/Rules.php templates/assets.html.twig
+#: src/Dashboard.php src/Rules.php templates/assets.html.twig
 msgid "Inventory agent out of date"
 msgstr ""
 
@@ -1560,6 +1605,14 @@ msgstr ""
 
 #: src/Licence.php
 msgid "Licence key"
+msgstr ""
+
+#: templates/assets.html.twig
+msgid "Life cycle"
+msgstr ""
+
+#: templates/dashboard.html.twig templates/settings.html.twig
+msgid "Life cycle of the computers"
 msgstr ""
 
 #: front/forms.php src/Data.php
@@ -1720,6 +1773,10 @@ msgid "Microsoft 365 connection of AccessLife"
 msgstr ""
 
 #: templates/settings.html.twig
+msgid "Minimum memory (GB)"
+msgstr ""
+
+#: templates/settings.html.twig
 msgid "Minimum version of GLPI Agent"
 msgstr ""
 
@@ -1729,6 +1786,10 @@ msgstr ""
 
 #: templates/mdm.html.twig
 msgid "Missing in GLPI"
+msgstr ""
+
+#: templates/dashboard.html.twig
+msgid "Missing the most:"
 msgstr ""
 
 #: src/Report.php
@@ -1858,6 +1919,10 @@ msgstr ""
 
 #: src/Mdm.php
 msgid "No columns found in the first line."
+msgstr ""
+
+#: templates/dashboard.html.twig
+msgid "No computer to renew."
 msgstr ""
 
 #: templates/person_body.html.twig
@@ -2025,6 +2090,10 @@ msgstr ""
 msgid "Not shared"
 msgstr ""
 
+#: templates/dashboard.html.twig
+msgid "Not written in GLPI (Management tab of the assets)"
+msgstr ""
+
 #: templates/followup.html.twig
 msgid "Nothing to recover."
 msgstr ""
@@ -2043,6 +2112,10 @@ msgstr ""
 
 #: templates/proposals.html.twig
 msgid "Old clue"
+msgstr ""
+
+#: templates/dashboard.html.twig
+msgid "Older than the age set, or less memory than the minimum (configuration)"
 msgstr ""
 
 #: templates/settings.html.twig
@@ -2213,6 +2286,10 @@ msgstr ""
 
 #: templates/mdm.html.twig
 msgid "Phones are matched by IMEI or serial number, computers by serial number. The user of Intune counts as a clue of the proposals."
+msgstr ""
+
+#: src/Rules.php
+msgid "Plan its replacement: the list by location helps to prepare the budget."
 msgstr ""
 
 #: templates/forms.html.twig
@@ -2665,7 +2742,7 @@ msgstr ""
 msgid "Signature of the person"
 msgstr ""
 
-#: templates/assets.html.twig
+#: src/Dashboard.php templates/assets.html.twig
 msgid "Silent"
 msgstr ""
 
@@ -2779,6 +2856,16 @@ msgstr ""
 msgid "Still in the name of people who left"
 msgstr ""
 
+#: src/Names.php
+#, php-format
+msgid "System: %1$s (inventory: %2$s)."
+msgstr ""
+
+#: src/Names.php
+#, php-format
+msgid "System: %s."
+msgstr ""
+
 #: templates/mdm.html.twig
 msgid "Test the connection"
 msgstr ""
@@ -2853,6 +2940,14 @@ msgstr ""
 msgid "The colour must be written #RRGGBB."
 msgstr ""
 
+#: src/Rules.php
+msgid "The computer is older than the age set, or has less memory than the minimum set: it slows its user down and costs more to keep."
+msgstr ""
+
+#: src/Rules.php
+msgid "The computer runs a version of Windows that no longer gets security updates from Microsoft (Windows 7, 8.1, or 10 without the Extended Security Updates)."
+msgstr ""
+
 #: templates/mdm.html.twig
 #, php-format
 msgid "The connection belongs to the active entity: %s."
@@ -2860,6 +2955,10 @@ msgstr ""
 
 #: src/Fix.php
 msgid "The detected user is no longer active."
+msgstr ""
+
+#: src/Settings.php
+msgid "The end date of the Extended Security Updates is not valid."
 msgstr ""
 
 #: templates/settings.html.twig
@@ -3139,6 +3238,10 @@ msgstr ""
 msgid "Updates and support until %s."
 msgstr ""
 
+#: src/Rules.php
+msgid "Upgrade it to Windows 11 if the hardware allows it, otherwise plan its replacement. For Windows 10 under Extended Security Updates, write their end date in the configuration."
+msgstr ""
+
 #: templates/integrations.html.twig
 msgid "Use it"
 msgstr ""
@@ -3224,6 +3327,18 @@ msgid "Why"
 msgstr ""
 
 #: templates/settings.html.twig
+msgid "Windows 10: end of the Extended Security Updates"
+msgstr ""
+
+#: templates/dashboard.html.twig
+msgid "Windows 7, 8.1, or 10 without Extended Security Updates"
+msgstr ""
+
+#: src/Rules.php templates/assets.html.twig templates/dashboard.html.twig
+msgid "Windows out of support"
+msgstr ""
+
+#: templates/settings.html.twig
 #, php-format
 msgid "With %s"
 msgstr ""
@@ -3260,19 +3375,19 @@ msgstr ""
 msgid "Within 90 days"
 msgstr ""
 
-#: templates/assets.html.twig
+#: src/Dashboard.php templates/assets.html.twig
 msgid "Without a location"
 msgstr ""
 
-#: templates/assets.html.twig
+#: src/Dashboard.php templates/assets.html.twig
 msgid "Without a status"
 msgstr ""
 
-#: templates/assets.html.twig
+#: src/Dashboard.php templates/assets.html.twig
 msgid "Without a usable serial number"
 msgstr ""
 
-#: templates/assets.html.twig templates/proposals.html.twig
+#: src/Dashboard.php templates/assets.html.twig templates/proposals.html.twig
 msgid "Without a user"
 msgstr ""
 

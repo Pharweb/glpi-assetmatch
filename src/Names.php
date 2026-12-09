@@ -141,8 +141,48 @@ final class Names
             'network_location'  => sprintf(__('GLPI: %1$s — network %2$s (%3$s): %4$s.', 'assetmatch'), $data->locationName((int) ($d['asset_location'] ?? 0)), (string) ($d['cidr'] ?? ''), (string) ($d['ip'] ?? ''), $data->locationName((int) ($d['network_location'] ?? 0))),
             'duplicate_location' => sprintf(__('Same name as: %s.', 'assetmatch'), implode(', ', array_map(static fn ($id) => self::locationLabel((int) $id), (array) ($d['others'] ?? [])))),
             'no_status'         => !empty($d['dynamic']) ? __('Created or updated by the inventory, without a status.', 'assetmatch') : __('Form without a status.', 'assetmatch'),
+            // 0.6.0
+            'os_unsupported'    => self::osDetail($d),
+            'renew'             => self::renewDetail($d),
             default             => '',
         };
+    }
+
+    /**
+     * 0.6.0 - "Windows 10 (inventory: Windows 2009)."
+     *
+     * @param array<string, mixed> $d
+     */
+    public static function osDetail(array $d): string
+    {
+        $os  = (string) ($d['os'] ?? '');
+        $raw = trim((string) ($d['name'] ?? '') . ' ' . (string) ($d['version'] ?? ''));
+        if ($raw === '' || mb_stripos($raw, $os) !== false) {
+            return sprintf(__('System: %s.', 'assetmatch'), $raw !== '' ? $raw : $os);
+        }
+
+        return sprintf(__('System: %1$s (inventory: %2$s).', 'assetmatch'), $os, $raw);
+    }
+
+    /**
+     * 0.6.0 - "6 years old, 4 GB of memory, Windows 10."
+     *
+     * @param array<string, mixed> $d
+     */
+    public static function renewDetail(array $d): string
+    {
+        $parts = [];
+        if ((int) ($d['age'] ?? -1) >= 0) {
+            $parts[] = sprintf(_n('%d year old', '%d years old', (int) $d['age'], 'assetmatch'), (int) $d['age']);
+        }
+        if ((float) ($d['ram_gb'] ?? 0) > 0) {
+            $parts[] = sprintf(__('%s GB of memory', 'assetmatch'), rtrim(rtrim(number_format((float) $d['ram_gb'], 1, ',', ''), '0'), ','));
+        }
+        if ((string) ($d['os'] ?? '') !== '') {
+            $parts[] = (string) $d['os'];
+        }
+
+        return $parts !== [] ? implode(', ', $parts) . '.' : '';
     }
 
     /** 0.5.1 - "Full name (entity, no. id)" of a location. */

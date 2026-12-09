@@ -52,12 +52,16 @@ Chaque analyse garde aussi, jour par jour, le compte Windows vu sur chaque maté
 | Matériel sans statut | Ordinateurs, téléphones | Basse | Poser le statut choisi pour le matériel sans statut |
 | Lieu différent de celui de son réseau | Ordinateurs, téléphones en service (réseaux définis) | Basse | Donner au matériel le lieu de son réseau |
 | Lieu créé en double | Lieux | Basse | — (fusionner les lieux dans GLPI) |
+| Windows hors support | Ordinateurs | Moyenne | — (passer à Windows 11 ou remplacer) |
+| Ordinateur à renouveler | Ordinateurs | Basse | — (prévoir le remplacement) |
 
 « Utilisateur réel différent » reste **sous surveillance** pendant le seuil réglé (30 jours par défaut) avant de s’ouvrir : un prêt de quelques jours ne déclenche rien.
 
 Une personne « partie » est un utilisateur GLPI désactivé ou supprimé.
 
 « Agent d’inventaire obsolète » signale le matériel inventorié par FusionInventory, qui n’est plus maintenu, ou par un GLPI Agent plus ancien que la version minimale choisie. « Session sur un compte générique » signale une session sur un compte Windows partagé (Utilisateur, Admin…) : personne ne peut être identifié comme utilisateur du poste.
+
+« Windows hors support » signale un ordinateur sous Windows 7, 8.1 ou 10 : Microsoft a arrêté le support de Windows 7 le 14 janvier 2020, de Windows 8.1 le 10 janvier 2023 et de Windows 10 le 14 octobre 2025 (source : microsoft.com/windows/end-of-support). Un Windows 10 sous mises à jour de sécurité étendues (ESU) n’est pas signalé jusqu’à la date de fin indiquée dans la configuration. La version vient du nom du système dans l’inventaire, sinon de sa version, sinon de son noyau (10.0.22000 et plus : Windows 11). Windows Server, macOS et Linux ne sont pas jugés. « Ordinateur à renouveler » signale un ordinateur plus ancien que l’âge choisi (6 ans par défaut, d’après la date d’achat, sinon de mise en service, sinon la création de la fiche) ou qui a moins de mémoire que le minimum choisi (8 Go par défaut). Le tableau de bord les regroupe par lieu pour préparer le budget.
 
 ## Les actions sur une anomalie
 
@@ -66,7 +70,7 @@ Une personne « partie » est un utilisateur GLPI désactivé ou supprimé.
 - **Écarter › Exception** : la règle ne s’applique plus à cet élément, quelle que soit la situation (PC partagé, personne autorisée à avoir deux téléphones). Les exceptions se retirent dans Suivi › Exceptions.
 - **Créer un ticket** : crée un ticket GLPI avec le motif et la solution, lié au matériel. Aucun ticket n’est créé automatiquement.
 
-Les cases à cocher permettent de corriger, ignorer ou mettre en exception plusieurs anomalies à la fois. Un motif est obligatoire pour écarter.
+Les cases à cocher permettent de corriger, ignorer ou mettre en exception plusieurs anomalies à la fois. Un motif est obligatoire pour écarter. Quand le filtre compte plus d’anomalies que la page, la case « Les N anomalies du filtre » applique l’action à toutes (2 000 au plus à la fois). Les filtres des listes s’appliquent dès qu’un choix change, et 0,5 seconde après la dernière touche dans le champ de recherche.
 
 Une anomalie qui n’est plus trouvée par l’analyse passe en « Résolue ».
 
@@ -78,6 +82,7 @@ Les réglages se font **par entité** (un client par entité). Une entité sans 
 - **Seuils** : types de matériel contrôlés, délai avant l’alerte « utilisateur réel différent », délai avant « matériel muet », nombre d’ordinateurs et de téléphones autorisés par personne, prise en compte des sous-lieux.
 - **Statuts de GLPI** : statuts du matériel en service (aucun : tous), statuts du matériel partagé (son utilisateur n’est pas contrôlé), statut posé sur le matériel à récupérer, statut posé sur le matériel muet, statut posé sur le matériel sans statut. Les deux listes proposent « (Sans statut) » : choisissez-le avec vos statuts en service si l’inventaire crée des fiches sans statut, sinon ce matériel sort des contrôles.
 - **Agents d’inventaire et sessions** : FusionInventory compté comme obsolète (oui par défaut), version minimale de GLPI Agent (vide : toutes), comptes Windows génériques (un par ligne).
+- **Cycle de vie des ordinateurs** : date de fin des mises à jour de sécurité étendues de Windows 10 (vide : pas d’abonnement), âge à partir duquel un ordinateur est à renouveler, mémoire minimale. 0 : le critère n’est pas contrôlé.
 - **Alertes** : adresse qui reçoit, après chaque analyse, les nouvelles anomalies de gravité haute. Vide : aucun e-mail.
 - **Réseaux des lieux** : plages d’adresses (`192.168.10.0/24`, ou une adresse seule) et le lieu de chacune. Le réseau le plus précis l’emporte. Ils servent aux propositions de lieu et à la règle « Lieu différent de celui de son réseau ». L’adresse vient des cartes réseau de l’inventaire, ou de la dernière adresse de l’agent. Avec le plugin Adressages IP, ses plages sont lues en plus (Configuration › Intégrations) : le lieu est celui de la plage, ou sinon le lieu de GLPI qui porte le nom de la plage ; la liste montre les plages lues et celles sans lieu trouvé. Seules les adresses du matériel inventorié récemment (délai du matériel muet) comptent. Deux lieux de GLPI au même nom complet sont traités comme un seul lieu.
 - **Rapport mensuel** : adresses (séparées par des virgules) qui reçoivent le 1er de chaque mois le rapport PDF de l’entité et de ses sous-entités. Vide : pas d’envoi.

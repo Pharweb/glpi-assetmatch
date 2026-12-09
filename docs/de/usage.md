@@ -52,12 +52,16 @@ Jede Analyse speichert außerdem Tag für Tag das auf jedem Gerät gesehene Wind
 | Gerät ohne Status | Computer, Telefone | Niedrig | Den für Geräte ohne Status gewählten Status setzen |
 | Standort weicht von dem seines Netzwerks ab | Computer, Telefone im Einsatz (Netzwerke festgelegt) | Niedrig | Dem Gerät den Standort seines Netzwerks geben |
 | Doppelt angelegter Standort | Standorte | Niedrig | — (Standorte in GLPI zusammenführen) |
+| Windows ohne Support | Computer | Mittel | — (auf Windows 11 aktualisieren oder ersetzen) |
+| Zu ersetzender Computer | Computer | Niedrig | — (Ersatz planen) |
 
 „Tatsächlicher Benutzer weicht ab“ bleibt während des eingestellten Schwellenwerts (standardmäßig 30 Tage) **unter Beobachtung**, bevor die Anomalie geöffnet wird: Eine Leihe von einigen Tagen löst nichts aus.
 
 Eine „ausgeschiedene“ Person ist ein deaktivierter oder gelöschter GLPI-Benutzer.
 
 „Veralteter Inventar-Agent“ zeigt Geräte, die von FusionInventory inventarisiert werden, das nicht mehr gepflegt wird, oder von einem GLPI Agent, der älter als die gewählte Mindestversion ist. „Sitzung mit einem generischen Konto“ zeigt eine Sitzung mit einem geteilten Windows-Konto (Utilisateur, Admin …): niemand kann als Benutzer des Rechners erkannt werden.
+
+„Windows ohne Support“ zeigt einen Computer mit Windows 7, 8.1 oder 10: Microsoft hat den Support von Windows 7 am 14. Januar 2020, von Windows 8.1 am 10. Januar 2023 und von Windows 10 am 14. Oktober 2025 beendet (Quelle: microsoft.com/windows/end-of-support). Ein Windows 10 mit erweiterten Sicherheitsupdates (ESU) wird bis zum in der Konfiguration eingetragenen Enddatum nicht angezeigt. Die Version stammt aus dem Namen des Systems im Inventar, sonst aus seiner Version, sonst aus seinem Kernel (10.0.22000 und höher: Windows 11). Windows Server, macOS und Linux werden nicht bewertet. „Zu ersetzender Computer“ zeigt einen Computer, der älter als das gewählte Alter ist (standardmäßig 6 Jahre, nach dem Kaufdatum, sonst dem Datum der Inbetriebnahme, sonst der Erstellung des Eintrags) oder weniger Arbeitsspeicher als das gewählte Minimum hat (standardmäßig 8 GB). Das Dashboard gruppiert sie nach Standort für die Budgetplanung.
 
 ## Aktionen auf einer Anomalie
 
@@ -66,7 +70,7 @@ Eine „ausgeschiedene“ Person ist ein deaktivierter oder gelöschter GLPI-Ben
 - **Zurückstellen › Ausnahme**: Die Regel gilt für dieses Element nicht mehr, unabhängig von der Lage (gemeinsam genutzter Computer, Person mit zwei erlaubten Telefonen). Ausnahmen werden unter Verlauf › Ausnahmen entfernt.
 - **Ticket erstellen**: erstellt ein GLPI-Ticket mit Grund und Lösung, verknüpft mit dem Gerät. Es wird kein Ticket automatisch erstellt.
 
-Mit den Kontrollkästchen lassen sich mehrere Anomalien auf einmal korrigieren, ignorieren oder als Ausnahme setzen. Zum Zurückstellen ist ein Grund nötig.
+Mit den Kontrollkästchen lassen sich mehrere Anomalien auf einmal korrigieren, ignorieren oder als Ausnahme setzen. Zum Zurückstellen ist ein Grund nötig. Zählt der Filter mehr Anomalien als die Seite, wendet das Kästchen „Alle N Abweichungen des Filters“ die Aktion auf alle an (höchstens 2.000 auf einmal). Die Filter der Listen greifen, sobald sich eine Auswahl ändert, und eine halbe Sekunde nach der letzten Taste im Suchfeld.
 
 Eine Anomalie, die die Analyse nicht mehr findet, wird „Gelöst“.
 
@@ -78,6 +82,7 @@ Die Einstellungen erfolgen **pro Einheit** (ein Kunde pro Einheit). Eine Einheit
 - **Schwellenwerte**: geprüfte Gerätetypen, Frist vor der Warnung „tatsächlicher Benutzer weicht ab“, Frist vor „stummes Gerät“, erlaubte Anzahl Computer und Telefone pro Person, Unterstandorte als derselbe Standort.
 - **Status von GLPI**: Status der Geräte in Betrieb (keiner: alle), Status der gemeinsam genutzten Geräte (ihr Benutzer wird nicht geprüft), Status für zurückzuholende Ausrüstung, Status für stumme Geräte, Status für Geräte ohne Status. Beide Listen bieten „(Ohne Status)“: wählen Sie es mit Ihren Status in Betrieb, wenn das Inventar Formulare ohne Status anlegt, sonst fallen diese Geräte aus den Prüfungen.
 - **Inventar-Agenten und Sitzungen**: FusionInventory als veraltet gezählt (standardmäßig ja), Mindestversion von GLPI Agent (leer: alle), generische Windows-Konten (eines pro Zeile).
+- **Lebenszyklus der Computer**: Enddatum der erweiterten Sicherheitsupdates von Windows 10 (leer: kein Abonnement), Alter, ab dem ein Computer zu ersetzen ist, Mindestarbeitsspeicher. 0: Das Kriterium wird nicht geprüft.
 - **Warnungen**: Adresse, die nach jeder Analyse die neuen Anomalien mit hohem Schweregrad erhält. Leer: keine E-Mail.
 - **Netzwerke der Standorte**: Adressbereiche (`192.168.10.0/24` oder eine einzelne Adresse) und der jeweilige Standort. Das genaueste Netzwerk gilt. Sie dienen den Standortvorschlägen und der Regel „Standort weicht von dem seines Netzwerks ab“. Die Adresse stammt von den Netzwerkkarten des Inventars oder von der letzten Adresse des Agenten. Mit dem Plugin Addressing werden dessen Bereiche zusätzlich gelesen (Konfiguration › Integrationen): der Standort ist der des Bereichs, sonst der GLPI-Standort mit dem Namen des Bereichs; die Liste zeigt die gelesenen Bereiche und die ohne gefundenen Standort. Nur die Adressen kürzlich inventarisierter Geräte (Frist für stumme Geräte) zählen. Zwei GLPI-Standorte mit demselben vollständigen Namen gelten als ein Standort.
 - **Monatsbericht**: Adressen (durch Kommas getrennt), die am 1. jedes Monats den PDF-Bericht der Einheit und ihrer Untereinheiten erhalten. Leer: kein Versand.

@@ -46,6 +46,9 @@ final class Anomaly
     public const EXCEPTIONS = 'glpi_plugin_assetmatch_exceptions';
     public const ACTIONS    = 'glpi_plugin_assetmatch_actions';
 
+    /** 0.9.1 - Rules whose correction may be applied to all at once from the sorting screen. */
+    public const BULK_SAFE  = ['silent', 'no_status', 'inactive_seen'];
+
     public const ACTIVE = ['watch', 'open', 'ignored'];
 
     /** @return array<string, true> exceptions "rule|itemtype|id" */
@@ -278,7 +281,8 @@ final class Anomaly
                 'fix_label' => $rule['fix'],
                 'color'     => Rules::severityColor($c['severity']),
                 // A correction for all of them: one click; for some: one by one.
-                'mode'      => $c['fixable'] > 0 && $c['fixable'] === $c['n'] ? 'fix' : ($c['fixable'] > 0 ? 'treat' : 'view'),
+                // 0.9.1: one click for all only where the correction is a status (no person, no location).
+                'mode'      => $c['fixable'] > 0 && $c['fixable'] === $c['n'] && \in_array($k, self::BULK_SAFE, true) ? 'fix' : ($c['fixable'] > 0 ? 'treat' : 'view'),
             ];
         }
         usort($out, static fn ($a, $b) => [$b['severity'], $b['n']] <=> [$a['severity'], $a['n']]);

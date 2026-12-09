@@ -6,6 +6,14 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.8.1
+  date: 2026-12-09
+  fixed:
+    fr:
+      - "Le matériel à récupérer n’indique plus un technicien comme utilisateur du poste."
+    en:
+      - "The equipment to recover no longer shows a technician as the user of the computer."
+
 - version: 0.8.0
   date: 2026-12-09
   new:

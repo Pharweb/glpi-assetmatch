@@ -231,8 +231,79 @@ final class Anomaly
         if (!empty($f['ids'])) {
             $w[self::TABLE . '.id'] = array_map('intval', (array) $f['ids']);
         }
+        // 0.9.0: found in the last 7 days.
+        if (!empty($f['new'])) {
+            $w[self::TABLE . '.date_first'] = ['>=', date('Y-m-d H:i:s', strtotime('-7 days'))];
+        }
 
         return $w;
+    }
+
+    /**
+     * 0.9.0 - Sorting screen of the anomalies: one card per rule with open
+     * anomalies (count, how many the correction can fix, new ones of the week),
+     * the most severe first, then the most numerous.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function triage(): array
+    {
+        global $DB;
+
+        $since = date('Y-m-d H:i:s', strtotime('-7 days'));
+        $by    = [];
+        foreach ($DB->request([
+            'SELECT' => ['rule', 'severity', 'entities_id', 'data', 'date_first'],
+            'FROM'   => self::TABLE,
+            'WHERE'  => ['state' => 'open'] + getEntitiesRestrictCriteria(self::TABLE, '', '', false),
+        ]) as $r) {
+            $k = (string) $r['rule'];
+            $by[$k] ??= ['rule' => $k, 'n' => 0, 'fixable' => 0, 'new' => 0, 'severity' => 0];
+            $by[$k]['n']++;
+            $by[$k]['severity'] = max($by[$k]['severity'], (int) $r['severity']);
+            if ((string) $r['date_first'] >= $since) {
+                $by[$k]['new']++;
+            }
+            $rule = Rules::get($k);
+            if ($rule !== null && $rule['fix'] !== '' && Fix::possible($k, json_decode((string) $r['data'], true) ?: [], (int) $r['entities_id'])) {
+                $by[$k]['fixable']++;
+            }
+        }
+        $out = [];
+        foreach ($by as $k => $c) {
+            $rule  = Rules::get($k) ?? ['label' => $k, 'reason' => '', 'fix' => ''];
+            $out[] = $c + [
+                'label'     => $rule['label'],
+                'reason'    => $rule['reason'],
+                'fix_label' => $rule['fix'],
+                'color'     => Rules::severityColor($c['severity']),
+                // A correction for all of them: one click; for some: one by one.
+                'mode'      => $c['fixable'] > 0 && $c['fixable'] === $c['n'] ? 'fix' : ($c['fixable'] > 0 ? 'treat' : 'view'),
+            ];
+        }
+        usort($out, static fn ($a, $b) => [$b['severity'], $b['n']] <=> [$a['severity'], $a['n']]);
+
+        return $out;
+    }
+
+    /**
+     * 0.9.0 - The week: anomalies processed (corrected, set aside), resolved by
+     * themselves, and new ones.
+     *
+     * @return array{processed: int, resolved: int, new: int}
+     */
+    public static function week(): array
+    {
+        global $DB;
+
+        $since = date('Y-m-d H:i:s', strtotime('-7 days'));
+        $count = static fn (string $table, array $where): int => (int) $DB->request(['COUNT' => 'n', 'FROM' => $table, 'WHERE' => $where + getEntitiesRestrictCriteria($table, '', '', false)])->current()['n'];
+
+        return [
+            'processed' => $count(self::ACTIONS, ['action' => ['fix', 'ignore', 'exception', 'proposal', 'proposal_auto'], 'date' => ['>=', $since]]),
+            'resolved'  => $count(self::TABLE, ['state' => 'resolved', 'date_end' => ['>=', $since]]),
+            'new'       => $count(self::TABLE, ['date_first' => ['>=', $since]]),
+        ];
     }
 
     /**

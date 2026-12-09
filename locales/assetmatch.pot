@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.8.1\n"
+"Project-Id-Version: AssetMatch 0.9.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -81,12 +81,31 @@ msgid_plural "All %d accounts disabled."
 msgstr[0] ""
 msgstr[1] ""
 
+#: templates/anomalies.html.twig
+#, php-format
+msgid "%d action taken"
+msgid_plural "%d actions taken"
+msgstr[0] ""
+msgstr[1] ""
+
 #: front/anomalies.php
 #, php-format
 msgid "%d anomaly processed."
 msgid_plural "%d anomalies processed."
 msgstr[0] ""
 msgstr[1] ""
+
+#: templates/anomalies.html.twig
+#, php-format
+msgid "%d anomaly settled"
+msgid_plural "%d anomalies settled"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/anomalies.html.twig
+#, php-format
+msgid "%d can be corrected"
+msgstr ""
 
 #: src/Names.php
 #, php-format
@@ -134,6 +153,13 @@ msgstr[1] ""
 #, php-format
 msgid "%d missing in GLPI"
 msgstr ""
+
+#: templates/anomalies.html.twig
+#, php-format
+msgid "%d new anomaly"
+msgid_plural "%d new anomalies"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Analysis.php
 #, php-format
@@ -562,6 +588,11 @@ msgstr ""
 msgid "Apply the correction of each selected anomaly in GLPI? Anomalies without a correction are left as they are."
 msgstr ""
 
+#: templates/anomalies.html.twig
+#, php-format
+msgid "Apply this correction in GLPI on the %d items?"
+msgstr ""
+
 #: templates/macros.html.twig
 msgid "Apply this correction in GLPI?"
 msgstr ""
@@ -915,6 +946,11 @@ msgstr ""
 msgid "Correct"
 msgstr ""
 
+#: templates/anomalies.html.twig
+#, php-format
+msgid "Correct the %d"
+msgstr ""
+
 #: src/Anomaly.php
 msgid "Corrected"
 msgstr ""
@@ -1242,6 +1278,10 @@ msgstr ""
 msgid "Found from the name of the session"
 msgstr ""
 
+#: templates/anomalies.html.twig
+msgid "Found these last 7 days"
+msgstr ""
+
 #: templates/settings.html.twig
 msgid "French aliases: {NOM}, {Nom}, {nom}, {PRENOM}, {Prenom}, {prenom}, {P}, {p}, {IDENTIFIANT}, {identifiant}, {LIEU}."
 msgstr ""
@@ -1365,6 +1405,10 @@ msgstr ""
 
 #: src/Guide.php src/Menu.php
 msgid "Guide"
+msgstr ""
+
+#: templates/anomalies.html.twig
+msgid "Handle"
 msgstr ""
 
 #: src/Forms.php
@@ -1580,6 +1624,10 @@ msgstr ""
 
 #: src/Guide.php
 msgid "Language of the guide"
+msgstr ""
+
+#: templates/anomalies.html.twig
+msgid "Last 7 days"
 msgstr ""
 
 #: src/Report.php
@@ -1953,6 +2001,10 @@ msgstr ""
 msgid "Never read"
 msgstr ""
 
+#: templates/anomalies.html.twig
+msgid "New"
+msgstr ""
+
 #: src/Names.php
 msgid "No"
 msgstr ""
@@ -2222,6 +2274,10 @@ msgstr ""
 msgid "Only an open anomaly can be ignored."
 msgstr ""
 
+#: templates/anomalies.html.twig
+msgid "Only the anomalies found these last 7 days"
+msgstr ""
+
 #: templates/access.html.twig
 msgid "Only the GLPI profiles give access to the plugin."
 msgstr ""
@@ -2268,6 +2324,10 @@ msgstr ""
 
 #: templates/forms.html.twig
 msgid "Organisation"
+msgstr ""
+
+#: templates/macros.html.twig
+msgid "Other actions"
 msgstr ""
 
 #: templates/mdm.html.twig
@@ -2525,7 +2585,7 @@ msgstr ""
 msgid "Reason"
 msgstr ""
 
-#: templates/anomalies.html.twig
+#: templates/anomalies.html.twig templates/macros.html.twig
 msgid "Reason (to set aside)"
 msgstr ""
 
@@ -2683,8 +2743,20 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
+#: templates/anomalies.html.twig
+msgid "See"
+msgstr ""
+
+#: templates/anomalies.html.twig
+msgid "See first"
+msgstr ""
+
 #: templates/macros.html.twig
 msgid "See its place on the plan"
+msgstr ""
+
+#: templates/anomalies.html.twig
+msgid "See the actions"
 msgstr ""
 
 #: templates/access.html.twig
@@ -2779,10 +2851,6 @@ msgstr ""
 #: src/Names.php
 #, php-format
 msgid "Session seen: %s."
-msgstr ""
-
-#: templates/macros.html.twig
-msgid "Set aside"
 msgstr ""
 
 #: templates/settings.html.twig
@@ -3098,6 +3166,10 @@ msgstr ""
 msgid "The connection belongs to the active entity: %s."
 msgstr ""
 
+#: front/anomalies.php
+msgid "The detail is in Follow-up > Actions."
+msgstr ""
+
 #: src/Fix.php
 msgid "The detected user is no longer active."
 msgstr ""
@@ -3284,6 +3356,10 @@ msgstr ""
 
 #: templates/settings.html.twig
 msgid "Thresholds"
+msgstr ""
+
+#: templates/macros.html.twig
+msgid "Ticket"
 msgstr ""
 
 #: src/Names.php

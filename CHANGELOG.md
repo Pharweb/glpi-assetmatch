@@ -8,6 +8,24 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.9.0]
+
+### Changed
+
+- Anomalies: without a filter, the page starts with a sorting screen, one card
+  per rule (count, new these last 7 days, severity colour) with a single main
+  action: "Correct the N" when every anomaly has an automatic correction (with
+  a confirmation), "Handle" when only some have one, "See" otherwise.
+- Anomalies: one visible action per row ("Correct"); ignore, exception and
+  ticket are in a "more" menu. Rows are shorter: the rule is not repeated when
+  a rule is chosen, the severity is a colour bar.
+- After an action, the message says where to check it (Follow-up › Actions).
+
+### Added
+
+- Anomalies: line "last 7 days" (anomalies settled, actions taken, new
+  anomalies) and a "New" switch (anomalies found these last 7 days).
+
 ## [0.8.1]
 
 ### Fixed

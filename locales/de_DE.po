@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.8.1\n"
+"Project-Id-Version: AssetMatch 0.9.0\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -82,12 +82,31 @@ msgid_plural "All %d accounts disabled."
 msgstr[0] "%d Konto deaktiviert."
 msgstr[1] "Alle %d Konten deaktiviert."
 
+#: templates/anomalies.html.twig
+#, php-format
+msgid "%d action taken"
+msgid_plural "%d actions taken"
+msgstr[0] "%d Aktion ausgeführt"
+msgstr[1] "%d Aktionen ausgeführt"
+
 #: front/anomalies.php
 #, php-format
 msgid "%d anomaly processed."
 msgid_plural "%d anomalies processed."
 msgstr[0] "%d Anomalie bearbeitet."
 msgstr[1] "%d Anomalien bearbeitet."
+
+#: templates/anomalies.html.twig
+#, php-format
+msgid "%d anomaly settled"
+msgid_plural "%d anomalies settled"
+msgstr[0] "%d Anomalie behoben"
+msgstr[1] "%d Anomalien behoben"
+
+#: templates/anomalies.html.twig
+#, php-format
+msgid "%d can be corrected"
+msgstr "%d automatisch korrigierbar"
 
 #: src/Names.php
 #, php-format
@@ -135,6 +154,13 @@ msgstr[1] "%d Leitungen"
 #, php-format
 msgid "%d missing in GLPI"
 msgstr "%d fehlen in GLPI"
+
+#: templates/anomalies.html.twig
+#, php-format
+msgid "%d new anomaly"
+msgid_plural "%d new anomalies"
+msgstr[0] "%d neue Anomalie"
+msgstr[1] "%d neue Anomalien"
 
 #: src/Analysis.php
 #, php-format
@@ -563,6 +589,11 @@ msgstr "Beliebiger Text (auch leer)"
 msgid "Apply the correction of each selected anomaly in GLPI? Anomalies without a correction are left as they are."
 msgstr "Die Korrektur jeder ausgewählten Anomalie in GLPI anwenden? Anomalien ohne Korrektur bleiben unverändert."
 
+#: templates/anomalies.html.twig
+#, php-format
+msgid "Apply this correction in GLPI on the %d items?"
+msgstr "Diese Korrektur in GLPI auf die %d Elemente anwenden?"
+
 #: templates/macros.html.twig
 msgid "Apply this correction in GLPI?"
 msgstr "Diese Korrektur in GLPI anwenden?"
@@ -916,6 +947,11 @@ msgstr "Widersprüchlicher Hinweis: %s"
 msgid "Correct"
 msgstr "Korrigieren"
 
+#: templates/anomalies.html.twig
+#, php-format
+msgid "Correct the %d"
+msgstr "Die %d korrigieren"
+
 #: src/Anomaly.php
 msgid "Corrected"
 msgstr "Korrigiert"
@@ -1243,6 +1279,10 @@ msgstr "anhand des Sitzungsnamens gefunden"
 msgid "Found from the name of the session"
 msgstr "Anhand des Sitzungsnamens gefunden"
 
+#: templates/anomalies.html.twig
+msgid "Found these last 7 days"
+msgstr "In den letzten 7 Tagen gefunden"
+
 #: templates/settings.html.twig
 msgid "French aliases: {NOM}, {Nom}, {nom}, {PRENOM}, {Prenom}, {prenom}, {P}, {p}, {IDENTIFIANT}, {identifiant}, {LIEU}."
 msgstr "Französische Aliase: {NOM}, {Nom}, {nom}, {PRENOM}, {Prenom}, {prenom}, {P}, {p}, {IDENTIFIANT}, {identifiant}, {LIEU}."
@@ -1367,6 +1407,10 @@ msgstr "GLPI: %s. Geben Sie den Schlüssel in Ihrem Konto im Shop frei, um ihn z
 #: src/Guide.php src/Menu.php
 msgid "Guide"
 msgstr "Anleitung"
+
+#: templates/anomalies.html.twig
+msgid "Handle"
+msgstr "Bearbeiten"
 
 #: src/Forms.php
 msgid "handover"
@@ -1582,6 +1626,10 @@ msgstr "Art des Protokolls"
 #: src/Guide.php
 msgid "Language of the guide"
 msgstr "Sprache des Leitfadens"
+
+#: templates/anomalies.html.twig
+msgid "Last 7 days"
+msgstr "Letzte 7 Tage"
 
 #: src/Report.php
 msgid "Last analysis of each month. Complete: assets without any open anomaly."
@@ -1954,6 +2002,10 @@ msgstr "Netzwerke der Standorte"
 msgid "Never read"
 msgstr "Nie gelesen"
 
+#: templates/anomalies.html.twig
+msgid "New"
+msgstr "Neu"
+
 #: src/Names.php
 msgid "No"
 msgstr "Nein"
@@ -2223,6 +2275,10 @@ msgstr "Nur eine ignorierte Anomalie oder eine Ausnahme kann wieder geöffnet we
 msgid "Only an open anomaly can be ignored."
 msgstr "Nur eine offene Anomalie kann ignoriert werden."
 
+#: templates/anomalies.html.twig
+msgid "Only the anomalies found these last 7 days"
+msgstr "Nur die in den letzten 7 Tagen gefundenen Anomalien"
+
 #: templates/access.html.twig
 msgid "Only the GLPI profiles give access to the plugin."
 msgstr "Nur die GLPI-Profile geben Zugriff auf das Plugin."
@@ -2270,6 +2326,10 @@ msgstr "Wieder geöffnet"
 #: templates/forms.html.twig
 msgid "Organisation"
 msgstr "Organisation"
+
+#: templates/macros.html.twig
+msgid "Other actions"
+msgstr "Weitere Aktionen"
 
 #: templates/mdm.html.twig
 msgid "Other address"
@@ -2526,7 +2586,7 @@ msgstr "Tatsächlicher Benutzer weicht vom zugewiesenen ab"
 msgid "Reason"
 msgstr "Grund"
 
-#: templates/anomalies.html.twig
+#: templates/anomalies.html.twig templates/macros.html.twig
 msgid "Reason (to set aside)"
 msgstr "Grund (zum Zurückstellen)"
 
@@ -2684,9 +2744,21 @@ msgstr "Punktzahl %d"
 msgid "Search"
 msgstr "Suchen"
 
+#: templates/anomalies.html.twig
+msgid "See"
+msgstr "Ansehen"
+
+#: templates/anomalies.html.twig
+msgid "See first"
+msgstr "Zuerst ansehen"
+
 #: templates/macros.html.twig
 msgid "See its place on the plan"
 msgstr "Seinen Platz auf dem Plan ansehen"
+
+#: templates/anomalies.html.twig
+msgid "See the actions"
+msgstr "Aktionen ansehen"
 
 #: templates/access.html.twig
 msgid "see the dashboard, the people, the assets, the anomalies, the follow-up and the tabs on the forms."
@@ -2781,10 +2853,6 @@ msgstr "Gesehene Sitzung: %s (kein passender GLPI-Benutzer)."
 #, php-format
 msgid "Session seen: %s."
 msgstr "Gesehene Sitzung: %s."
-
-#: templates/macros.html.twig
-msgid "Set aside"
-msgstr "Zurückstellen"
 
 #: templates/settings.html.twig
 msgid "Set by the correction of a silent asset."
@@ -3099,6 +3167,10 @@ msgstr "Auf dem Computer läuft eine Windows-Version, die von Microsoft keine Si
 msgid "The connection belongs to the active entity: %s."
 msgstr "Die Verbindung gehört zur aktiven Einheit: %s."
 
+#: front/anomalies.php
+msgid "The detail is in Follow-up > Actions."
+msgstr "Details unter Verlauf › Aktionen."
+
 #: src/Fix.php
 msgid "The detected user is no longer active."
 msgstr "Der erkannte Benutzer ist nicht mehr aktiv."
@@ -3286,6 +3358,10 @@ msgstr "Diese Person ist kein Benutzer der aktiven Entitäten."
 #: templates/settings.html.twig
 msgid "Thresholds"
 msgstr "Schwellenwerte"
+
+#: templates/macros.html.twig
+msgid "Ticket"
+msgstr "Ticket"
 
 #: src/Names.php
 #, php-format

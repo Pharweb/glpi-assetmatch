@@ -28,6 +28,15 @@
 {# Anomalies: filters, list, actions one by one or on a selection. #}
 {% import '@assetmatch/macros.html.twig' as m %}
 
+{# 0.9.0: what moved these last 7 days. #}
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3 small am-week">
+   <span class="fw-bold">{{ __('Last 7 days', 'assetmatch') }}</span>
+   <span><i class="ti ti-checks text-green me-1" aria-hidden="true"></i>{{ _n('%d anomaly settled', '%d anomalies settled', week.resolved, 'assetmatch')|format(week.resolved) }}</span>
+   <span><i class="ti ti-hand-click text-primary me-1" aria-hidden="true"></i>{{ _n('%d action taken', '%d actions taken', week.processed, 'assetmatch')|format(week.processed) }}</span>
+   <a href="{{ action }}?new=1"><i class="ti ti-sparkles text-orange me-1" aria-hidden="true"></i>{{ _n('%d new anomaly', '%d new anomalies', week.new, 'assetmatch')|format(week.new) }}</a>
+   <a href="{{ web }}/front/followup.php?tab=actions" class="ms-auto"><i class="ti ti-history me-1" aria-hidden="true"></i>{{ __('See the actions', 'assetmatch') }}</a>
+</div>
+
 <div class="card mb-3">
    <form method="get" action="{{ action }}" class="card-body" data-am-live>
       <div class="row g-2 align-items-end">
@@ -37,7 +46,7 @@
                {% for k, l in states %}<option value="{{ k }}" {{ f.state == k ? 'selected' : '' }}>{{ l }}</option>{% endfor %}
             </select>
          </div>
-         <div class="col-md-4">
+         <div class="col-md-3">
             <label class="form-label" for="am-rule">{{ __('Rule', 'assetmatch') }}</label>
             <select id="am-rule" name="rule" class="form-select">
                <option value="">{{ __('All the rules', 'assetmatch') }}</option>
@@ -58,8 +67,9 @@
                {% for k, l in types %}<option value="{{ k }}" {{ f.itemtype == k ? 'selected' : '' }}>{{ l }}</option>{% endfor %}
             </select>
          </div>
-         <div class="col-md-2 d-flex gap-1">
-            <button type="submit" class="btn btn-primary am-live-btn flex-grow-1"><i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filter', 'assetmatch') }}</button>
+         <div class="col-md-3 d-flex gap-1 align-items-center">
+            <label class="form-check form-switch m-0 me-auto" title="{{ __('Only the anomalies found these last 7 days', 'assetmatch') }}"><input class="form-check-input" type="checkbox" name="new" value="1" {{ f.new ? 'checked' : '' }}><span class="form-check-label">{{ __('New', 'assetmatch') }}</span></label>
+            <button type="submit" class="btn btn-primary am-live-btn"><i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filter', 'assetmatch') }}</button>
             <a href="{{ action }}" class="btn btn-outline-secondary" title="{{ __('Clear the filters', 'assetmatch') }}"><i class="ti ti-x" aria-hidden="true"></i><span class="visually-hidden">{{ __('Clear the filters', 'assetmatch') }}</span></a>
          </div>
       </div>
@@ -67,6 +77,45 @@
 </div>
 
 <div id="am-results">
+{# 0.9.0: sorting screen, one card per rule, with a single main action. #}
+{% if triage is not empty %}
+   <div class="row row-cards mb-3 am-triage">
+      {% for c in triage %}
+         <div class="col-sm-6 col-xl-4">
+            <div class="card h-100 am-tri am-tri-{{ c.severity }}">
+               <div class="card-body d-flex flex-column">
+                  <div class="d-flex align-items-baseline gap-2">
+                     <span class="am-tri-n">{{ c.n }}</span>
+                     <a href="{{ action }}?rule={{ c.rule }}" class="fw-bold text-reset flex-grow-1">{{ c.label }}</a>
+                     {% if c.new > 0 %}<span class="badge bg-orange-lt" title="{{ __('Found these last 7 days', 'assetmatch') }}">+{{ c.new }}</span>{% endif %}
+                  </div>
+                  <div class="small text-secondary mt-1 flex-grow-1">{{ c.reason }}</div>
+                  <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                     {% if c.mode == 'fix' and can_edit %}
+                        <form method="post" action="{{ action }}" class="m-0">
+                           {{ m.csrf() }}
+                           <input type="hidden" name="back" value="{{ back }}">
+                           <input type="hidden" name="all" value="1">
+                           <input type="hidden" name="filter[rule]" value="{{ c.rule }}">
+                           <input type="hidden" name="filter[state]" value="open">
+                           <button type="submit" name="act" value="fix" class="btn btn-primary"
+                              onclick="return confirm({{ (__('Apply this correction in GLPI on the %d items?', 'assetmatch')|format(c.n) ~ '\n' ~ c.fix_label)|json_encode|e('html_attr') }});">
+                              <i class="ti ti-wand me-1" aria-hidden="true"></i>{{ __('Correct the %d', 'assetmatch')|format(c.n) }}</button>
+                        </form>
+                        <a href="{{ action }}?rule={{ c.rule }}" class="btn btn-ghost-secondary">{{ __('See first', 'assetmatch') }}</a>
+                     {% elseif c.mode == 'treat' %}
+                        <a href="{{ action }}?rule={{ c.rule }}" class="btn btn-outline-primary"><i class="ti ti-list-check me-1" aria-hidden="true"></i>{{ __('Handle', 'assetmatch') }}</a>
+                        <span class="small text-secondary">{{ __('%d can be corrected', 'assetmatch')|format(c.fixable) }}</span>
+                     {% else %}
+                        <a href="{{ action }}?rule={{ c.rule }}" class="btn btn-outline-secondary"><i class="ti ti-eye me-1" aria-hidden="true"></i>{{ __('See', 'assetmatch') }}</a>
+                     {% endif %}
+                  </div>
+               </div>
+            </div>
+         </div>
+      {% endfor %}
+   </div>
+{% else %}
 {# 0.8.0: one rule chosen: what it checks and how to solve it, once above the list. #}
 {% if f.rule and rules[f.rule] is defined %}
    {% set r = rules[f.rule] %}
@@ -118,12 +167,16 @@
                   {% for a in rows %}
                      <tr>
                         {% if can_edit %}<td><input type="checkbox" class="form-check-input" name="ids[]" value="{{ a.id }}" aria-label="{{ __('Select', 'assetmatch') }}"></td>{% endif %}
-                        <td style="min-width: 16rem">
-                           <div class="fw-bold">{{ a.label }}</div>
-                           <div>{{ m.sev(a) }}{% if a.state != 'open' %} <span class="badge bg-secondary-lt">{{ a.state_name }}</span>{% endif %}</div>
-                           {% if a.detail %}<div class="small">{{ a.detail }}</div>{% endif %}
-                           {% if not f.rule %}<div class="small text-secondary">{{ a.solution }}</div>{% endif %}
-                           {% if a.comment %}<div class="small text-secondary fst-italic">{{ __('Reason', 'assetmatch') }} : {{ a.comment }}</div>{% endif %}
+                        <td class="am-a-main">
+                           <div class="d-flex gap-2">
+                              <span class="am-sev am-sev-{{ a.severity }}" title="{{ a.sev_name }}" aria-hidden="true"></span>
+                              <div>
+                                 {% if not f.rule %}<div class="fw-bold">{{ a.label }}</div>{% endif %}
+                                 {% if a.detail %}<div class="{{ f.rule ? '' : 'small' }}">{{ a.detail }}</div>{% elseif f.rule %}<div>{{ a.label }}</div>{% endif %}
+                                 {% if a.state != 'open' %}<span class="badge bg-secondary-lt">{{ a.state_name }}</span>{% endif %}
+                                 {% if a.comment %}<div class="small text-secondary fst-italic">{{ __('Reason', 'assetmatch') }} : {{ a.comment }}</div>{% endif %}
+                              </div>
+                           </div>
                         </td>
                         <td><i class="{{ a.type_icon }} me-1 text-secondary" title="{{ a.type_name }}" aria-hidden="true"></i>{% if a.item_url %}<a href="{{ a.item_url }}">{{ a.item_name }}</a>{% else %}{{ a.item_name }}{% endif %}</td>
                         <td>{% if a.user_name %}<a href="{{ a.user_url }}">{{ a.user_name }}</a>{% endif %}</td>
@@ -151,4 +204,5 @@
    </div>
 </form>
 {{ m.pager(page, pages, action, f) }}
+{% endif %}
 </div>

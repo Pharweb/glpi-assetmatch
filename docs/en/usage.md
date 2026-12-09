@@ -66,10 +66,12 @@ A person who “left” is a GLPI user disabled or deleted.
 
 ## Actions on an anomaly
 
+Without a filter, the Anomalies page starts with a sorting screen: one card per rule, with the number of open anomalies, those found these last 7 days, and a single button. “Correct the N” when all have an automatic correction (a confirmation is asked), “Handle” when only some have one, “See” when the rule has no correction. Above, one line sums up the last 7 days: anomalies settled, actions taken, new anomalies. The “New” switch keeps only the anomalies found these last 7 days. In the list, each row has a single visible button, “Correct”; the other actions are in the “⋯” menu.
+
 - **Correct**: applies the correction in GLPI, after a confirmation. The GLPI rights of the person are checked and the change shows in the history of the item.
-- **Set aside › Ignore**: the anomaly is set aside while the situation stays the same. If it changes (another user detected, another location), a new anomaly opens.
-- **Set aside › Exception**: the rule no longer applies to this item, whatever the situation (shared computer, person allowed two phones). Exceptions are removed in Follow-up › Exceptions.
-- **Create a ticket**: creates a GLPI ticket with the reason and the solution, linked to the asset. No ticket is created automatically.
+- **⋯ › Ignore**: the anomaly is set aside while the situation stays the same. If it changes (another user detected, another location), a new anomaly opens.
+- **⋯ › Exception**: the rule no longer applies to this item, whatever the situation (shared computer, person allowed two phones). Exceptions are removed in Follow-up › Exceptions.
+- **⋯ › Create a ticket**: creates a GLPI ticket with the reason and the solution, linked to the asset. No ticket is created automatically.
 
 The check boxes correct, ignore or set as exceptions several anomalies at once. A reason is required to set aside. When the filter counts more anomalies than the page, the box “All the N anomalies of the filter” applies the action to all of them (2,000 at most at once). The filters of the lists apply as soon as a choice changes, and half a second after the last key in the search field.
 

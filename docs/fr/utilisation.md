@@ -66,10 +66,12 @@ Une personne « partie » est un utilisateur GLPI désactivé ou supprimé.
 
 ## Les actions sur une anomalie
 
+Sans filtre, la page Anomalies commence par un écran de tri : une carte par règle, avec le nombre d’anomalies ouvertes, celles trouvées ces 7 derniers jours, et un seul bouton. « Corriger les N » quand toutes ont une correction automatique (une confirmation est demandée), « Traiter » quand une partie seulement en a, « Voir » quand la règle n’a pas de correction. Au-dessus, une ligne résume les 7 derniers jours : anomalies réglées, actions effectuées, nouvelles anomalies. L’interrupteur « Nouvelles » ne garde que les anomalies trouvées ces 7 derniers jours. Dans la liste, chaque ligne a un seul bouton visible, « Corriger » ; les autres actions sont dans le menu « ⋯ ».
+
 - **Corriger** : applique la correction dans GLPI, après confirmation. Les droits GLPI de la personne sont vérifiés et la modification apparaît dans l’historique de l’élément.
-- **Écarter › Ignorer** : l’anomalie est mise de côté tant que la situation ne change pas. Si elle change (autre utilisateur détecté, autre lieu), une nouvelle anomalie s’ouvre.
-- **Écarter › Exception** : la règle ne s’applique plus à cet élément, quelle que soit la situation (PC partagé, personne autorisée à avoir deux téléphones). Les exceptions se retirent dans Suivi › Exceptions.
-- **Créer un ticket** : crée un ticket GLPI avec le motif et la solution, lié au matériel. Aucun ticket n’est créé automatiquement.
+- **⋯ › Ignorer** : l’anomalie est mise de côté tant que la situation ne change pas. Si elle change (autre utilisateur détecté, autre lieu), une nouvelle anomalie s’ouvre.
+- **⋯ › Exception** : la règle ne s’applique plus à cet élément, quelle que soit la situation (PC partagé, personne autorisée à avoir deux téléphones). Les exceptions se retirent dans Suivi › Exceptions.
+- **⋯ › Créer un ticket** : crée un ticket GLPI avec le motif et la solution, lié au matériel. Aucun ticket n’est créé automatiquement.
 
 Les cases à cocher permettent de corriger, ignorer ou mettre en exception plusieurs anomalies à la fois. Un motif est obligatoire pour écarter. Quand le filtre compte plus d’anomalies que la page, la case « Les N anomalies du filtre » applique l’action à toutes (2 000 au plus à la fois). Les filtres des listes s’appliquent dès qu’un choix change, et 0,5 seconde après la dernière touche dans le champ de recherche.
 

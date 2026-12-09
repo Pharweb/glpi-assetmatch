@@ -100,7 +100,12 @@ switch ($what) {
             foreach (Proposals::build()['statuses'] as $p) {
                 if ($type === '' || $p['itemtype'] === $type) {
                     $rows[] = [$p['type_name'], $p['name'], $p['serial'], $p['location'], $p['current_state_name'] ?: __('No status', 'assetmatch'), $p['state_name'],
-                        $p['why'] === 'recent' ? __('Inventoried recently, without a status', 'assetmatch') : __('No inventory for more than a year', 'assetmatch'), $p['seen']];
+                        match ($p['why']) {
+                            'recent'  => __('Inventoried recently, without a status', 'assetmatch'),
+                            // 0.10.1: out of service, no inventory for years.
+                            'retired' => sprintf(__('Out of service, no inventory for %d years', 'assetmatch'), (int) $p['retire_years']),
+                            default   => __('No inventory for more than a year', 'assetmatch'),
+                        }, $p['seen']];
                 }
             }
         } else {

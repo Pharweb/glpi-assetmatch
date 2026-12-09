@@ -8,6 +8,13 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.10.1]
+
+### Fixed
+
+- Export (CSV) of the statuses to set: the "Why" column gives "Out of service,
+  no inventory for N years" for the scrap proposals, as on the page.
+
 ## [0.10.0]
 
 ### Added

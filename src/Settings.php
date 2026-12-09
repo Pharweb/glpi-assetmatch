@@ -56,6 +56,17 @@ final class Settings
      * @param array<string, mixed> $s settings of an entity
      * @return list<string>
      */
+    /**
+     * 0.8.0 - Logins (GLPI) of the technicians: their sessions are never a clue.
+     *
+     * @param array<string, mixed> $s
+     * @return list<string>
+     */
+    public static function ignoredAccounts(array $s): array
+    {
+        return array_values(array_filter(array_map(static fn ($x) => mb_strtolower(trim($x)), preg_split('/[\r\n,;]+/', (string) ($s['ignore_accounts'] ?? '')) ?: []), static fn ($x) => $x !== ''));
+    }
+
     public static function genericAccounts(array $s): array
     {
         return array_values(array_filter(array_map('trim', preg_split('/[\r\n,;]+/', (string) ($s['generic_accounts'] ?? '')) ?: []), static fn ($x) => $x !== ''));
@@ -97,6 +108,10 @@ final class Settings
             'renew_years'    => 6,
             'renew_ram_gb'   => 8,
             'renew_win11'    => true,
+            // 0.8.0: logins never used as a clue (technicians), the location of an
+            // assigned asset is the one of its user.
+            'ignore_accounts' => '',
+            'loc_from_user'   => false,
             // Naming rules: [itemtype, pattern, on].
             'naming'         => [],
             'naming_plain'   => true,
@@ -331,6 +346,8 @@ final class Settings
             'renew_years'   => max(0, min(20, (int) ($post['renew_years'] ?? 6))),
             'renew_ram_gb'  => max(0, min(128, (int) ($post['renew_ram_gb'] ?? 8))),
             'renew_win11'   => !empty($post['renew_win11']),
+            'ignore_accounts' => implode("\n", array_slice(array_values(array_unique(array_filter(array_map(static fn ($x) => mb_strtolower(mb_substr(trim($x), 0, 100)), preg_split('/[\r\n,;]+/', (string) ($post['ignore_accounts'] ?? '')) ?: []), static fn ($x) => $x !== ''))), 0, 50)),
+            'loc_from_user' => !empty($post['loc_from_user']),
             'loc_tolerance' => !empty($post['loc_tolerance']),
             'alert_email'   => $email,
             'naming'        => $naming,

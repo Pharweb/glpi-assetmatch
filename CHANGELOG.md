@@ -8,6 +8,28 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.8.0]
+
+### Added
+
+- New rule "Out of service but inventoried" (medium): status not in service
+  (inactive, in stock...) but an inventory within the delay of the silent
+  assets; correction: back to the status of the assets without a status,
+  else the first status in service.
+- Configuration: "Accounts of the technicians" (GLPI logins never used as a
+  clue for the proposals) and option "An assigned asset has the location of
+  its user" (people who move between sites: no network location for an
+  assigned asset, no anomaly "Location different from its network").
+- Follow-up › To recover: last inventory of each asset, and "Used by X: to
+  give to this person rather than to get back".
+
+### Changed
+
+- Anomalies: with a rule chosen, its explanation and correction are shown
+  once above the list instead of on every row.
+- Locations to set: the user of the asset is shown, marked when they left.
+- Assets "With anomalies": switch back to the view by anomaly.
+
 ## [0.7.0]
 
 ### Added

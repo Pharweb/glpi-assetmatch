@@ -59,14 +59,20 @@ final class Recovery
             $people[(int) $r['users_id']] = 'accounts';
         }
         $items = [];
-        $add   = static function (int $user, string $type, int $id, string $name, string $url, string $extra) use (&$items): void {
-            $items[$user][] = ['itemtype' => $type, 'id' => $id, 'name' => $name, 'url' => $url, 'extra' => $extra, 'type_name' => Data::typeName($type), 'type_icon' => Data::typeIcon($type)];
+        $add   = static function (int $user, string $type, int $id, string $name, string $url, string $extra, array $more = []) use (&$items): void {
+            $items[$user][] = $more + ['itemtype' => $type, 'id' => $id, 'name' => $name, 'url' => $url, 'extra' => $extra, 'type_name' => Data::typeName($type), 'type_icon' => Data::typeIcon($type), 'seen' => '', 'used_by' => ''];
         };
         foreach (Settings::ASSET_TYPES as $type) {
             foreach ($data->assets($type) as $id => $a) {
                 $u = (int) $a['users_id'];
                 if ($u > 0) {
-                    $add($u, $type, (int) $id, trim((string) $a['name']) !== '' ? (string) $a['name'] : sprintf(__('%1$s #%2$d', 'assetmatch'), Data::typeName($type), (int) $id), Data::formUrl($type, (int) $id), (string) $a['serial']);
+                    // 0.8.0: last inventory, and another person who is there seen on it: then it is not
+                    // to get back but to give to that person.
+                    $det = (int) $a['detected'];
+                    $add($u, $type, (int) $id, trim((string) $a['name']) !== '' ? (string) $a['name'] : sprintf(__('%1$s #%2$d', 'assetmatch'), Data::typeName($type), (int) $id), Data::formUrl($type, (int) $id), (string) $a['serial'], [
+                        'seen'    => (string) $a['seen'] !== '' ? \Html::convDate((string) $a['seen']) : '',
+                        'used_by' => $det > 0 && $det !== $u && $data->userPresent($det) ? $data->userName($det) : '',
+                    ]);
                 }
             }
         }

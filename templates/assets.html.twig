@@ -103,6 +103,13 @@
    <div class="card-header">
       <h3 class="card-title"><i class="ti ti-devices me-2" aria-hidden="true"></i>{{ __('Assets', 'assetmatch') }}</h3>
       <span class="badge bg-secondary-lt ms-2">{{ total }}</span>
+      {# 0.8.0: back to the anomalies, one line per anomaly. #}
+      {% if f.only == 'anomalies' %}
+         <div class="btn-group btn-group-sm ms-3" role="group" aria-label="{{ __('View', 'assetmatch') }}">
+            <a href="{{ web }}/front/anomalies.php" class="btn btn-outline-secondary"><i class="ti ti-list me-1" aria-hidden="true"></i>{{ __('By anomaly', 'assetmatch') }}</a>
+            <span class="btn btn-primary active" aria-current="page"><i class="ti ti-devices me-1" aria-hidden="true"></i>{{ __('By asset', 'assetmatch') }}</span>
+         </div>
+      {% endif %}
       <div class="ms-auto d-flex flex-wrap gap-1">
          {% if f.only in ['renew', 'win11no', 'os'] %}<a href="{{ web }}/front/export.php?what=renew" class="btn btn-sm btn-outline-secondary"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>{{ __('Renewal plan (CSV)', 'assetmatch') }}</a>{% endif %}
          <a href="{{ export }}" class="btn btn-sm btn-outline-secondary"><i class="ti ti-file-spreadsheet me-1" aria-hidden="true"></i>{{ __('Export (CSV)', 'assetmatch') }}</a>

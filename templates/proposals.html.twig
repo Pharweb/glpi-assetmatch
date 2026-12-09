@@ -140,6 +140,8 @@
                         <td>
                            <i class="{{ p.type_icon }} me-1 text-secondary" title="{{ p.type_name }}" aria-hidden="true"></i><span class="visually-hidden">{{ p.type_name }} : </span><a href="{{ p.url }}" class="fw-bold">{{ p.name }}</a>
                            <div class="small text-secondary">{{ (kind == 'user' ? [p.serial, p.location] : [p.serial])|filter(v => v)|join(' · ') }}</div>
+                           {# 0.8.0: user of the asset, for the locations: a person who left is shown, to check first. #}
+                           {% if kind == 'location' and p.user_name %}<div class="small"><i class="ti ti-user me-1 text-secondary" aria-hidden="true"></i><a href="{{ p.user_url }}" class="{{ p.user_gone ? 'text-danger' : '' }}">{{ p.user_name }}</a>{% if p.user_gone %} <span class="badge bg-red-lt">{{ __('left', 'assetmatch') }}</span>{% endif %}</div>{% endif %}
                         </td>
                         {% if kind == 'user' %}
                            <td class="small">

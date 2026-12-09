@@ -63,7 +63,8 @@
                            <i class="{{ i.type_icon }} text-secondary" title="{{ i.type_name }}" aria-hidden="true"></i>
                            <div class="flex-grow-1">
                               {% if i.url %}<a href="{{ i.url }}">{{ i.name }}</a>{% else %}{{ i.name }}{% endif %}
-                              <div class="small text-secondary">{{ i.type_name }}{% if i.extra %} · {{ i.extra }}{% endif %}</div>
+                              <div class="small text-secondary">{{ i.type_name }}{% if i.extra %} · {{ i.extra }}{% endif %}{% if i.seen %} · {{ __('Last inventory: %s', 'assetmatch')|format(i.seen) }}{% endif %}</div>
+                              {% if i.used_by %}<div class="small text-orange"><i class="ti ti-user-share me-1" aria-hidden="true"></i>{{ __('Used by %s: to give to this person rather than to get back', 'assetmatch')|format(i.used_by) }}</div>{% endif %}
                            </div>
                            {% if can_edit %}
                               <form method="post" action="{{ action }}" class="d-print-none"><input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">

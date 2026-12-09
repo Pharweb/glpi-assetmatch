@@ -144,6 +144,7 @@ final class Names
             // 0.6.0
             'os_unsupported'    => self::osDetail($d),
             'renew'             => self::renewDetail($d),
+            'inactive_seen'     => sprintf(__('Status: %1$s. Last inventory: %2$s.', 'assetmatch'), Data::stateName((int) ($d['state'] ?? 0)), \Html::convDateTime((string) ($d['seen'] ?? ''))),
             default             => '',
         };
     }

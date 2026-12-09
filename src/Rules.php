@@ -224,6 +224,15 @@ final class Rules
                 'objects'  => __('Computers', 'assetmatch'),
                 'fix'      => '',
             ],
+            // 0.8.0
+            'inactive_seen' => [
+                'label'    => __('Out of service but inventoried', 'assetmatch'),
+                'reason'   => __('The asset has a status out of service (inactive, in stock...), but its agent sent an inventory recently: it is in use, and no rule checks it.', 'assetmatch'),
+                'solution' => __('Put it back in service, or check why it is still switched on.', 'assetmatch'),
+                'severity' => self::MEDIUM,
+                'objects'  => __('Computers, phones', 'assetmatch'),
+                'fix'      => __('Put back in service', 'assetmatch'),
+            ],
             'renew' => [
                 'label'    => __('Computer to renew', 'assetmatch'),
                 'reason'   => __('The computer is older than the age set, or has less memory than the minimum set: it slows its user down and costs more to keep.', 'assetmatch'),

@@ -54,8 +54,30 @@ final class Fix
             'naming'            => !empty($d['exact']),
             'mdm_missing'       => true,
             'no_status'         => (int) $s['state_nostatus'] > 0,
+            'inactive_seen'     => self::serviceState($s) > 0,
             default             => false,
         };
+    }
+
+    /**
+     * 0.8.0 - Status to put an asset back in service: the one chosen for the
+     * assets without a status, else the first status in service that is not
+     * a shared one.
+     *
+     * @param array<string, mixed> $s
+     */
+    public static function serviceState(array $s): int
+    {
+        if ((int) $s['state_nostatus'] > 0) {
+            return (int) $s['state_nostatus'];
+        }
+        foreach ((array) $s['states_active'] as $st) {
+            if ((int) $st > 0 && !\in_array((int) $st, (array) $s['states_shared'], true)) {
+                return (int) $st;
+            }
+        }
+
+        return 0;
     }
 
     /**
@@ -122,6 +144,13 @@ final class Fix
                 }
 
                 return ['states_id' => (int) $s['state_silent']];
+            case 'inactive_seen':
+                $st = self::serviceState($s);
+                if ($st <= 0) {
+                    return __('Choose first the statuses in service in the configuration.', 'assetmatch');
+                }
+
+                return ['states_id' => $st];
             case 'no_status':
                 if ((int) $s['state_nostatus'] <= 0) {
                     return __('Choose first the status for assets without a status in the configuration.', 'assetmatch');

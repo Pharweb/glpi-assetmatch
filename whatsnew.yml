@@ -6,6 +6,23 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.8.0
+  date: 2026-12-09
+  new:
+    fr:
+      - "Nouveau contrôle « Hors service mais inventorié » pour retrouver les postes utilisés mais sortis des contrôles."
+      - "Les comptes des techniciens ne servent plus d’indice, et un poste attribué peut prendre le lieu de son utilisateur."
+    en:
+      - "New check “Out of service but inventoried” to find the computers in use but out of the checks."
+      - "The accounts of the technicians are no longer a clue, and an assigned asset can take the location of its user."
+  improved:
+    fr:
+      - "Le suivi du matériel à récupérer montre le dernier inventaire et qui l’utilise encore."
+      - "La liste des anomalies d’une règle affiche son explication une seule fois."
+    en:
+      - "The follow-up of the equipment to recover shows the last inventory and who still uses it."
+      - "The list of the anomalies of a rule shows its explanation only once."
+
 - version: 0.7.0
   date: 2026-12-09
   new:

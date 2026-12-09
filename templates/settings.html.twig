@@ -162,6 +162,11 @@
                <textarea id="am-generic_accounts" name="generic_accounts" rows="5" class="form-control font-monospace">{{ s.generic_accounts }}</textarea>
                <div class="form-hint">{{ __('One per line. A session on one of these accounts names nobody: it becomes the anomaly “Session on a generic account”.', 'assetmatch') }}</div>
             </div>
+            <div class="col-lg-6">
+               <label class="form-label" for="am-ignore_accounts">{{ __('Accounts of the technicians', 'assetmatch') }}</label>
+               <textarea id="am-ignore_accounts" name="ignore_accounts" rows="3" class="form-control font-monospace" placeholder="jdupont">{{ s.ignore_accounts }}</textarea>
+               <div class="form-hint">{{ __('GLPI logins, one per line. Their sessions on the computers (maintenance) are never used to propose a user.', 'assetmatch') }}</div>
+            </div>
          </div>
       </div>
    </div>
@@ -197,6 +202,9 @@
    <div class="card mb-3" id="am-networks">
       <div class="card-header"><h3 class="card-title"><i class="ti ti-network me-2" aria-hidden="true"></i>{{ __('Networks of the locations', 'assetmatch') }}</h3></div>
       <div class="card-body">
+         {# 0.8.0 #}
+         <label class="form-check form-switch mb-1"><input class="form-check-input" type="checkbox" name="loc_from_user" value="1" {{ s.loc_from_user ? 'checked' : '' }}><span class="form-check-label">{{ __('An assigned asset has the location of its user', 'assetmatch') }}</span></label>
+         <div class="form-hint mb-3">{{ __('For people who move between sites: the network then only gives the location of the assets without a user, and an assigned asset seen on another network is not an anomaly.', 'assetmatch') }}</div>
          <div class="form-hint mb-3">{{ __('An asset whose address is in one of these networks is at its location: proposals of a location for the assets without one, and the anomaly “Location different from the one of its network”. The most precise network wins.', 'assetmatch') }}</div>
          <div class="am-net-wrap">
             <table class="table table-sm table-vcenter mb-2" id="am-net-table">

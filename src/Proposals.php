@@ -225,8 +225,13 @@ final class Proposals
             foreach ($ids as $id => $situation) {
                 $a     = $assets[$type][$id];
                 $cands = [];
-                $clue  = static function (int $u, string $c, int $w, string $info = '') use (&$cands): void {
+                // 0.8.0: the technicians (logins set in the configuration) are never proposed.
+                $ign   = Settings::ignoredAccounts(Settings::get((int) $a['entities_id']));
+                $clue  = static function (int $u, string $c, int $w, string $info = '') use (&$cands, $ign, $data): void {
                     if ($u <= 0 || isset($cands[$u]['clues'][$c])) {
+                        return;
+                    }
+                    if ($ign !== [] && \in_array(mb_strtolower((string) ($data->user($u)['name'] ?? '')), $ign, true)) {
                         return;
                     }
                     $cands[$u]['score']      = ($cands[$u]['score'] ?? 0) + $w;
@@ -355,12 +360,13 @@ final class Proposals
                 $ulid = $uid > 0 && $data->userPresent($uid) && !Shared::is($uid) ? (int) ($data->user($uid)['locations_id'] ?? 0) : 0;
                 // 0.5.1: networks of the Addressing plugin too, and only for an asset inventoried recently.
                 $net = Scan::fresh((string) $a['seen'], $s) ? Network::assetLocation($ips[$id] ?? [], Network::forEntity((int) $a['entities_id'], $s)) : ['location' => 0, 'ip' => '', 'cidr' => ''];
-                $lid = $net['location'] > 0 ? $net['location'] : $ulid;
+                // 0.8.0: option "the location of an assigned asset is the one of its user".
+                $lid = !empty($s['loc_from_user']) && $ulid > 0 ? $ulid : ($net['location'] > 0 ? $net['location'] : $ulid);
                 if ($lid <= 0 || isset($rejected['location:' . $type . ':' . $id . ':' . $lid])) {
                     continue;
                 }
                 $locs[] = [
-                    'source'     => $net['location'] > 0 ? 'network' : 'user',
+                    'source'     => $lid === $net['location'] && $net['location'] > 0 ? 'network' : 'user',
                     'ip'         => $net['ip'],
                     'cidr'       => $net['cidr'],
                     'other_location' => $net['location'] > 0 && $ulid > 0 && !$data->sameLocation($ulid, $net['location']) ? $data->locationName($ulid) : '',
@@ -377,6 +383,8 @@ final class Proposals
                     'users_id'   => $uid,
                     'user_name'  => $uid > 0 ? $data->userName($uid) : '',
                     'user_url'   => $uid > 0 ? Compat\Glpi::webDir() . '/front/person.php?id=' . $uid : '',
+                    // 0.8.0: the user has left: shown, the location is then to check.
+                    'user_gone'  => $uid > 0 && !$data->userPresent($uid),
                     'location_id' => $lid,
                     'location_name' => $data->locationName($lid),
                     'seen'       => (string) $a['seen'] !== '' ? \Html::convDate((string) $a['seen']) : '',

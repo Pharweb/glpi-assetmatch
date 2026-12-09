@@ -926,5 +926,17 @@
 "View": "Ansicht",
 "Windows out of support, can go to Windows 11": "Windows ohne Support, Wechsel auf Windows 11 möglich",
 "Windows out of support, to replace": "Windows ohne Support, zu ersetzen",
-"Yes": "Ja"
+"Yes": "Ja",
+"Accounts of the technicians": "Konten der Techniker",
+"An assigned asset has the location of its user": "Ein zugewiesenes Gerät hat den Standort seines Benutzers",
+"Choose first the statuses in service in the configuration.": "Wählen Sie zuerst die Status der Geräte im Einsatz in der Konfiguration.",
+"Correction:": "Korrektur:",
+"For people who move between sites: the network then only gives the location of the assets without a user, and an assigned asset seen on another network is not an anomaly.": "Für Personen, die zwischen Standorten wechseln: Das Netzwerk gibt dann nur den Standort der Geräte ohne Benutzer an, und ein zugewiesenes Gerät in einem anderen Netzwerk ist keine Abweichung.",
+"GLPI logins, one per line. Their sessions on the computers (maintenance) are never used to propose a user.": "GLPI-Anmeldenamen, einer pro Zeile. Ihre Sitzungen auf den Computern (Wartung) werden nie verwendet, um einen Benutzer vorzuschlagen.",
+"Out of service but inventoried": "Außer Betrieb, aber inventarisiert",
+"Put back in service": "Wieder in Betrieb nehmen",
+"Put it back in service, or check why it is still switched on.": "Wieder in Betrieb nehmen oder prüfen, warum es noch eingeschaltet ist.",
+"Status: %1$s. Last inventory: %2$s.": "Status: %1$s. Letztes Inventar: %2$s.",
+"The asset has a status out of service (inactive, in stock...), but its agent sent an inventory recently: it is in use, and no rule checks it.": "Das Gerät hat einen Status außer Betrieb (inaktiv, auf Lager …), aber sein Agent hat kürzlich ein Inventar gesendet: Es wird benutzt, und keine Regel prüft es.",
+"Used by %s: to give to this person rather than to get back": "Benutzt von %s: eher dieser Person zuweisen als zurückholen"
 }

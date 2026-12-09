@@ -67,6 +67,21 @@
 </div>
 
 <div id="am-results">
+{# 0.8.0: one rule chosen: what it checks and how to solve it, once above the list. #}
+{% if f.rule and rules[f.rule] is defined %}
+   {% set r = rules[f.rule] %}
+   <div class="card mb-3 am-rule-head">
+      <div class="card-body d-flex flex-wrap gap-3 align-items-start">
+         <i class="ti ti-info-circle fs-1 text-primary" aria-hidden="true"></i>
+         <div class="flex-grow-1" style="min-width: 16rem">
+            <div class="fw-bold">{{ r.label }}</div>
+            <div class="small">{{ r.reason }}</div>
+            <div class="small text-secondary mt-1"><i class="ti ti-tool me-1" aria-hidden="true"></i>{{ r.solution }}</div>
+         </div>
+         {% if r.fix %}<div class="small text-secondary"><i class="ti ti-wand me-1" aria-hidden="true"></i>{{ __('Correction:', 'assetmatch') }} {{ r.fix }}</div>{% endif %}
+      </div>
+   </div>
+{% endif %}
 {{ m.rowforms(rows, action, back) }}
 <form method="post" action="{{ action }}" id="am-bulk">
    {{ m.csrf() }}
@@ -107,7 +122,7 @@
                            <div class="fw-bold">{{ a.label }}</div>
                            <div>{{ m.sev(a) }}{% if a.state != 'open' %} <span class="badge bg-secondary-lt">{{ a.state_name }}</span>{% endif %}</div>
                            {% if a.detail %}<div class="small">{{ a.detail }}</div>{% endif %}
-                           <div class="small text-secondary">{{ a.solution }}</div>
+                           {% if not f.rule %}<div class="small text-secondary">{{ a.solution }}</div>{% endif %}
                            {% if a.comment %}<div class="small text-secondary fst-italic">{{ __('Reason', 'assetmatch') }} : {{ a.comment }}</div>{% endif %}
                         </td>
                         <td><i class="{{ a.type_icon }} me-1 text-secondary" title="{{ a.type_name }}" aria-hidden="true"></i>{% if a.item_url %}<a href="{{ a.item_url }}">{{ a.item_name }}</a>{% else %}{{ a.item_name }}{% endif %}</td>

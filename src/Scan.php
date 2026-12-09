@@ -222,12 +222,18 @@ final class Scan
                 // 0.5.0: location different from the one of its network.
                 // 0.5.1: networks of the Addressing plugin too; only the addresses of an
                 // asset inventoried recently; two locations with the same name are one.
-                $nets = $active && (int) $a['locations_id'] > 0 && !empty($ips[$id]) && self::fresh($seen, $s) ? Network::forEntity($entity, $s) : [];
+                // 0.8.0: an asset of a person who is there has her location (option): the network does not count.
+                $ownLoc = !empty($s['loc_from_user']) && $user > 0 && !$shared && $this->data->userPresent($user);
+                $nets = $active && !$ownLoc && (int) $a['locations_id'] > 0 && !empty($ips[$id]) && self::fresh($seen, $s) ? Network::forEntity($entity, $s) : [];
                 if ($nets !== []) {
                     $net = Network::assetLocation($ips[$id], $nets);
                     if ($net['location'] > 0 && !$this->data->sameLocation($net['location'], (int) $a['locations_id'])) {
                         $this->add('network_location', $type, $id, $user, $entity, (string) $net['location'], ['asset_location' => (int) $a['locations_id'], 'network_location' => $net['location'], 'ip' => $net['ip'], 'cidr' => $net['cidr']]);
                     }
+                }
+                // 0.8.0: out of service but inventoried recently.
+                if (!$active && $state !== Settings::NO_STATUS && (int) $a['is_dynamic'] === 1 && self::fresh($seen, $s)) {
+                    $this->add('inactive_seen', $type, $id, $user, $entity, (string) $state, ['state' => $state, 'seen' => $seen]);
                 }
                 // 0.4.0: status, inventory agent, generic session.
                 if ($state === Settings::NO_STATUS) {

@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.7.0\n"
+"Project-Id-Version: AssetMatch 0.8.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -375,6 +375,10 @@ msgstr ""
 msgid "Accounts of each person (Microsoft 365, Google Workspace, servers, Keycloak, GLPI) on their page, and the rule “accounts closed, equipment still assigned”."
 msgstr ""
 
+#: templates/settings.html.twig
+msgid "Accounts of the technicians"
+msgstr ""
+
 #: templates/followup.html.twig
 msgid "Action"
 msgstr ""
@@ -503,6 +507,10 @@ msgstr ""
 
 #: templates/settings.html.twig
 msgid "An asset whose address is in one of these networks is at its location: proposals of a location for the assets without one, and the anomaly “Location different from the one of its network”. The most precise network wins."
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "An assigned asset has the location of its user"
 msgstr ""
 
 #: templates/followup.html.twig
@@ -674,11 +682,11 @@ msgstr ""
 msgid "By"
 msgstr ""
 
-#: templates/anomalies.html.twig
+#: templates/anomalies.html.twig templates/assets.html.twig
 msgid "By anomaly"
 msgstr ""
 
-#: templates/anomalies.html.twig
+#: templates/anomalies.html.twig templates/assets.html.twig
 msgid "By asset"
 msgstr ""
 
@@ -740,6 +748,10 @@ msgstr ""
 
 #: src/Fix.php
 msgid "Choose first the status for silent assets in the configuration."
+msgstr ""
+
+#: src/Fix.php
+msgid "Choose first the statuses in service in the configuration."
 msgstr ""
 
 #: src/Settings.php
@@ -909,6 +921,10 @@ msgstr ""
 
 #: src/Anomaly.php templates/followup.html.twig
 msgid "Corrected or resolved"
+msgstr ""
+
+#: templates/anomalies.html.twig
+msgid "Correction:"
 msgstr ""
 
 #: templates/followup.html.twig
@@ -1198,6 +1214,10 @@ msgstr ""
 msgid "For example: charger and bag given with the computer."
 msgstr ""
 
+#: templates/settings.html.twig
+msgid "For people who move between sites: the network then only gives the location of the assets without a user, and an assigned asset seen on another network is not an anomaly."
+msgstr ""
+
 #: src/Forms.php
 msgid "For the organisation"
 msgstr ""
@@ -1318,6 +1338,10 @@ msgstr ""
 
 #: templates/access.html.twig
 msgid "Given by"
+msgstr ""
+
+#: templates/settings.html.twig
+msgid "GLPI logins, one per line. Their sessions on the computers (maintenance) are never used to propose a user."
 msgstr ""
 
 #: src/Fix.php src/Mdm.php src/Proposals.php src/Recovery.php
@@ -1589,7 +1613,7 @@ msgstr ""
 msgid "Last inventory"
 msgstr ""
 
-#: templates/proposals.html.twig
+#: templates/followup.html.twig templates/proposals.html.twig
 #, php-format
 msgid "Last inventory: %s"
 msgstr ""
@@ -2258,6 +2282,10 @@ msgstr ""
 msgid "Other guess"
 msgstr ""
 
+#: src/Rules.php
+msgid "Out of service but inventoried"
+msgstr ""
+
 #: templates/person_body.html.twig
 msgid "Page of the person"
 msgstr ""
@@ -2446,6 +2474,14 @@ msgstr ""
 
 #: front/export.php templates/proposals.html.twig
 msgid "Proposed status"
+msgstr ""
+
+#: src/Rules.php
+msgid "Put back in service"
+msgstr ""
+
+#: src/Rules.php
+msgid "Put it back in service, or check why it is still switched on."
 msgstr ""
 
 #: src/Report.php templates/assets.html.twig templates/dashboard.html.twig
@@ -2927,6 +2963,11 @@ msgstr ""
 msgid "Status: %1$s → %2$s"
 msgstr ""
 
+#: src/Names.php
+#, php-format
+msgid "Status: %1$s. Last inventory: %2$s."
+msgstr ""
+
 #: templates/settings.html.twig
 msgid "Statuses of GLPI"
 msgstr ""
@@ -3022,6 +3063,10 @@ msgstr ""
 
 #: src/Proposals.php
 msgid "The asset has a location since the proposal: run the analysis again."
+msgstr ""
+
+#: src/Rules.php
+msgid "The asset has a status out of service (inactive, in stock...), but its agent sent an inventory recently: it is in use, and no rule checks it."
 msgstr ""
 
 #: src/Rules.php
@@ -3359,6 +3404,11 @@ msgstr ""
 msgid "Used by %s"
 msgstr ""
 
+#: templates/followup.html.twig
+#, php-format
+msgid "Used by %s: to give to this person rather than to get back"
+msgstr ""
+
 #: templates/assets.html.twig
 msgid "Used by someone else than the assigned user"
 msgstr ""
@@ -3422,7 +3472,7 @@ msgstr ""
 msgid "Variables: {person}, {date}, {organisation}, {entity}."
 msgstr ""
 
-#: templates/anomalies.html.twig
+#: templates/anomalies.html.twig templates/assets.html.twig
 msgid "View"
 msgstr ""
 

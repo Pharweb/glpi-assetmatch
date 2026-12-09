@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.7.0\n"
+"Project-Id-Version: AssetMatch 0.8.0\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -376,6 +376,10 @@ msgstr "Cuentas cerradas, material aún asignado"
 msgid "Accounts of each person (Microsoft 365, Google Workspace, servers, Keycloak, GLPI) on their page, and the rule “accounts closed, equipment still assigned”."
 msgstr "Cuentas de cada persona (Microsoft 365, Google Workspace, servidores, Keycloak, GLPI) en su ficha, y la regla «cuentas cerradas, material aún asignado»."
 
+#: templates/settings.html.twig
+msgid "Accounts of the technicians"
+msgstr "Cuentas de los técnicos"
+
 #: templates/followup.html.twig
 msgid "Action"
 msgstr "Acción"
@@ -505,6 +509,10 @@ msgstr "Un equipo enviado por el agente de inventario no se ha inventariado desd
 #: templates/settings.html.twig
 msgid "An asset whose address is in one of these networks is at its location: proposals of a location for the assets without one, and the anomaly “Location different from the one of its network”. The most precise network wins."
 msgstr "Un equipo cuya dirección está en una de estas redes está en su ubicación: propuestas de ubicación para los equipos sin ella, y la anomalía «Ubicación distinta de la de su red». Prevalece la red más precisa."
+
+#: templates/settings.html.twig
+msgid "An assigned asset has the location of its user"
+msgstr "Un equipo asignado tiene el lugar de su usuario"
 
 #: templates/followup.html.twig
 msgid "An exception sets a rule aside for good on one item (a shared computer, a person allowed two phones)."
@@ -675,11 +683,11 @@ msgstr "Aceptación automática de las propuestas"
 msgid "By"
 msgstr "Por"
 
-#: templates/anomalies.html.twig
+#: templates/anomalies.html.twig templates/assets.html.twig
 msgid "By anomaly"
 msgstr "Por anomalía"
 
-#: templates/anomalies.html.twig
+#: templates/anomalies.html.twig templates/assets.html.twig
 msgid "By asset"
 msgstr "Por equipo"
 
@@ -742,6 +750,10 @@ msgstr "Elija primero en la configuración el estado de los equipos sin estado."
 #: src/Fix.php
 msgid "Choose first the status for silent assets in the configuration."
 msgstr "Elija primero el estado de los equipos mudos en la configuración."
+
+#: src/Fix.php
+msgid "Choose first the statuses in service in the configuration."
+msgstr "Elija primero los estados del material en servicio en la configuración."
 
 #: src/Settings.php
 #, php-format
@@ -911,6 +923,10 @@ msgstr "Corregida"
 #: src/Anomaly.php templates/followup.html.twig
 msgid "Corrected or resolved"
 msgstr "Corregidas o resueltas"
+
+#: templates/anomalies.html.twig
+msgid "Correction:"
+msgstr "Corrección:"
 
 #: templates/followup.html.twig
 msgid "Corrections, anomalies set aside and tickets created appear here."
@@ -1199,6 +1215,10 @@ msgstr "Para cada uno, la persona que más probablemente lo tiene, según los in
 msgid "For example: charger and bag given with the computer."
 msgstr "Por ejemplo: cargador y funda entregados con el ordenador."
 
+#: templates/settings.html.twig
+msgid "For people who move between sites: the network then only gives the location of the assets without a user, and an assigned asset seen on another network is not an anomaly."
+msgstr "Para las personas que se desplazan entre sedes: la red solo da entonces el lugar del material sin usuario, y un equipo asignado visto en otra red no es una anomalía."
+
 #: src/Forms.php
 msgid "For the organisation"
 msgstr "Por la organización"
@@ -1320,6 +1340,10 @@ msgstr "Indique el motivo."
 #: templates/access.html.twig
 msgid "Given by"
 msgstr "Dado por"
+
+#: templates/settings.html.twig
+msgid "GLPI logins, one per line. Their sessions on the computers (maintenance) are never used to propose a user."
+msgstr "Identificadores de GLPI, uno por línea. Sus sesiones en los equipos (mantenimiento) nunca se usan para proponer un usuario."
 
 #: src/Fix.php src/Mdm.php src/Proposals.php src/Recovery.php
 msgid "GLPI refused the change."
@@ -1590,7 +1614,7 @@ msgstr "Último error"
 msgid "Last inventory"
 msgstr "Último inventario"
 
-#: templates/proposals.html.twig
+#: templates/followup.html.twig templates/proposals.html.twig
 #, php-format
 msgid "Last inventory: %s"
 msgstr "Último inventario: %s"
@@ -2259,6 +2283,10 @@ msgstr "Otro agente"
 msgid "Other guess"
 msgstr "Otra pista"
 
+#: src/Rules.php
+msgid "Out of service but inventoried"
+msgstr "Fuera de servicio pero inventariado"
+
 #: templates/person_body.html.twig
 msgid "Page of the person"
 msgstr "Ficha de la persona"
@@ -2448,6 +2476,14 @@ msgstr "Persona propuesta"
 #: front/export.php templates/proposals.html.twig
 msgid "Proposed status"
 msgstr "Estado propuesto"
+
+#: src/Rules.php
+msgid "Put back in service"
+msgstr "Volver a poner en servicio"
+
+#: src/Rules.php
+msgid "Put it back in service, or check why it is still switched on."
+msgstr "Volver a ponerlo en servicio, o comprobar por qué sigue encendido."
 
 #: src/Report.php templates/assets.html.twig templates/dashboard.html.twig
 msgid "Quality of the data"
@@ -2928,6 +2964,11 @@ msgstr "Estado de los equipos mudos"
 msgid "Status: %1$s → %2$s"
 msgstr "Estado: %1$s → %2$s"
 
+#: src/Names.php
+#, php-format
+msgid "Status: %1$s. Last inventory: %2$s."
+msgstr "Estado: %1$s. Último inventario: %2$s."
+
 #: templates/settings.html.twig
 msgid "Statuses of GLPI"
 msgstr "Estados de GLPI"
@@ -3024,6 +3065,10 @@ msgstr "La aplicación de la conexión necesita el permiso DeviceManagementManag
 #: src/Proposals.php
 msgid "The asset has a location since the proposal: run the analysis again."
 msgstr "El equipo tiene ubicación desde la propuesta: vuelva a ejecutar el análisis."
+
+#: src/Rules.php
+msgid "The asset has a status out of service (inactive, in stock...), but its agent sent an inventory recently: it is in use, and no rule checks it."
+msgstr "El equipo tiene un estado fuera de servicio (inactivo, en stock…), pero su agente envió un inventario recientemente: está en uso y ninguna regla lo controla."
 
 #: src/Rules.php
 msgid "The asset has no status in GLPI: nothing says whether it is in use, in stock or out of use."
@@ -3360,6 +3405,11 @@ msgstr "Usarlo"
 msgid "Used by %s"
 msgstr "Usado por %s"
 
+#: templates/followup.html.twig
+#, php-format
+msgid "Used by %s: to give to this person rather than to get back"
+msgstr "Usado por %s: asignárselo en lugar de recuperarlo"
+
 #: templates/assets.html.twig
 msgid "Used by someone else than the assigned user"
 msgstr "Usado por otra persona distinta del usuario asignado"
@@ -3423,7 +3473,7 @@ msgstr "Variables"
 msgid "Variables: {person}, {date}, {organisation}, {entity}."
 msgstr "Variables: {person}, {date}, {organisation}, {entity}."
 
-#: templates/anomalies.html.twig
+#: templates/anomalies.html.twig templates/assets.html.twig
 msgid "View"
 msgstr "Vista"
 

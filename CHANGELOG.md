@@ -8,6 +8,13 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.8.1]
+
+### Fixed
+
+- Follow-up › To recover: "Used by X" no longer names a technician (accounts
+  of the technicians of the configuration), as for the proposals.
+
 ## [0.8.0]
 
 ### Added

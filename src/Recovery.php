@@ -69,6 +69,11 @@ final class Recovery
                     // 0.8.0: last inventory, and another person who is there seen on it: then it is not
                     // to get back but to give to that person.
                     $det = (int) $a['detected'];
+                    // 0.8.1: a technician (accounts of the configuration) is not the one who uses it.
+                    $ign = Settings::ignoredAccounts(Settings::get((int) $a['entities_id']));
+                    if ($det > 0 && $ign !== [] && \in_array(mb_strtolower((string) ($data->user($det)['name'] ?? '')), $ign, true)) {
+                        $det = 0;
+                    }
                     $add($u, $type, (int) $id, trim((string) $a['name']) !== '' ? (string) $a['name'] : sprintf(__('%1$s #%2$d', 'assetmatch'), Data::typeName($type), (int) $id), Data::formUrl($type, (int) $id), (string) $a['serial'], [
                         'seen'    => (string) $a['seen'] !== '' ? \Html::convDate((string) $a['seen']) : '',
                         'used_by' => $det > 0 && $det !== $u && $data->userPresent($det) ? $data->userName($det) : '',

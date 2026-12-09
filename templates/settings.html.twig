@@ -140,6 +140,15 @@
                      {{ m.states('state_nostatus', states, s.state_nostatus, false, __('No correction', 'assetmatch')) }}
                      <div class="form-hint">{{ __('Set by the correction of an asset without a status.', 'assetmatch') }}</div>
                   </div>
+                  <div class="col-sm-6">
+                     <label class="form-label" for="am-state_retired">{{ __('Status of the assets out of the inventory', 'assetmatch') }}</label>
+                     {{ m.states('state_retired', states, s.state_retired, false, __('No proposal', 'assetmatch')) }}
+                     <div class="form-hint">{{ __('Proposed for an asset out of service that has sent no inventory for the number of years below (scrap, for instance).', 'assetmatch') }}</div>
+                  </div>
+                  <div class="col-sm-6">
+                     <label class="form-label" for="am-retire_years">{{ __('Years without inventory', 'assetmatch') }}</label>
+                     <input type="number" id="am-retire_years" name="retire_years" class="form-control" min="1" max="20" value="{{ s.retire_years }}">
+                  </div>
                </div>
             </div>
          </div>

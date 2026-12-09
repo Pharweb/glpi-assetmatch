@@ -49,7 +49,7 @@
             <div class="text-secondary small">{{ __('The location of the network of their address (set in the configuration), or else the one of their user. Nothing changes until you accept.', 'assetmatch') }}</div>
          {% else %}
             <div class="fw-bold">{{ __('Assets whose status does not say what they are', 'assetmatch') }}</div>
-            <div class="text-secondary small">{{ __('Inventoried recently without a status: the status of the assets without a status; silent for more than a year: the status of the silent assets (both chosen in the configuration). Nothing changes until you accept.', 'assetmatch') }}</div>
+            <div class="text-secondary small">{{ __('Inventoried recently without a status: the status of the assets without a status; silent for more than a year: the status of the silent assets; out of service with no inventory for years: the status of the assets out of the inventory (all chosen in the configuration). Nothing changes until you accept.', 'assetmatch') }}</div>
          {% endif %}
       </div>
       {% if kind == 'user' %}
@@ -183,7 +183,7 @@
                            <td class="small text-secondary text-nowrap">{{ p.seen }}</td>
                         {% else %}
                            <td class="small">{{ p.current_state_name ?: __('No status', 'assetmatch') }}</td>
-                           <td><span class="fw-bold">{{ p.state_name }}</span><div class="small text-secondary">{{ p.why == 'recent' ? __('Inventoried recently, without a status', 'assetmatch') : __('No inventory for more than a year', 'assetmatch') }}</div></td>
+                           <td><span class="fw-bold">{{ p.state_name }}</span><div class="small text-secondary">{{ p.why == 'recent' ? __('Inventoried recently, without a status', 'assetmatch') : (p.why == 'retired' ? __('Out of service, no inventory for %d years', 'assetmatch')|format(p.retire_years) : __('No inventory for more than a year', 'assetmatch')) }}</div></td>
                            <td class="small text-secondary text-nowrap">{{ p.seen }}</td>
                         {% endif %}
                         <td>

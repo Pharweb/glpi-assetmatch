@@ -173,6 +173,10 @@ final class Proposals
                 } elseif ((int) $a['is_dynamic'] === 1 && $seen > 0 && $seen < $now - 365 * DAY_TIMESTAMP && (int) $s['state_silent'] > 0 && $state !== (int) $s['state_silent']
                     && ($state === 0 || $s['states_active'] === [] || \in_array($state, $s['states_active'], true))) {
                     $status[$type][(int) $id] = ['state' => (int) $s['state_silent'], 'why' => 'silent'];
+                } elseif ((int) $s['state_retired'] > 0 && (int) $a['is_dynamic'] === 1 && $seen > 0 && $seen < $now - (int) $s['retire_years'] * 365 * DAY_TIMESTAMP
+                    && $state > 0 && $state !== (int) $s['state_retired'] && $s['states_active'] !== [] && !\in_array($state, $s['states_active'], true)) {
+                    // 0.10.0: out of service and no inventory for years: proposed for the scrap status.
+                    $status[$type][(int) $id] = ['state' => (int) $s['state_retired'], 'why' => 'retired'];
                 }
                 if (($s['states_active'] !== [] && !\in_array($state, $s['states_active'], true)) || \in_array($state, $s['states_shared'], true) || isset($pool[$id])) {
                     continue;
@@ -417,6 +421,7 @@ final class Proposals
                     'state_id'   => $st['state'],
                     'state_name' => Data::stateName($st['state']),
                     'why'        => $st['why'],
+                    'retire_years' => (int) Settings::get((int) $a['entities_id'])['retire_years'],
                     'seen'       => (string) $a['seen'] !== '' ? \Html::convDate((string) $a['seen']) : '',
                 ];
             }

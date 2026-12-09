@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.9.1\n"
+"Project-Id-Version: AssetMatch 0.10.0\n"
 "Language: en_GB\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1546,8 +1546,8 @@ msgid "Inventoried recently"
 msgstr "Inventoried recently"
 
 #: templates/proposals.html.twig
-msgid "Inventoried recently without a status: the status of the assets without a status; silent for more than a year: the status of the silent assets (both chosen in the configuration). Nothing changes until you accept."
-msgstr "Inventoried recently without a status: the status of the assets without a status; silent for more than a year: the status of the silent assets (both chosen in the configuration). Nothing changes until you accept."
+msgid "Inventoried recently without a status: the status of the assets without a status; silent for more than a year: the status of the silent assets; out of service with no inventory for years: the status of the assets out of the inventory (all chosen in the configuration). Nothing changes until you accept."
+msgstr "Inventoried recently without a status: the status of the assets without a status; silent for more than a year: the status of the silent assets; out of service with no inventory for years: the status of the assets out of the inventory (all chosen in the configuration). Nothing changes until you accept."
 
 #: front/export.php templates/proposals.html.twig
 msgid "Inventoried recently, without a status"
@@ -2158,6 +2158,10 @@ msgstr "No phone."
 msgid "No profile opens the plugin."
 msgstr "No profile opens the plugin."
 
+#: templates/settings.html.twig
+msgid "No proposal"
+msgstr "No proposal"
+
 #: templates/proposals.html.twig
 msgid "No proposal for these filters."
 msgstr "No proposal for these filters."
@@ -2347,6 +2351,11 @@ msgstr "Other guess"
 msgid "Out of service but inventoried"
 msgstr "Out of service but inventoried"
 
+#: templates/proposals.html.twig
+#, php-format
+msgid "Out of service, no inventory for %d years"
+msgstr "Out of service, no inventory for %d years"
+
 #: templates/person_body.html.twig
 msgid "Page of the person"
 msgstr "Page of the person"
@@ -2524,6 +2533,10 @@ msgstr "Proposals"
 #: src/Report.php
 msgid "Proposals to check"
 msgstr "Proposals to check"
+
+#: templates/settings.html.twig
+msgid "Proposed for an asset out of service that has sent no inventory for the number of years below (scrap, for instance)."
+msgstr "Proposed for an asset out of service that has sent no inventory for the number of years below (scrap, for instance)."
 
 #: front/export.php templates/proposals.html.twig
 msgid "Proposed location"
@@ -3014,6 +3027,10 @@ msgstr "Status"
 #, php-format
 msgid "Status not proposed again: %s"
 msgstr "Status not proposed again: %s"
+
+#: templates/settings.html.twig
+msgid "Status of the assets out of the inventory"
+msgstr "Status of the assets out of the inventory"
 
 #: templates/settings.html.twig
 msgid "Status of the assets without a status"
@@ -3654,6 +3671,10 @@ msgstr "Workstation policies: %1$d compliant, %2$d not compliant, %3$d pending"
 #: templates/access.html.twig
 msgid "Write"
 msgstr "Write"
+
+#: templates/settings.html.twig
+msgid "Years without inventory"
+msgstr "Years without inventory"
 
 #: src/Names.php
 msgid "Yes"

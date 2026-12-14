@@ -972,5 +972,17 @@
 "Years without inventory": "Años sin inventario",
 "A loan asset moves: its network does not give its location. Its lending location is the location named in its name (for instance a \"Lyon\" location for \"PC-Loan-Lyon2\").": "Un equipo de préstamo se desplaza: su red no da su lugar. Su lugar de préstamo es el lugar citado en su nombre (por ejemplo un lugar «Lyon» para «PC-Prestamo-Lyon2»).",
 "Lending location (name of the asset)": "Lugar de préstamo (nombre del equipo)",
-"Statuses of the loan assets": "Estados de los equipos de préstamo"
+"Statuses of the loan assets": "Estados de los equipos de préstamo",
+"Agent %1$s, installed when the computer was named %2$s.": "Agente %1$s, instalado cuando el equipo se llamaba %2$s.",
+"Agent named after another computer": "Agente con el nombre de otro equipo",
+"Agent of the form now: %s.": "Agente de la ficha ahora: %s.",
+"Agent without deployment": "Agente sin despliegue",
+"FusionInventory Agent and GLPI Agent are both installed. GLPI keeps one agent per form: each inventory of one removes the other, and the tasks of GLPI Inventory waiting for the removed one are cancelled.": "FusionInventory Agent y GLPI Agent están instalados los dos. GLPI conserva un agente por ficha: cada inventario de uno elimina al otro, y las tareas de GLPI Inventory que esperaban al agente eliminado se cancelan.",
+"Install GLPI Agent again with its deployment module, then check in GLPI, after its next contact, that the agent has it.": "Reinstalar GLPI Agent con su módulo de despliegue y comprobar en GLPI, tras su próximo contacto, que el agente lo tiene.",
+"Installed: %1$s and %2$s.": "Instalados: %1$s y %2$s.",
+"The GLPI Agent of the computer says it has no deployment module: no package nor task of deployment of GLPI Inventory can reach it.": "El GLPI Agent del equipo indica que no tiene módulo de despliegue: ningún paquete ni tarea de despliegue de GLPI Inventory puede alcanzarlo.",
+"The name of the agent starts with another name than the one of the computer: the computer was renamed or given to someone else after the agent was installed, or it comes from a copied image.": "El nombre del agente empieza por otro nombre que el del equipo: el equipo se renombró o se asignó a otra persona tras instalar el agente, o procede de una imagen copiada.",
+"Two inventory agents on the computer": "Dos agentes de inventario en el equipo",
+"Uninstall FusionInventory Agent and keep GLPI Agent (for instance with a package of GLPI Inventory sent through GLPI Agent).": "Desinstalar FusionInventory Agent y conservar GLPI Agent (por ejemplo con un paquete de GLPI Inventory enviado mediante GLPI Agent).",
+"Usually without effect. For a copied image, check that each computer has its own form; to rename the agent, install it again.": "Normalmente sin efecto. Para una imagen copiada, comprobar que cada equipo tiene su propia ficha; para renombrar el agente, reinstalarlo."
 }

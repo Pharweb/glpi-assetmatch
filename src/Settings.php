@@ -77,7 +77,8 @@ final class Settings
     {
         $rules = [];
         foreach (Rules::all() as $key => $r) {
-            $rules[$key] = ['on' => true, 'severity' => $r['severity']];
+            // 0.11.0: some rules are off until switched on.
+            $rules[$key] = ['on' => $r['default_on'] ?? true, 'severity' => $r['severity']];
         }
 
         return [

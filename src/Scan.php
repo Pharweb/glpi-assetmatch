@@ -39,6 +39,9 @@ final class Scan
     /** 0.7.0 - Rules of the life cycle: they do not make an asset incomplete. */
     public const LIFECYCLE = ['os_unsupported', 'renew'];
 
+    /** 0.11.0 - Rules that say nothing of the data of the asset either. */
+    public const COSMETIC = ['agent_name'];
+
     /** @var list<array{rule: string, itemtype: string, items_id: int, users_id: int, entities_id: int, key: string, data: array<string, mixed>}> */
     private array $found = [];
 
@@ -116,7 +119,7 @@ final class Scan
         $this->found[] = ['rule' => $rule, 'itemtype' => $itemtype, 'items_id' => $id, 'users_id' => $users_id, 'entities_id' => $entity, 'key' => $key, 'data' => $data];
         // 0.7.0: the life cycle (old Windows, computer to renew) says nothing about the data
         // of the asset: it does not keep it from being complete.
-        if (\in_array($itemtype, Settings::ASSET_TYPES, true) && !\in_array($rule, self::LIFECYCLE, true) && !isset($this->ignored[self::fingerprint($rule, $itemtype, $id, $key)])) {
+        if (\in_array($itemtype, Settings::ASSET_TYPES, true) && !\in_array($rule, self::LIFECYCLE, true) && !\in_array($rule, self::COSMETIC, true) && !isset($this->ignored[self::fingerprint($rule, $itemtype, $id, $key)])) {
             $this->incomplete[$itemtype][$id] = true;
         }
     }
@@ -158,6 +161,8 @@ final class Scan
             $ips  = $this->data->ips($type, array_keys($rows));
             // 0.6.0: system, memory and age of the computers.
             $hw   = $type === 'Computer' ? $this->data->hardware($type, $rows) : [];
+            // 0.11.0: inventory agents installed on the computers.
+            $agents = $type === 'Computer' ? $this->data->agentPrograms(array_keys($rows)) : [];
             foreach ($rows as $id => $a) {
                 $entity = (int) $a['entities_id'];
                 $s      = Settings::get($entity);
@@ -245,6 +250,20 @@ final class Scan
                     $this->add('agent_outdated', $type, $id, $user, $entity, $family . ':' . (string) $a['agent_version'], [
                         'family' => $family, 'version' => (string) $a['agent_version'], 'label' => (string) $a['agent_label'], 'seen' => $seen,
                     ]);
+                }
+                // 0.11.0: two agents, agent without deployment, agent named after another computer.
+                if ($active && $type === 'Computer') {
+                    $prog = $agents[$id] ?? null;
+                    if ($prog !== null && $prog['fusion'] !== '' && $prog['glpi'] !== '') {
+                        $this->add('agent_double', $type, $id, $user, $entity, '', ['fusion' => $prog['fusion'], 'glpi' => $prog['glpi'], 'label' => (string) $a['agent_label']]);
+                    }
+                    if ($family === Agent::GLPI && $a['agent_deploy'] === 0 && self::fresh($seen, $s)) {
+                        $this->add('agent_no_deploy', $type, $id, $user, $entity, (string) $a['agent_version'], ['label' => (string) $a['agent_label'], 'name' => (string) $a['agent_name'], 'seen' => $seen]);
+                    }
+                    $from = Agent::nameOf((string) $a['agent_name']);
+                    if ($from !== '' && mb_strtolower($from) !== mb_strtolower(trim((string) $a['name']))) {
+                        $this->add('agent_name', $type, $id, $user, $entity, mb_strtolower($from), ['agent' => (string) $a['agent_name'], 'from' => $from, 'name' => (string) $a['name']]);
+                    }
                 }
                 if ($active && !$shared && (int) $a['detected'] === 0 && (string) $a['contact'] !== '') {
                     $account = Data::contactAccount((string) $a['contact']);

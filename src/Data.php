@@ -275,11 +275,14 @@ final class Data
             $r['agent_family']    = '';
             $r['agent_version']   = '';
             $r['agent_label']     = '';
+            // 0.11.0: name of the agent and its deployment module.
+            $r['agent_name']      = '';
+            $r['agent_deploy']    = null;
             $rows[(int) $r['id']] = $r;
         }
         if ($rows !== [] && $DB->tableExists('glpi_agents')) {
             foreach (array_chunk(array_keys($rows), 1000) as $chunk) {
-                foreach ($DB->request(['SELECT' => ['items_id', 'last_contact', 'useragent', 'version'], 'FROM' => 'glpi_agents', 'WHERE' => ['itemtype' => $itemtype, 'items_id' => $chunk]]) as $a) {
+                foreach ($DB->request(['SELECT' => ['items_id', 'last_contact', 'useragent', 'version', 'name', 'use_module_package_deployment'], 'FROM' => 'glpi_agents', 'WHERE' => ['itemtype' => $itemtype, 'items_id' => $chunk]]) as $a) {
                     $id = (int) $a['items_id'];
                     // Several agents on one asset: the one heard last.
                     if (isset($rows[$id]) && ($rows[$id]['agent_family'] === '' || (string) $a['last_contact'] > (string) $rows[$id]['last_contact'])) {
@@ -290,6 +293,8 @@ final class Data
                         $rows[$id]['agent_family']  = $info['family'] !== '' ? $info['family'] : Agent::OTHER;
                         $rows[$id]['agent_version'] = $info['version'];
                         $rows[$id]['agent_label']   = $info['label'] !== '' ? $info['label'] : Agent::familyName(Agent::OTHER);
+                        $rows[$id]['agent_name']    = (string) $a['name'];
+                        $rows[$id]['agent_deploy']  = (int) $a['use_module_package_deployment'];
                     }
                 }
             }
@@ -313,6 +318,51 @@ final class Data
      * @param array<int, array<string, mixed>> $rows assets of the type (from assets())
      * @return array<int, array{os_name: string, os_version: string, os_kernel: string, ram_mb: int, cpu: string, date: string, warranty_end: string}>
      */
+    /**
+     * 0.11.0 - Inventory agents installed on the computers, from their list
+     * of the programs: FusionInventory Agent and GLPI Agent, with their name
+     * and version.
+     *
+     * @param list<int> $ids
+     * @return array<int, array{fusion: string, glpi: string}>
+     */
+    public function agentPrograms(array $ids): array
+    {
+        global $DB;
+
+        $out = [];
+        if ($ids === [] || !$DB->tableExists('glpi_items_softwareversions')) {
+            return $out;
+        }
+        foreach (array_chunk($ids, 1000) as $chunk) {
+            foreach ($DB->request([
+                'SELECT'     => ['iv.items_id', 's.name AS software', 'v.name AS version'],
+                'FROM'       => 'glpi_items_softwareversions AS iv',
+                'INNER JOIN' => [
+                    'glpi_softwareversions AS v' => ['ON' => ['iv' => 'softwareversions_id', 'v' => 'id']],
+                    'glpi_softwares AS s'        => ['ON' => ['v' => 'softwares_id', 's' => 'id']],
+                ],
+                'WHERE'      => [
+                    'iv.itemtype'   => 'Computer',
+                    'iv.items_id'   => $chunk,
+                    'iv.is_deleted' => 0,
+                    'OR'            => [
+                        ['s.name' => ['LIKE', 'FusionInventory%Agent%']],
+                        ['s.name' => ['LIKE', 'GLPI Agent%']],
+                        ['s.name' => ['LIKE', 'GLPI-Agent%']],
+                    ],
+                ],
+            ]) as $r) {
+                $id   = (int) $r['items_id'];
+                $kind = stripos((string) $r['software'], 'fusion') === 0 ? 'fusion' : 'glpi';
+                $out[$id] ??= ['fusion' => '', 'glpi' => ''];
+                $out[$id][$kind] = trim((string) $r['software'] . ((string) $r['version'] !== '' && stripos((string) $r['software'], (string) $r['version']) === false ? ' ' . $r['version'] : ''));
+            }
+        }
+
+        return $out;
+    }
+
     public function hardware(string $itemtype, array $rows): array
     {
         global $DB;

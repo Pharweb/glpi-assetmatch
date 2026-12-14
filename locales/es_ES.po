@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AssetMatch 0.10.2\n"
+"Project-Id-Version: AssetMatch 0.11.0\n"
 "Language: es_ES\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -473,6 +473,24 @@ msgstr "Edad según la fecha de compra, si no la de puesta en servicio, si no la
 #: templates/dashboard.html.twig
 msgid "Age of the assets"
 msgstr "Antigüedad de los equipos"
+
+#: src/Names.php
+#, php-format
+msgid "Agent %1$s, installed when the computer was named %2$s."
+msgstr "Agente %1$s, instalado cuando el equipo se llamaba %2$s."
+
+#: src/Rules.php
+msgid "Agent named after another computer"
+msgstr "Agente con el nombre de otro equipo"
+
+#: src/Names.php
+#, php-format
+msgid "Agent of the form now: %s."
+msgstr "Agente de la ficha ahora: %s."
+
+#: src/Rules.php
+msgid "Agent without deployment"
+msgstr "Agente sin despliegue"
 
 #: src/Names.php
 #, php-format
@@ -1307,6 +1325,10 @@ msgstr "Solo según el procesador: el TPM 2.0 no está en el inventario."
 msgid "From the purchase date, else the date in service, else the creation of the form."
 msgstr "Según la fecha de compra, si no la de puesta en servicio, si no la creación de la ficha."
 
+#: src/Rules.php
+msgid "FusionInventory Agent and GLPI Agent are both installed. GLPI keeps one agent per form: each inventory of one removes the other, and the tasks of GLPI Inventory waiting for the removed one are cancelled."
+msgstr "FusionInventory Agent y GLPI Agent están instalados los dos. GLPI conserva un agente por ficha: cada inventario de uno elimina al otro, y las tareas de GLPI Inventory que esperaban al agente eliminado se cancelan."
+
 #: templates/settings.html.twig
 msgid "FusionInventory agents are out of date"
 msgstr "Los agentes FusionInventory están obsoletos"
@@ -1521,8 +1543,17 @@ msgid "Initial of the first name, in small letter"
 msgstr "Inicial del nombre, en minúscula"
 
 #: src/Rules.php
+msgid "Install GLPI Agent again with its deployment module, then check in GLPI, after its next contact, that the agent has it."
+msgstr "Reinstalar GLPI Agent con su módulo de despliegue y comprobar en GLPI, tras su próximo contacto, que el agente lo tiene."
+
+#: src/Rules.php
 msgid "Install the current GLPI Agent on the asset; its inventory keeps the same form."
 msgstr "Instale el GLPI Agent actual en el equipo; su inventario conserva la misma ficha."
+
+#: src/Names.php
+#, php-format
+msgid "Installed: %1$s and %2$s."
+msgstr "Instalados: %1$s y %2$s."
 
 #: src/Menu.php
 msgid "Integrations"
@@ -3222,6 +3253,10 @@ msgstr "La entidad %s usa los ajustes por defecto. Guardar le da sus propios aju
 msgid "The expected name is not a single one: rename the asset by hand."
 msgstr "El nombre esperado no es único: cambie el nombre del equipo a mano."
 
+#: src/Rules.php
+msgid "The GLPI Agent of the computer says it has no deployment module: no package nor task of deployment of GLPI Inventory can reach it."
+msgstr "El GLPI Agent del equipo indica que no tiene módulo de despliegue: ningún paquete ni tarea de despliegue de GLPI Inventory puede alcanzarlo."
+
 #: templates/dashboard.html.twig
 msgid "The graph fills in with the daily analyses."
 msgstr "El gráfico se llena con los análisis diarios."
@@ -3284,6 +3319,10 @@ msgstr "La versión mínima de GLPI Agent se escribe como 1.7 o 1.11.2."
 #: templates/settings.html.twig
 msgid "The name each asset should have, written with variables. An asset whose name does not follow the rule of its type becomes an anomaly “Name not following the naming rule”; when the expected name is a single one, it can be renamed in one click."
 msgstr "El nombre que debe tener cada equipo, escrito con variables. Un equipo cuyo nombre no sigue la regla de su tipo se convierte en una anomalía «Nombre fuera de la regla de nombres»; cuando el nombre esperado es único, puede cambiarse en un clic."
+
+#: src/Rules.php
+msgid "The name of the agent starts with another name than the one of the computer: the computer was renamed or given to someone else after the agent was installed, or it comes from a copied image."
+msgstr "El nombre del agente empieza por otro nombre que el del equipo: el equipo se renombró o se asignó a otra persona tras instalar el agente, o procede de una imagen copiada."
 
 #: src/Rules.php
 msgid "The name of the asset does not follow the naming rule set for its type, for example the last name of its user in capitals."
@@ -3434,6 +3473,10 @@ msgstr "Hoy"
 msgid "Turn down"
 msgstr "Rechazar"
 
+#: src/Rules.php
+msgid "Two inventory agents on the computer"
+msgstr "Dos agentes de inventario en el equipo"
+
 #: front/export.php src/Forms.php templates/anomalies.html.twig templates/assets.html.twig templates/proposals.html.twig templates/settings.html.twig
 msgid "Type"
 msgstr "Tipo"
@@ -3471,6 +3514,10 @@ msgstr "En observación: %d más"
 #, php-format
 msgid "Unexpected answer of Knox Manage (HTTP %1$d). %2$s"
 msgstr "Respuesta inesperada de Knox Manage (HTTP %1$d). %2$s"
+
+#: src/Rules.php
+msgid "Uninstall FusionInventory Agent and keep GLPI Agent (for instance with a package of GLPI Inventory sent through GLPI Agent)."
+msgstr "Desinstalar FusionInventory Agent y conservar GLPI Agent (por ejemplo con un paquete de GLPI Inventory enviado mediante GLPI Agent)."
 
 #: src/Dashboard.php
 msgid "Unknown"
@@ -3569,6 +3616,10 @@ msgstr "Usuario: %1$s → %2$s"
 #: src/Report.php templates/proposals.html.twig
 msgid "Users to assign"
 msgstr "Usuarios por asignar"
+
+#: src/Rules.php
+msgid "Usually without effect. For a copied image, check that each computer has its own form; to rename the agent, install it again."
+msgstr "Normalmente sin efecto. Para una imagen copiada, comprobar que cada equipo tiene su propia ficha; para renombrar el agente, reinstalarlo."
 
 #: templates/settings.html.twig
 msgid "Variables"

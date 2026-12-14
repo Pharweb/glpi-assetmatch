@@ -43,7 +43,7 @@ final class Rules
     public const PEOPLE = ['multiple', 'accounts_closed'];
 
     /**
-     * @return array<string, array{label: string, reason: string, solution: string, severity: int, objects: string, fix: string, delay?: bool, requires?: string}>
+     * @return array<string, array{label: string, reason: string, solution: string, severity: int, objects: string, fix: string, delay?: bool, requires?: string, default_on?: bool}>
      */
     public static function all(): array
     {
@@ -232,6 +232,32 @@ final class Rules
                 'severity' => self::MEDIUM,
                 'objects'  => __('Computers, phones', 'assetmatch'),
                 'fix'      => __('Put back in service', 'assetmatch'),
+            ],
+            // 0.11.0
+            'agent_double' => [
+                'label'    => __('Two inventory agents on the computer', 'assetmatch'),
+                'reason'   => __('FusionInventory Agent and GLPI Agent are both installed. GLPI keeps one agent per form: each inventory of one removes the other, and the tasks of GLPI Inventory waiting for the removed one are cancelled.', 'assetmatch'),
+                'solution' => __('Uninstall FusionInventory Agent and keep GLPI Agent (for instance with a package of GLPI Inventory sent through GLPI Agent).', 'assetmatch'),
+                'severity' => self::MEDIUM,
+                'objects'  => __('Computers', 'assetmatch'),
+                'fix'      => '',
+            ],
+            'agent_no_deploy' => [
+                'label'    => __('Agent without deployment', 'assetmatch'),
+                'reason'   => __('The GLPI Agent of the computer says it has no deployment module: no package nor task of deployment of GLPI Inventory can reach it.', 'assetmatch'),
+                'solution' => __('Install GLPI Agent again with its deployment module, then check in GLPI, after its next contact, that the agent has it.', 'assetmatch'),
+                'severity' => self::MEDIUM,
+                'objects'  => __('Computers', 'assetmatch'),
+                'fix'      => '',
+            ],
+            'agent_name' => [
+                'label'    => __('Agent named after another computer', 'assetmatch'),
+                'reason'   => __('The name of the agent starts with another name than the one of the computer: the computer was renamed or given to someone else after the agent was installed, or it comes from a copied image.', 'assetmatch'),
+                'solution' => __('Usually without effect. For a copied image, check that each computer has its own form; to rename the agent, install it again.', 'assetmatch'),
+                'severity' => self::LOW,
+                'objects'  => __('Computers', 'assetmatch'),
+                'fix'      => '',
+                'default_on' => false,
             ],
             'renew' => [
                 'label'    => __('Computer to renew', 'assetmatch'),

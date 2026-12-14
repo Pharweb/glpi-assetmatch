@@ -107,4 +107,14 @@ final class Agent
     {
         return str_replace('-', '.', $v);
     }
+
+    /**
+     * 0.11.0 - Name of the computer when the agent was installed: what comes
+     * before the date in the name of the agent (NAME-2024-12-20-09-50-10).
+     * "" when the name of the agent has no date.
+     */
+    public static function nameOf(string $agent): string
+    {
+        return preg_match('/^(.+)-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}$/', trim($agent), $m) ? $m[1] : '';
+    }
 }

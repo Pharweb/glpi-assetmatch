@@ -6,6 +6,16 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.11.0
+  date: 2026-12-14
+  new:
+    fr:
+      - "Nouvelles anomalies : deux agents d'inventaire sur un poste, agent sans module de déploiement."
+      - "Anomalie facultative : agent qui porte le nom d'un autre poste (poste renommé ou image copiée)."
+    en:
+      - "New anomalies: two inventory agents on a computer, agent without deployment module."
+      - "Optional anomaly: agent named after another computer (renamed computer or copied image)."
+
 - version: 0.10.2
   date: 2026-12-09
   new:

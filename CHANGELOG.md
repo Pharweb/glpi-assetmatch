@@ -8,6 +8,23 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.11.0]
+
+### Added
+
+- Rule "Two inventory agents on the computer": FusionInventory Agent and GLPI
+  Agent both in the list of the programs. GLPI keeps one agent per form: each
+  inventory of one removes the other, and the tasks of GLPI Inventory waiting
+  for the removed one are cancelled.
+- Rule "Agent without deployment": a GLPI Agent, inventoried recently, that
+  says it has no deployment module (field use_module_package_deployment of
+  the agent, copied by GLPI at each contact): no package can reach it.
+- Rule "Agent named after another computer" (off by default): the name of the
+  agent, set at its installation (NAME-YYYY-MM-DD-hh-mm-ss), starts with
+  another name than the one of the form. It does not make an asset
+  incomplete.
+- A rule of the catalogue can now be off by default.
+
 ## [0.10.2]
 
 ### Added

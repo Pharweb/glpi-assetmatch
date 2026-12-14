@@ -972,5 +972,17 @@
 "Years without inventory": "Jahre ohne Inventar",
 "A loan asset moves: its network does not give its location. Its lending location is the location named in its name (for instance a \"Lyon\" location for \"PC-Loan-Lyon2\").": "Ein Leihgerät wandert: sein Netz gibt nicht seinen Standort an. Sein Verleihstandort ist der in seinem Namen genannte Standort (zum Beispiel ein Standort „Lyon“ für „PC-Leih-Lyon2“).",
 "Lending location (name of the asset)": "Verleihstandort (Name des Geräts)",
-"Statuses of the loan assets": "Status der Leihgeräte"
+"Statuses of the loan assets": "Status der Leihgeräte",
+"Agent %1$s, installed when the computer was named %2$s.": "Agent %1$s, installiert, als der Computer %2$s hieß.",
+"Agent named after another computer": "Agent mit dem Namen eines anderen Computers",
+"Agent of the form now: %s.": "Agent des Formulars derzeit: %s.",
+"Agent without deployment": "Agent ohne Verteilung",
+"FusionInventory Agent and GLPI Agent are both installed. GLPI keeps one agent per form: each inventory of one removes the other, and the tasks of GLPI Inventory waiting for the removed one are cancelled.": "FusionInventory Agent und GLPI Agent sind beide installiert. GLPI behält einen Agenten pro Formular: Jedes Inventar des einen entfernt den anderen, und die Aufgaben von GLPI Inventory, die auf den entfernten warteten, werden abgebrochen.",
+"Install GLPI Agent again with its deployment module, then check in GLPI, after its next contact, that the agent has it.": "GLPI Agent mit seinem Verteilungsmodul neu installieren und nach dem nächsten Kontakt in GLPI prüfen, dass der Agent es hat.",
+"Installed: %1$s and %2$s.": "Installiert: %1$s und %2$s.",
+"The GLPI Agent of the computer says it has no deployment module: no package nor task of deployment of GLPI Inventory can reach it.": "Der GLPI Agent des Computers meldet kein Verteilungsmodul: Kein Paket und keine Verteilungsaufgabe von GLPI Inventory kann ihn erreichen.",
+"The name of the agent starts with another name than the one of the computer: the computer was renamed or given to someone else after the agent was installed, or it comes from a copied image.": "Der Name des Agenten beginnt mit einem anderen Namen als dem des Computers: Der Computer wurde nach der Installation des Agenten umbenannt oder jemand anderem gegeben, oder er stammt aus einem kopierten Image.",
+"Two inventory agents on the computer": "Zwei Inventaragenten auf dem Computer",
+"Uninstall FusionInventory Agent and keep GLPI Agent (for instance with a package of GLPI Inventory sent through GLPI Agent).": "FusionInventory Agent deinstallieren und GLPI Agent behalten (zum Beispiel mit einem Paket von GLPI Inventory über GLPI Agent).",
+"Usually without effect. For a copied image, check that each computer has its own form; to rename the agent, install it again.": "Meist ohne Auswirkung. Bei einem kopierten Image prüfen, dass jeder Computer sein eigenes Formular hat; um den Agenten umzubenennen, ihn neu installieren."
 }

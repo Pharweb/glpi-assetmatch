@@ -144,6 +144,12 @@ final class Names
             // 0.6.0
             'os_unsupported'    => self::osDetail($d),
             'renew'             => self::renewDetail($d),
+            // 0.11.0
+            'agent_double'      => sprintf(__('Installed: %1$s and %2$s.', 'assetmatch'), (string) ($d['fusion'] ?? ''), (string) ($d['glpi'] ?? ''))
+                . ((string) ($d['label'] ?? '') !== '' ? ' ' . sprintf(__('Agent of the form now: %s.', 'assetmatch'), (string) $d['label']) : ''),
+            'agent_no_deploy'   => sprintf(__('Agent: %s.', 'assetmatch'), trim((string) ($d['label'] ?? '') . ((string) ($d['name'] ?? '') !== '' ? ' (' . $d['name'] . ')' : '')))
+                . ((string) ($d['seen'] ?? '') !== '' ? ' ' . sprintf(__('Last inventory: %s.', 'assetmatch'), \Html::convDateTime((string) $d['seen'])) : ''),
+            'agent_name'        => sprintf(__('Agent %1$s, installed when the computer was named %2$s.', 'assetmatch'), (string) ($d['agent'] ?? ''), (string) ($d['from'] ?? '')),
             'inactive_seen'     => sprintf(__('Status: %1$s. Last inventory: %2$s.', 'assetmatch'), Data::stateName((int) ($d['state'] ?? 0)), \Html::convDateTime((string) ($d['seen'] ?? ''))),
             default             => '',
         };

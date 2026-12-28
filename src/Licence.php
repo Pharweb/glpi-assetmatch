@@ -184,7 +184,7 @@ PEM;
             return;
         }
 
-        $url = \Plugin::getWebDir(self::PLUGIN) . '/front/config.form.php';
+        $url = (($GLOBALS['CFG_GLPI']['root_doc'] ?? '') . '/plugins/' . self::PLUGIN) . '/front/config.form.php';
         Html::header(self::NAME);
         echo '<div class="container-fluid my-3"><div class="alert alert-warning d-flex align-items-center gap-3">'
             . '<i class="ti ti-key fs-1"></i><div><strong>' . __s('A licence key is needed to use this plugin.', 'assetmatch') . '</strong><br>'
@@ -240,7 +240,7 @@ PEM;
         $info   = null;
         $domain = self::domain();
         $nonce  = rtrim(strtr(base64_encode(random_bytes(24)), '+/', '-_'), '=');
-        $body   = Toolbox::callCurl(self::SERVER, [
+        $body   = \GlpiPlugin\Assetmatch\Compat\Curl::call(self::SERVER, [
             CURLOPT_POST       => true,
             CURLOPT_POSTFIELDS => http_build_query(['key' => $key, 'product' => self::PRODUCT, 'domain' => $domain, 'version' => self::version(), 'nonce' => $nonce]),
             CURLOPT_HTTPHEADER => ['Accept: application/json'],
@@ -377,7 +377,7 @@ PEM;
         echo '</div>';
 
         if ($canEdit) {
-            echo '<form method="post" action="' . $e(\Plugin::getWebDir(self::PLUGIN) . '/front/config.form.php') . '" class="d-flex flex-wrap gap-2 align-items-end">';
+            echo '<form method="post" action="' . $e((($GLOBALS['CFG_GLPI']['root_doc'] ?? '') . '/plugins/' . self::PLUGIN) . '/front/config.form.php') . '" class="d-flex flex-wrap gap-2 align-items-end">';
             echo '<input type="hidden" name="action" value="licence">';
             echo '<div class="flex-grow-1" style="max-width:32rem"><label class="form-label" for="plugin-licence-key">' . __s('Licence key', 'assetmatch') . '</label>'
                 . '<input class="form-control font-monospace" id="plugin-licence-key" name="licence_key" value="' . $e(self::key()) . '" placeholder="XXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>';

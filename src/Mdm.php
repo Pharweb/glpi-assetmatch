@@ -294,7 +294,7 @@ final class Mdm
         $msg  = '';
         $err  = '';
         $info = [];
-        $body = Toolbox::callCurl($url, [
+        $body = \GlpiPlugin\Assetmatch\Compat\Curl::call($url, [
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => http_build_query($form),
             CURLOPT_HTTPHEADER     => $headers,

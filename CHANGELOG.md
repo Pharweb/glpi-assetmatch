@@ -8,6 +8,16 @@ A short public summary of each version, in French and English, is kept in
 
 ## [Unreleased]
 
+## [0.11.1]
+
+### Fixed
+
+- GLPI 12: the HTTP calls (check of the licence key and calls to outside
+  services) used Toolbox::callCurl(), removed in GLPI 12. They now go
+  through Glpi\Toolbox\HttpClient under GLPI 12 and stay on
+  Toolbox::callCurl() under GLPI 11 (src/Compat/Curl.php), with the same
+  results and the proxy of GLPI.
+
 ## [0.11.0]
 
 ### Added

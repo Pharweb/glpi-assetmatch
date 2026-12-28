@@ -6,6 +6,14 @@
 # (changelogs/glpi-assetmatch.json). The full technical history stays in
 # CHANGELOG.md.
 
+- version: 0.11.1
+  date: 2026-12-28
+  fixed:
+    fr:
+      - "Compatibilité GLPI 12 : le contrôle de la clé de licence et les appels aux services extérieurs fonctionnent sous GLPI 12 comme sous GLPI 11."
+    en:
+      - "GLPI 12 compatibility: the check of the licence key and the calls to outside services work under GLPI 12 as under GLPI 11."
+
 - version: 0.11.0
   date: 2026-12-14
   new:
